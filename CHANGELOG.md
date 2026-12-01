@@ -2,6 +2,17 @@
 
 本文件记录 workloom 各版本的主要变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
 
+## [1.0.2] - 2026-12-01
+
+### Added
+
+- DSH 插件管理页支持 Workloom 中英文名称、功能简介和专属图标，并补充初始化入口。
+- 新增 mise 工具版本配置，固定 Node.js 26 和 pnpm 9。
+
+### Fixed
+
+- 统一 Git worktree 的真实路径比较，兼容 macOS 临时目录与符号链接项目根。
+
 ## [1.0.1] - 2026-11-27
 
 ### Added
