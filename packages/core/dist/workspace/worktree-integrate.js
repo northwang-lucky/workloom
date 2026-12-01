@@ -9,8 +9,8 @@
  *   setup-executor 单向引用，不产生循环；
  * - 一致性扫描只读：不 prune、不删除任何路径，非 git 项目返回空结果。
  */
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
+import { existsSync, realpathSync, readdirSync, statSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { gitAddCommit } from "./git-ops.js";
 import { gitRevParse, gitWorktreeListSync } from "./git-query.js";
 import { WORKLOOM_DIR } from './locate.js';
@@ -29,6 +29,22 @@ export const REBASE_MODES = new Set(['rebase-keep-branch', 'rebase-delete-branch
 export const INTEGRATE_MODES = new Set([...MERGE_MODES, ...REBASE_MODES]);
 /** archive 清理中的分支删除模式（delete 语义集合；删除顺序在 worktree remove 之后）。 */
 export const DELETE_BRANCH_MODES = new Set(['merge-delete-branch', 'rebase-delete-branch']);
+/**
+ * 把 worktree 路径统一为真实绝对路径，供 Git 注册项与本地目录比较。
+ * 路径不存在时归一最近的父目录，再补回末级名称，覆盖待创建和待清理路径。
+ */
+export function normalizeWorktreePath(target) {
+    const absolute = resolve(target);
+    try {
+        return realpathSync(absolute);
+    }
+    catch {
+        const parent = dirname(absolute);
+        if (parent === absolute)
+            return absolute;
+        return join(normalizeWorktreePath(parent), basename(absolute));
+    }
+}
 /**
  * 组装 worktree 错误（共享辅助）。
  * @param message 英文文案（不含前缀）
@@ -123,7 +139,7 @@ export function scanWorktreeConsistencySync(root, config) {
         return [wtErr(`cannot list worktrees at ${root}: ${detail}`), null];
     }
     for (const entry of rootEntries) {
-        registered.set(resolve(entry.path), { prunable: entry.prunable });
+        registered.set(normalizeWorktreePath(entry.path), { prunable: entry.prunable });
     }
     // 配置声明的 git 子仓（sub/submodule）的 worktree 注册在子仓自身列表下。
     for (const pkg of Object.values(config.packages)) {
@@ -136,14 +152,15 @@ export function scanWorktreeConsistencySync(root, config) {
         if (pkgErr !== null || pkgEntries === null)
             continue; // 子仓探测失败不阻断（start 侧 fail loud）
         for (const entry of pkgEntries) {
-            registered.set(resolve(entry.path), { prunable: entry.prunable });
+            registered.set(normalizeWorktreePath(entry.path), { prunable: entry.prunable });
         }
     }
-    const wtRoot = resolve(root, WORKLOOM_DIR, WORKTREE_DIR);
+    const normalizedRoot = normalizeWorktreePath(root);
+    const wtRoot = normalizeWorktreePath(resolve(root, WORKLOOM_DIR, WORKTREE_DIR));
     const unregistered = [];
     const missing = [];
     /** 项目根相对路径（展示用）。 */
-    const toRel = (absPath) => relative(root, absPath) || '.';
+    const toRel = (absPath) => relative(normalizedRoot, absPath) || '.';
     // 注册在但目录失 / git 标记 prunable → 提示人工 `git worktree prune`（不自动修）。
     for (const [absPath, state] of registered) {
         if (absPath !== wtRoot && !absPath.startsWith(wtRoot + sep))
@@ -167,17 +184,18 @@ export function scanWorktreeConsistencySync(root, config) {
                     unregistered.push(toRel(level1));
                     continue;
                 }
-                if (registered.has(resolve(level1)))
+                if (registered.has(normalizeWorktreePath(level1)))
                     continue; // root 布局：整棵已注册
                 const children = listSubdirectories(level1);
-                const childRegistered = children.some((child) => registered.has(resolve(level1, child)));
+                const childRegistered = children.some((child) => registered.has(normalizeWorktreePath(join(level1, child))));
                 if (!childRegistered) {
                     // 空目录 / 无任何已注册子级 → 残留（含空目录，add 静默复用盲区）。
                     unregistered.push(toRel(level1));
                 }
                 for (const child of children) {
-                    if (!registered.has(resolve(level1, child)))
+                    if (!registered.has(normalizeWorktreePath(join(level1, child)))) {
                         unregistered.push(toRel(join(level1, child)));
+                    }
                 }
             }
         }

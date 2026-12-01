@@ -16,7 +16,7 @@ import { gitBranchExists, gitCheckRefFormat, gitConfig, gitHasMergeHead, gitHasR
 import { gitBranchDelete, gitMerge, gitMergeAbort, gitMergeFfOnly, gitRebase, gitRebaseAbort, gitWorktreeAdd, gitWorktreePrune, gitWorktreeRemove, } from "./git-ops.js";
 import { WORKLOOM_DIR } from './locate.js';
 import { runPackageSetup } from "./setup-executor.js";
-import { DELETE_BRANCH_MODES, INTEGRATE_MODES, MERGE_MODES, REBASE_MODES, WORKTREE_DIR, assertMainHeadOnBaseBranch, errCode, errText, syncGitlink, wtErr, } from "./worktree-integrate.js";
+import { DELETE_BRANCH_MODES, INTEGRATE_MODES, MERGE_MODES, REBASE_MODES, WORKTREE_DIR, assertMainHeadOnBaseBranch, errCode, errText, normalizeWorktreePath, syncGitlink, wtErr, } from "./worktree-integrate.js";
 /**
  * 解析任务 package 所属仓（design §3.1）。
  * - `config.packages[pkg]` 必须存在（调用方已校验，防御性再查，未知值 fail loud）；
@@ -185,7 +185,8 @@ export async function createTaskWorktree(root, task, taskRelPath, config) {
             return [wtErr(`worktree list failed: ${errText(listErr)}`), null];
         if (entries === null)
             return [wtErr('worktree list returned no entries'), null];
-        const entry = entries.find((item) => resolve(item.path) === targetAbs);
+        const normalizedTarget = normalizeWorktreePath(targetAbs);
+        const entry = entries.find((item) => normalizeWorktreePath(item.path) === normalizedTarget);
         if (entry !== undefined) {
             if (entry.branch === branch) {
                 // 幂等复用同样执行 setup（PRD R3）：否则首次准备失败后重跑永远无法自愈。
@@ -418,7 +419,8 @@ export async function cleanupTaskWorktree(root, task, config) {
         return [wtErr(`worktree list failed: ${errText(listErr)}`), null];
     if (entries === null)
         return [wtErr('worktree list returned no entries'), null];
-    const entry = entries.find((item) => resolve(item.path) === wtAbs);
+    const normalizedWtAbs = normalizeWorktreePath(wtAbs);
+    const entry = entries.find((item) => normalizeWorktreePath(item.path) === normalizedWtAbs);
     if (entry !== undefined) {
         const [removeErr] = await gitWorktreeRemove(repoRoot, wtAbs);
         if (removeErr !== null) {

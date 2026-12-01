@@ -23,7 +23,9 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -193,7 +195,8 @@ function listWorktreePaths(cwd) {
  * @returns {boolean}
  */
 function isRegisteredWorktree(cwd, absPath) {
-  return listWorktreePaths(cwd).includes(absPath)
+  const expected = realpathSync(absPath)
+  return listWorktreePaths(cwd).some((path) => realpathSync(path) === expected)
 }
 
 /** 创建本测试独立临时基目录（整树清理）。 */
@@ -359,6 +362,38 @@ test('① start 成功：worktree 目录 + 模板分支 + task.json 三字段回
   assert.equal(saved.branch, branch)
   assert.equal(saved.base_branch, 'main')
   assert.equal(saved.worktree_path, relWorktreePath)
+})
+
+// 项目根经 symlink 访问时，Git 注册项仍指向真实路径；复用与清理都应识别同一目录。
+test('symlink 项目根：worktree 复用与清理按真实路径比较', gitSkip, async (t) => {
+  const base = makeBase()
+  t.after(() => rmSync(base, { recursive: true, force: true }))
+  const realRoot = makeGitProject(base, 'actual')
+  const linkedRoot = join(base, 'linked')
+  symlinkSync(realRoot, linkedRoot, 'dir')
+  const contextKey = 'dsh_wtl_symlink'
+  const { taskRelPath, dirName } = await createGated(linkedRoot, contextKey, 'Symlink Project')
+
+  const [startErr] = await executeStartTask(linkedRoot, contextKey, {})
+  assert.equal(startErr, null, startErr?.message)
+  const wtAbs = join(realRoot, '.workloom', '.runtime', 'worktrees', dirName)
+  assert.equal(isRegisteredWorktree(realRoot, wtAbs), true)
+
+  const [, task] = readTaskView(linkedRoot, taskRelPath)
+  const config = loadConfig(linkedRoot)
+  const [reuseErr, reused] = await workloom.createTaskWorktree(
+    linkedRoot,
+    task,
+    taskRelPath,
+    config,
+  )
+  assert.equal(reuseErr, null, reuseErr?.message)
+  assert.equal(reused.worktreePath, task.worktree_path)
+
+  const [cleanErr, cleaned] = await workloom.cleanupTaskWorktree(linkedRoot, task, config)
+  assert.equal(cleanErr, null, cleanErr?.message)
+  assert.equal(cleaned.worktreeRemoved, true)
+  assert.equal(existsSync(wtAbs), false)
 })
 
 // ---------- ② 非 git 拒绝 / disabled 回归 ----------
@@ -1273,7 +1308,10 @@ test('⑪a setup 串行执行且 cwd=worktree 根（$PWD 验证）', gitSkip, as
   // 顺序痕迹：两条命令按数组序串行写入同一日志。
   assert.equal(readFileSync(join(wtAbs, 'order.log'), 'utf8'), 'step1\nstep2\n')
   // cwd 验证：命令写出的 $PWD 即本次创建的 worktree 根绝对路径。
-  assert.equal(readFileSync(join(wtAbs, 'pwd.log'), 'utf8').trim(), wtAbs)
+  assert.equal(
+    realpathSync(readFileSync(join(wtAbs, 'pwd.log'), 'utf8').trim()),
+    realpathSync(wtAbs),
+  )
 })
 
 test('⑪b 占位符渲染：<worktree>/<source-checkout> 渲染为解析后的绝对路径', gitSkip, async (t) => {
@@ -1317,7 +1355,10 @@ test('⑪b2 子仓布局：<source-checkout>=package 检出、cwd=嵌套 worktre
   const wtAbs = join(root, '.workloom', '.runtime', 'worktrees', dirName, 'sub')
   // submodule 布局：<source-checkout> 取仓解析结果（submodule 主检出），不是项目根。
   assert.equal(readFileSync(join(wtAbs, 'src-path.txt'), 'utf8').trim(), subAbs)
-  assert.equal(readFileSync(join(wtAbs, 'pwd.txt'), 'utf8').trim(), wtAbs)
+  assert.equal(
+    realpathSync(readFileSync(join(wtAbs, 'pwd.txt'), 'utf8').trim()),
+    realpathSync(wtAbs),
+  )
 })
 
 test('⑪c 任一命令失败：start 报错、保持 planning、后续命令未执行、现场保留', gitSkip, async (t) => {

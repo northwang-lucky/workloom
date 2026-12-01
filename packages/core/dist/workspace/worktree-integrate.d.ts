@@ -27,6 +27,11 @@ export declare const INTEGRATE_MODES: Set<string>;
 /** archive 清理中的分支删除模式（delete 语义集合；删除顺序在 worktree remove 之后）。 */
 export declare const DELETE_BRANCH_MODES: Set<string>;
 /**
+ * 把 worktree 路径统一为真实绝对路径，供 Git 注册项与本地目录比较。
+ * 路径不存在时归一最近的父目录，再补回末级名称，覆盖待创建和待清理路径。
+ */
+export declare function normalizeWorktreePath(target: string): string;
+/**
  * 组装 worktree 错误（共享辅助）。
  * @param message 英文文案（不含前缀）
  */

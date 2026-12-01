@@ -47,6 +47,7 @@ import {
   assertMainHeadOnBaseBranch,
   errCode,
   errText,
+  normalizeWorktreePath,
   syncGitlink,
   wtErr,
 } from './worktree-integrate.ts'
@@ -261,7 +262,8 @@ export async function createTaskWorktree(
     const [listErr, entries] = await gitWorktreeList(repoRoot)
     if (listErr !== null) return [wtErr(`worktree list failed: ${errText(listErr)}`), null]
     if (entries === null) return [wtErr('worktree list returned no entries'), null]
-    const entry = entries.find((item) => resolve(item.path) === targetAbs)
+    const normalizedTarget = normalizeWorktreePath(targetAbs)
+    const entry = entries.find((item) => normalizeWorktreePath(item.path) === normalizedTarget)
     if (entry !== undefined) {
       if (entry.branch === branch) {
         // 幂等复用同样执行 setup（PRD R3）：否则首次准备失败后重跑永远无法自愈。
@@ -528,7 +530,8 @@ export async function cleanupTaskWorktree(
   const [listErr, entries] = await gitWorktreeList(repoRoot)
   if (listErr !== null) return [wtErr(`worktree list failed: ${errText(listErr)}`), null]
   if (entries === null) return [wtErr('worktree list returned no entries'), null]
-  const entry = entries.find((item) => resolve(item.path) === wtAbs)
+  const normalizedWtAbs = normalizeWorktreePath(wtAbs)
+  const entry = entries.find((item) => normalizeWorktreePath(item.path) === normalizedWtAbs)
   if (entry !== undefined) {
     const [removeErr] = await gitWorktreeRemove(repoRoot, wtAbs)
     if (removeErr !== null) {
