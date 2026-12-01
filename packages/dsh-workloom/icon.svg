@@ -1,0 +1,32 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 三个串联节点表示任务工作流，终点对勾表示完成检查。 -->
+  <defs>
+    <linearGradient
+      id="workloom-icon-gradient"
+      x1="8"
+      y1="7"
+      x2="28"
+      y2="30"
+      gradientUnits="userSpaceOnUse"
+    >
+      <stop stop-color="#268FB8" />
+      <stop offset="1" stop-color="#5965D8" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M13 11.5 22.5 16M22.5 20.5 15.2 24.4"
+    stroke="url(#workloom-icon-gradient)"
+    stroke-width="2.2"
+    stroke-linecap="round"
+  />
+  <circle cx="9.5" cy="9.5" r="3.5" stroke="url(#workloom-icon-gradient)" stroke-width="2.4" />
+  <circle cx="26" cy="18" r="3.5" stroke="url(#workloom-icon-gradient)" stroke-width="2.4" />
+  <circle cx="11" cy="27" r="4.5" fill="url(#workloom-icon-gradient)" />
+  <path
+    d="m8.8 27 1.5 1.5 3-3.2"
+    stroke="#FFFFFF"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Workloom 编码工作流",
+    "description": "为 DSH 提供需求对齐、计划评审、任务执行、检查和归档。启用后，在项目会话中运行 workloom init 初始化。"
+  }
+}

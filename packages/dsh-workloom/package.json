@@ -2,6 +2,7 @@
   "name": "@workloom-ai/dsh-workloom",
   "version": "1.0.1",
   "description": "workloom 的 DeepSeek Harness adapter：profile bundle（命令/注入/skills/executor）",
+  "icon": "./icon.svg",
   "license": "MIT",
   "author": "northwang-lucky <wyb_goodluck@163.com>",
   "repository": {
@@ -20,11 +21,15 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./cordis.patch.yml": "./cordis.patch.yml"
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
   },
   "files": [
     "dist",
     "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
     "CHANGELOG.md",
     "README.md",
     "README.en.md"

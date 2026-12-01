@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Workloom",
+    "description": "Adds requirement alignment, plan review, task execution, checks, and archiving to DSH. After enabling the plugin, run workloom init in a project session to get started."
+  }
+}
