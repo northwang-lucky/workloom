@@ -99,7 +99,7 @@ workloom 针对这三点。
 
 这条边界保证了做事的人和管理的人分开，过程可追溯。
 
-### 五种执行角色
+### 六种执行角色
 
 | 角色 | 职责 |
 | --- | --- |
@@ -107,6 +107,7 @@ workloom 针对这三点。
 | judger | 计划评审，对照需求和真实代码，找出计划里的问题。 |
 | developer | 实现，写代码，改文件。 |
 | frontend-developer | 前端实现，只碰前端 UI 文件，后端接口还没好时，用带标注的占位代替。 |
+| ui-designer | UI 设计，在需求对齐中用本地 OpenPencil SDK 产出可编辑设计快照、清单与预览，只写任务的 design/authoring/ 输入。 |
 | checker | 检查，先设计检查项，再逐项执行并记录证据。 |
 
 这么切分有三个理由。
@@ -129,6 +130,7 @@ workloom 针对这三点。
 | judger | 旗舰模型 | xhigh/max | 挖掘计划漏洞，提升计划质量 |
 | developer | 经济的 flash 类模型 | xhigh/max | 按计划执行 |
 | frontend-developer | 经济的 flash 类多模态模型 | xhigh/max | 按计划执行，兼顾视觉理解 |
+| ui-designer | 经济的 flash 类多模态模型 | xhigh/max | 本地设计产出与视觉理解 |
 | checker | 旗舰模型 | xhigh/max | 实现质量与应用场景设计 |
 
 两类角色用旗舰模型，judger 要找出计划里的漏洞，checker 要判断实现质量和场景设计，都需要较强的推理。其余角色用 flash 类模型即可，把速度优势留给探索和执行，前端实现要读设计稿或界面，所以指定多模态模型。
@@ -142,6 +144,7 @@ workloom 针对这三点。
 - 需求阶段：主会话独自跟用户对齐。
 - 调研阶段（可选）：researcher 出场。
 - 计划评审：judger 出场。
+- 需求对齐阶段（UI 需求稳定后）：ui-designer 出场，产出设计快照。
 - 实现阶段：developer 出场，涉及前端 UI 时，frontend-developer 一起出场，各管一部分文件。
 - 检查阶段：checker 出场。
 
@@ -149,8 +152,9 @@ workloom 针对这三点。
 
 - 调研结果写在任务的 `research/` 目录，一个主题一个文件。
 - 计划评审意见写在 `plan-review.md`。
-- 检查项写在 `case.md`。
 - 检查结果写在 `case-result.md`。
+- 设计输入写在任务的 `design/authoring/`，快照与清单写在 `design/versions/<revision>/` 和 `design/manifest.json`，稳定视图由工具物化。
+- 检查项写在 `case.md`（v2 含 Design Baseline 与跨平台 runner）。
 
 主会话和角色之间只传这些文件的路径，不传全文。
 
@@ -242,7 +246,7 @@ graph LR
 
 1.0 建任务，你描述想做的事，主会话判断是否值得建任务，改动很小、风险很低、几步就能完成时，主会话建议直接改，不建任务，建任务前一定先问你。
 
-1.1 需求对齐，主会话用一棵设计树逐轮提问，覆盖目标、范围、约束、验收、UI 和测试优先级、关键决定、边界情况，每轮把所有待定问题一次列全，结论写进 `prd.md`。需求没有灰色地带后，主会话请你确认 PRD 内容，这是第一道确认，也是实现前的硬门槛。
+1.1 需求对齐，主会话用一棵设计树逐轮提问，覆盖目标、范围、约束、验收、UI 和测试优先级、关键决定、边界情况，每轮把所有待定问题一次列全，结论写进 `prd.md`。对需要新视觉方案的任务，这一阶段显式确认 required、existing 或 none，不乱猜。UI 需求稳定后才派发 ui-designer；PRD 正文和关键设计预览在同一次确认里一起确认，确认次数不变。需求没有灰色地带后，主会话请你确认 PRD 内容，这是第一道确认，也是实现前的硬门槛。
 
 1.2 调研，可选，需要查代码或技术资料时，researcher 出场，结果写进 `research/`。
 
@@ -254,11 +258,11 @@ graph LR
 
 实现和设计检查项并行推进，两条轨都准备好后，进入检查。
 
-2.1 实现，developer 写代码，涉及前端 UI 的任务，frontend-developer 负责前端文件，主会话在这个阶段不自己写实现代码。
+2.1 实现，developer 写代码，涉及前端 UI 的任务，frontend-developer 负责前端文件，按同一版设计清单与说明实现，主会话在这个阶段不自己写实现代码。
 
-2.2 设计检查项，checker 读需求、计划和规范，写出 `case.md`，每条验收标准至少对应一个检查项，每个改动文件至少对应一个静态审查项。
+2.2 设计检查项，checker 读需求、计划和规范，写出 v2 的 `case.md`，每条验收标准至少对应一个检查项，每个改动文件至少对应一个静态审查项，每个设计画面至少对应一个同版视觉检查项，并写明目标平台的 runner 与选择理由。
 
-2.3 执行检查，checker 按 `case.md` 逐项执行，记录实际动作和证据，写进 `case-result.md`，检查还统计改动代码的增量覆盖率，覆盖率不达标时，会给出逐文件原因，由主会话判断放行还是返工。
+2.3 执行检查，checker 按 `case.md` 逐项执行，用选定 runner 在目标平台运行，记录实际命令、退出码和证据，写进 v2 的 `case-result.md`；桌面打开和视觉效果由人工复核并留证据，机器只校验字段非空、证据文件存在和退出码 0，不声称能识别截图来源或内容真实性。检查还统计改动代码的增量覆盖率，覆盖率不达标时，会给出逐文件原因，由主会话判断放行还是返工。
 
 2.4 提交，检查通过后，主会话提交代码，分支合并也由主会话完成。
 
@@ -268,7 +272,7 @@ graph LR
 
 ### 两道内容确认
 
-整个流程只有两道固定确认：1.1 的 PRD 内容确认，1.4 的 PLAN 内容确认，两道都过了才能开工。
+整个流程只有两道固定确认：1.1 的 PRD 内容确认，1.4 的 PLAN 内容确认，两道都过了才能开工。设计任务的两道凭据会带上当前 manifest 的 designRevision，摘要里追加 `Design revision: N`；可见改稿后必须按同一版本重新盖章，旧凭据不能放行，force 也绕不过。
 
 autonomy 三档决定这两道确认要不要自动记录，manual 档全部由你确认，semi 档只自动记录 PLAN，auto 档两道都自动记录，并留下审计记录。
 
@@ -314,10 +318,22 @@ autonomy 三档决定这两道确认要不要自动记录，manual 档全部由�
 | `workloom-config-edit` | 想改配置字段 | 按五步纪律改配置，避免写错字段。 |
 | `workloom-finish` | 会话要结束 | 检查脏文件、归档任务、把工作提交和簿记提交分开。 |
 | `workloom-update-spec` | 想沉淀团队规范 | 维护 `.workloom/spec/` 下的规范条目。 |
+| `workloom-openpencil` | UI Designer 产出设计稿 | 写明 write/edit 仅限 design/authoring/，JSX、说明和本地资源经工具 action 提交，稳定视图与版本目录由工具物化。 |
 
 调用方式很简单，直接说触发语，比如"扫一下包结构""配置 config.local.json""finish"，或者点名 skill。
 
 有一件事要说明，检查项设计、任务续接、计划迁移这些动作走的是工作流契约，没有单独的 skill。
+
+### 设计产物、CASE v2 与人工验收
+
+UI Designer 只写任务的 `design/authoring/` 输入（Design JSX、designNotes、本地资源）。`workloom_design` 先把完整快照写进 `design/versions/<revision>/`，再原子替换唯一的 `design/manifest.json` 指针，最后从快照物化 `design/ui.fig`、`design.md`、`previews/`、`tokens/`、`assets/` 等稳定视图。用户在桌面应用里带外修改 `.fig` 后，由主会话通过 `adopt` 接收为新版本，执行角色不能直接读带外改动。
+
+插件升级到 CASE v2 后，存量项目的模板副本还是 v1。Checker 首次派发会被挡下并提示运行 `workloom init`；init 按内容比对刷新副本后再派发，系统不做隐式迁移。
+
+人工验收项不会由机器测试标绿：
+
+- AC4：用户桌面编辑后，由主会话 `adopt` 接收修改，记录编辑截图与 SDK 读回结果。
+- AC11：任务归档后，在桌面应用打开归档的 `design/ui.fig`，记录能打开且清单引用可解析的证据。
 
 ## 配置文件
 

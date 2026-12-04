@@ -99,7 +99,7 @@ The main session has two boundaries. During implementation it does not write imp
 
 This keeps the doers and the manager apart, so the process stays traceable.
 
-### Five executor roles
+### Six executor roles
 
 | Role | Responsibility |
 | --- | --- |
@@ -107,6 +107,7 @@ This keeps the doers and the manager apart, so the process stays traceable.
 | judger | Plan review. Audits the plan against the requirements and the real code. |
 | developer | Implementation. Writes code and changes files. |
 | frontend-developer | Frontend implementation. Touches only frontend UI files. Uses annotated placeholders when a backend interface is not ready. |
+| ui-designer | UI design. In Phase 1.1 it produces an editable local design snapshot, manifest, and previews through the OpenPencil SDK, writing only design/authoring/ inputs. |
 | checker | Checking. Designs checks first, then runs them item by item and records evidence. |
 
 There are three reasons for this split.
@@ -129,6 +130,7 @@ Roles differ in what they do, so their models and effort tiers should differ too
 | judger | A flagship model | xhigh/max | Finding plan flaws and raising plan quality |
 | developer | An economical flash-class model | xhigh/max | Executing the plan |
 | frontend-developer | An economical flash-class multimodal model | xhigh/max | Executing the plan and understanding visuals |
+| ui-designer | An economical flash-class multimodal model | xhigh/max | Local design production and visual understanding |
 | checker | A flagship model | xhigh/max | Implementation quality and scenario design |
 
 Two roles use flagship models. The judger finds flaws in the plan, and the checker judges implementation quality and scenario design; both need stronger reasoning. The other roles use flash-class models, keeping their speed for exploration and execution. Frontend work reads mockups or interfaces, so it calls for a multimodal model.
@@ -142,6 +144,7 @@ Roles do not talk to each other directly. The main session coordinates, and arti
 - Requirements phase: the main session works with the user alone.
 - Research phase (optional): the researcher appears.
 - Plan review: the judger appears.
+- Requirements alignment (once UI needs are stable): the ui-designer appears and produces the design snapshot.
 - Implementation: the developer appears. For frontend UI work, the frontend-developer joins, each handling its own set of files.
 - Checking: the checker appears.
 
@@ -149,8 +152,9 @@ Roles do not talk to each other directly. The main session coordinates, and arti
 
 - Research findings go under the task's `research/` directory, one file per topic.
 - Plan review findings go to `plan-review.md`.
-- Check items go to `case.md`.
 - Check results go to `case-result.md`.
+- Design inputs go to `design/authoring/`; the snapshot and manifest go to `design/versions/<revision>/` and `design/manifest.json`. Stable views are materialized by the tool.
+- Check items go to v2 `case.md`, with a Design Baseline and a cross-platform runner.
 
 The main session and roles pass only the paths to these files, not the full text.
 
@@ -242,7 +246,7 @@ graph LR
 
 1.0 Create task. You describe what you want. The main session decides whether it warrants a task. When the change is small, low-risk, and settled, it recommends fixing it directly instead. It always asks you before creating a task.
 
-1.1 Align requirements. The main session asks in rounds along a design tree, covering goal, scope, constraints, acceptance, UI and test-first applicability, key decisions, and edge cases. It lists all open questions each round. Conclusions go into `prd.md`. Once no grey area remains, the main session presents the PRD for your confirmation. This is the first confirmation and a hard gate before implementation.
+1.1 Align requirements. The main session asks in rounds along a design tree, covering goal, scope, constraints, acceptance, UI and test-first applicability, key decisions, and edge cases. It lists all open questions each round. Conclusions go into `prd.md`. For tasks that need a new visual solution, the mode is confirmed explicitly as required, existing, or none; it is never inferred from the title. The ui-designer is dispatched only once the UI needs are stable, and the PRD content and key design preview are confirmed in the same round. Once no grey area remains, the main session presents the PRD for your confirmation. This is the first confirmation and a hard gate before implementation.
 
 1.2 Research, optional. When code or technical investigation is needed, the researcher appears and writes findings to `research/`.
 
@@ -254,11 +258,11 @@ graph LR
 
 Implementation and CASE design run in parallel. Both tracks must be ready before checking starts.
 
-2.1 Implement. The developer writes code. For tasks with frontend UI work, the frontend-developer handles the frontend files. The main session does not write implementation code itself in this phase.
+2.1 Implement. The developer writes code. For tasks with frontend UI work, the frontend-developer handles the frontend files and implements against the same design manifest and notes. The main session does not write implementation code itself in this phase.
 
-2.2 Design CASE. The checker reads the requirements, plan, and standards, and writes `case.md`. Every acceptance criterion maps to at least one check item, and every changed file maps to at least one static review item.
+2.2 Design CASE. The checker reads the requirements, plan, and standards, and writes v2 `case.md`. Every acceptance criterion maps to at least one check item, every changed file to at least one static review item, every design screen to a same-revision visual check, and each target platform names a runner with a selection reason.
 
-2.3 Check. The checker runs `case.md` item by item, recording actual actions and evidence in `case-result.md`. The check also measures incremental coverage of changed lines. When coverage falls short, it gives per-file reasons, and the main session decides whether to accept or rework.
+2.3 Check. The checker runs `case.md` item by item with the selected runner on the target platform, recording the actual command, exit code, and evidence in v2 `case-result.md`. Desktop opening and visual judgment are reviewed by a human with recorded evidence; the machine checks only non-empty fields, existing evidence files, and exit code 0, and never claims to recognize screenshot source or authenticity. Incremental coverage is measured over changed lines; shortfalls carry per-file reasons for the main session to accept or rework.
 
 2.4 Commit. Once checks pass, the main session commits. Branch merging also happens in the main session.
 
@@ -268,7 +272,7 @@ Implementation and CASE design run in parallel. Both tracks must be ready before
 
 ### Two content confirmations
 
-The workflow has exactly two fixed confirmations: PRD content at 1.1 and PLAN content at 1.4. Both must pass before work begins.
+The workflow has exactly two fixed confirmations: PRD content at 1.1 and PLAN content at 1.4. Both must pass before work begins. For design tasks both credentials carry the current manifest designRevision and append `Design revision: N` to the summary. A visible revision requires re-stamping at the same version; stale credentials cannot pass and force cannot bypass the gate.
 
 The autonomy tier decides whether these confirmations are recorded automatically. manual leaves both to you. semi auto-records the PLAN only. auto records both, with an audit trail.
 
@@ -318,6 +322,17 @@ Besides capabilities the workflow loads automatically, you can invoke the follow
 Invoking is simple. Say the trigger phrase, such as "scan packages", "configure config.local.json", or "finish", or name the skill directly.
 
 One note. CASE design, task continuation, and plan migration run through the workflow contract. They have no separate skill.
+
+### Design artifacts, CASE v2, and manual evidence
+
+The UI Designer writes only `design/authoring/` inputs (Design JSX, designNotes, local assets). `workloom_design` first writes a complete snapshot into `design/versions/<revision>/`, then atomically replaces the single `design/manifest.json` pointer, and finally materializes stable views (`design/ui.fig`, `design.md`, `previews/`, `tokens/`, `assets/`) from that snapshot. When a user edits `.fig` out of band in the desktop app, the main session adopts the change as a new revision; executor roles never read the out-of-band change directly.
+
+After upgrading to CASE v2, an existing project still holds v1 template copies. The first Checker dispatch is refused with a hint to run `workloom init`. Init refreshes the copies by content comparison before dispatch; there is no implicit migration.
+
+Manual evidence is never marked passed by machine tests:
+
+- AC4: after the user edits in the desktop app, the main session adopts the change and records the edited screenshot plus the SDK read-back result.
+- AC11: after archiving, open the archived `design/ui.fig` in the desktop app and record that it opens with resolvable manifest references.
 
 ## Configuration
 
