@@ -24,7 +24,7 @@ export const COMMAND_DESCRIPTIONS = {
     'Run a structured workflow health check (results are handed to the model as JSON)',
 } as const
 
-/** 十四个工具名（十二个任务工具 + executor + 步骤详情，模型可见）。 */
+/** 十五个工具名（十二个任务工具 + executor + 步骤详情 + 设计工具，模型可见）。 */
 export const TOOL_NAMES = {
   taskCreate: 'workloom_task_create',
   taskStart: 'workloom_task_start',
@@ -40,6 +40,7 @@ export const TOOL_NAMES = {
   taskAutonomy: 'workloom_task_autonomy',
   executor: 'workloom_execute',
   step: 'workloom_step',
+  design: 'workloom_design',
 } as const
 
 /** 全部工具的 register 描述文案（两 adapter 逐字相同）。 */
@@ -66,8 +67,10 @@ export const TOOL_DESCRIPTIONS = {
   taskAutonomy:
     'Set the task autonomy level (manual/semi/auto): manual keeps every content confirmation human; semi auto-records the PLAN confirmation once the plan review track is clean; auto auto-records both the PRD and PLAN confirmations. Auto-recorded confirmations carry an audit trail (source + autonomy snapshot). The switch only affects confirmations that have not happened yet and is logged with a timestamp',
   executor:
-    'Dispatch a workloom executor subagent (researcher/developer/frontend-developer/checker/judger) with the task context inlined; the child session stays continuable, so pass continue_executor to follow up in the same session (same role only)',
+    'Dispatch a workloom executor subagent (researcher/developer/frontend-developer/checker/judger/ui-designer) with the task context inlined; the child session stays continuable, so pass continue_executor to follow up in the same session (same role only)',
   step: 'Show the body of one workloom workflow step (e.g. 1.1) from the workflow contract',
+  design:
+    'Local design lifecycle (create/revise/adopt/export/inspect) over an immutable versioned snapshot; writes are authorized by role, task, stage and session, with a single atomic manifest pointer',
 } as const
 
 /**
@@ -100,6 +103,8 @@ export const TOOL_SNIPPETS = {
   executor:
     'workloom_execute(role, prompt, taskPath?, model?, effort?, title, force?, reason?, continue_executor?, reinject?, purpose?) — dispatch or continue an executor',
   step: 'workloom_step(stepId) — show one workflow step body',
+  design:
+    'workloom_design(action, taskPath?, baseRevision?, jsx?, designNotes?, sourcePath?, nodeId?) — create/revise/adopt/export/inspect a local design snapshot',
 } as const
 
 /** 工具参数描述文案（两 adapter 现状逐字相同；taskPath 有三处变体）。 */
@@ -166,7 +171,7 @@ export const PARAM_DESCRIPTIONS = {
   /** executor 工具的 title 参数（schema 必填非空；子会话语义标题，前缀由 executor 组装）。 */
   titleExecutor:
     'Required semantic part of the child session title; the executor assembles it as [<RoleLabel>] <title>',
-  role: 'Executor role: researcher, developer, frontend-developer, checker, or judger',
+  role: 'Executor role: researcher, developer, frontend-developer, checker, judger, or ui-designer',
   model:
     'Model id for the executor subagent; supports "provider/model" prefix (required for cross-provider dispatch). Falls back to the matching subagent_profiles entry (by main session model; per-role settings live at subagent_profiles[i].roles.<role>), then the parent session model. Passing this overrides the three-tier config resolution (global > project > project-local); pass it only when the user explicitly asks to change the executor model',
   effort:
@@ -179,6 +184,22 @@ export const PARAM_DESCRIPTIONS = {
   reinjectExecutor:
     'Continue by re-injecting the full task context into the existing session instead of sending only the incremental instruction; off by default, use only when context was lost to compaction',
   stepId: 'Workflow step id, e.g. 1.1 or 2.1',
+  /** 设计工具 action（五值条件 schema；与 taskAlign 的 action 区分）。 */
+  designAction:
+    'Design action: create (baseRevision 0), revise (current positive revision), adopt (0 when no manifest, otherwise current revision), export (current revision), or inspect (baseRevision optional)',
+  /** 设计工具 taskPath（与主会话/执行器任务归属比对）。 */
+  designTaskPath: 'Task directory relative to .workloom whose design is operated on',
+  /** 设计工具 baseRevision（create=0；revise/export=当前正整数；adopt>=0；inspect 可选）。 */
+  designBaseRevision:
+    'Expected design revision: create requires 0, revise/export require the current positive revision, adopt accepts 0 or the current revision, inspect may omit it',
+  /** Design JSX 输入（create/revise 用；也可从 design/authoring/ 读取）。 */
+  designJsx: 'Design JSX source for create/revise; omitted values are read from design/authoring/',
+  /** 设计说明（designNotes.md 正文）。 */
+  designNotes: 'Design notes materialized into design.md',
+  /** adopt 来源（主会话专用：.fig 文件或含 manifest/design.md/previews/tokens/assets 的设计包目录）。 */
+  designSourcePath: 'Adopt source: a .fig file or a design package directory (main session only)',
+  /** inspect 的按需节点查询（reference 快照返回能力错误）。 */
+  designNodeId: 'Optional node id for a bounded inspect subtree query; reference-only snapshots reject node queries',
 } as const
 
 /** 错误消息前缀（命令/任务工具/executor/步骤工具）。 */

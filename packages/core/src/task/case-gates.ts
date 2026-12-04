@@ -7,8 +7,8 @@
  *   「CASE/RESULT 是否放行」，解析件全部复用 case-structure 的导出；
  * - 仅 required=true 的新流程任务受约束；RESULT 校验一次返回全部问题。
  */
-import { existsSync, readFileSync } from 'node:fs'
-import { isAbsolute, join, relative, resolve } from 'node:path'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 import { EXECUTOR_ROLES, tryNormalizeExecutorRole } from '../dispatch/executor-roles.ts'
 import { sectionMap, splitHeadings } from './prd-structure.ts'
@@ -78,6 +78,9 @@ const ISSUE_CODES = Object.freeze({
   RESULT_STATUS: 'result_status',
   RESULT_TASK: 'result_task',
   RESULT_VERSION: 'result_version',
+  RESULT_DESIGN_REVISION: 'result_design_revision',
+  RESULT_DESIGN_FIELDS: 'result_design_fields',
+  EVIDENCE_PATH_INVALID: 'evidence_path_invalid',
   VERIFICATION_COMMANDS: 'verification_commands',
   VERIFICATION_EXIT: 'verification_exit',
   VERIFICATION_SUMMARY: 'verification_summary',
@@ -265,10 +268,11 @@ function resultFingerprint(meta: Record<string, unknown>): string | null {
  * @param {string} body RESULT 条目正文
  * @returns {{id: string, status: string | null}[]} 条目状态
  */
-function resultItems(body: string): { id: string; status: string | null }[] {
+function resultItems(body: string): { id: string; status: string | null; body: string }[] {
   return splitHeadings(body, 3).map((section) => ({
     id: section.heading.split(' ')[0] ?? '',
     status: field(section.body, 'Status'),
+    body: section.body,
   }))
 }
 
@@ -304,6 +308,8 @@ export function evaluateCaseOutcomeGate(
       taskRelPath,
       children: task.children,
       changedFiles: changedFiles ?? [],
+      designMode: options.designMode,
+      manifestRevision: options.manifestRevision,
     }))
   }
   const resultContent = readIfExists(join(taskDir, CASE_FILES.result))
@@ -311,7 +317,12 @@ export function evaluateCaseOutcomeGate(
   if (parsed.meta === null || caseContent === null || resultContent === null) return issues
   const meta = parsed.meta
   const body = parsed.body
-  if (meta.version !== 1) issues.push(issue(ISSUE_CODES.RESULT_VERSION, 'RESULT version must be 1'))
+  const designTask = options.designMode === 'required' || options.designMode === 'existing'
+  if (meta.version !== 1 && meta.version !== 2) {
+    issues.push(issue(ISSUE_CODES.RESULT_VERSION, 'RESULT version must be 1 or 2'))
+  } else if (designTask && meta.version !== 2) {
+    issues.push(issue(ISSUE_CODES.RESULT_VERSION, 'design tasks require RESULT version 2'))
+  }
   if (meta.task !== taskRelPath) issues.push(issue(ISSUE_CODES.RESULT_TASK, 'RESULT task does not match the active task'))
   if (typeof meta.codeBaseline !== 'string' || meta.codeBaseline === '') issues.push(issue(ISSUE_CODES.RESULT_BASELINE, 'codeBaseline is required'))
   if (meta.status !== 'passed') issues.push(issue(ISSUE_CODES.RESULT_STATUS, 'RESULT status must be passed'))
@@ -337,6 +348,54 @@ export function evaluateCaseOutcomeGate(
   }
   for (const item of [...srResults, ...cResults]) {
     if (item.status !== 'passed') issues.push(issue(ISSUE_CODES.RESULT_ITEM, `${item.id} status must be passed, found ${String(item.status)}`))
+  }
+  // v2 设计任务：RESULT designRevision 与 manifest/CASE/PRD/check 凭据一致；
+  // 只校验字段非空、命令退出码 0、证据文件存在且非空，不声称识别截图来源或内容。
+  if (designTask && meta.version === 2) {
+    const resultRevision = meta.designRevision
+    if (resultRevision === undefined || resultRevision === null || resultRevision === '') {
+      issues.push(issue(ISSUE_CODES.RESULT_DESIGN_REVISION, 'RESULT designRevision is required for design tasks'))
+    }
+    const baseline = sectionMap(caseContent.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, ''), 2).get('Design Baseline') ?? ''
+    const caseRevision = field(baseline, 'Revision')
+    const prdRevision = /^\s*[-*+]?\s*revision\s*:\s*(\d+)\s*$/im.exec(prdContent ?? '')?.[1] ?? null
+    const sources = [
+      ['manifest', options.manifestRevision],
+      ['CASE', caseRevision],
+      ['PRD', prdRevision],
+      ['check', task.check?.designRevision],
+    ] as const
+    for (const [label, value] of sources) {
+      if (value !== undefined && value !== null && String(value) !== String(resultRevision)) {
+        issues.push(issue(ISSUE_CODES.RESULT_DESIGN_REVISION, `RESULT designRevision must match ${label} revision`))
+      }
+    }
+    const resultDesignFields = [
+      'Design verification', 'Actual command', 'Exit code', 'Runner', 'Target', 'Environment', 'Run report',
+    ] as const
+    const taskAbsDir = taskDirectory(root, taskRelPath)
+    for (const item of cResults) {
+      const body = (item as { body?: string }).body ?? ''
+      for (const name of resultDesignFields) {
+        const value = field(body, name)
+        if (value === null || value === '') {
+          issues.push(issue(ISSUE_CODES.RESULT_DESIGN_FIELDS, `${item.id} is missing ${name}`))
+        }
+      }
+      if (field(body, 'Exit code') !== '0') {
+        issues.push(issue(ISSUE_CODES.RESULT_DESIGN_FIELDS, `${item.id} Exit code must be 0`))
+      }
+      for (const [name, value] of Object.entries({ 'Run report': field(body, 'Run report') })) {
+        if (value === null || value === '') continue
+        const candidate = value.replace(/^`(.*)`$/, '$1')
+        const abs = resolve(taskAbsDir, candidate)
+        if (candidate.startsWith('..') || isAbsolute(candidate) || !abs.startsWith(taskAbsDir + sep)) {
+          issues.push(issue(ISSUE_CODES.EVIDENCE_PATH_INVALID, `${item.id} ${name} escapes the task directory`))
+        } else if (!existsSync(abs) || statSync(abs).size === 0) {
+          issues.push(issue(ISSUE_CODES.EVIDENCE_PATH_INVALID, `${item.id} ${name} is missing or empty`))
+        }
+      }
+    }
   }
   const coverage = sections.get('Coverage') ?? ''
   const coverageStatus = field(coverage, 'Status')

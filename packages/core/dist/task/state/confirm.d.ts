@@ -15,6 +15,8 @@ import type { TaskView } from './view.ts';
 /** 确认入口入参（manual 人工确认必填 summary；自动记录路径忽略入参 summary）。 */
 export interface ConfirmEntryInput {
     summary?: string;
+    /** 当前 manifest revision（设计任务由服务层盖章；旧调用不传保持原语义）。 */
+    designRevision?: number;
 }
 /** 确认记录来源（decision 5 审计字段：user 人工确认 / auto 自治度自动记录）。 */
 export type ConfirmSource = 'user' | 'auto';

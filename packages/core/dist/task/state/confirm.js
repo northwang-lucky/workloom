@@ -16,6 +16,12 @@ import { evaluateGuard, GUARDS } from "./guards.js";
 import { findTransitionPath } from "./migrate.js";
 import { AUTONOMY, ERR_PREFIX, STAGES, toError } from "./values.js";
 import { toTaskView } from "./view.js";
+/** 把设计 revision 追加到人工/自动摘要（稳定文案）。 */
+function withDesignRevision(summary, revision) {
+    if (typeof revision !== 'number' || !Number.isInteger(revision) || revision <= 0)
+        return summary;
+    return `${summary}\n\nDesign revision: ${revision}`;
+}
 /**
  * 组装自动确认记录的 summary（注明 autonomy 模式与自动来源，与人工确认可区分）。
  * @param target 确认对象（PRD 或 PLAN）
@@ -64,9 +70,10 @@ export function confirmPrd(root, taskRelPath, entry) {
         // 每次确认都覆盖为最近一次记录：旧凭据的 prdHash 随整体替换自然丢弃。
         record.alignment = {
             passedAt: new Date().toISOString(),
-            summary,
+            summary: withDesignRevision(summary, entry.designRevision),
             source,
             autonomy: view.autonomy,
+            ...(entry.designRevision !== undefined ? { designRevision: entry.designRevision } : {}),
         };
         // aligning → planning 经迁移表执行（prd-confirmed 守卫对已写凭据的内存视图求值）。
         if (view.stage === STAGES.ALIGNING) {
@@ -144,9 +151,10 @@ export function confirmPlan(root, taskRelPath, entry) {
         }
         record.planConfirmation = {
             passedAt: new Date().toISOString(),
-            summary,
+            summary: withDesignRevision(summary, entry.designRevision),
             source,
             autonomy: view.autonomy,
+            ...(entry.designRevision !== undefined ? { designRevision: entry.designRevision } : {}),
         };
         writeTaskRecord(projectRoot, taskRelPath, record);
         return [null, toTaskView(record, taskRelPath)];

@@ -12,8 +12,13 @@
  *   会 fail），去重、保序（基集按原生声明顺序，includes 追加在后）。
  */
 
+import { EXECUTOR_ROLES } from './executor-roles.ts'
+
 /** 尾缀 `*` 前缀模式标记（仅前缀匹配，如 `LSP 前缀模式`）。 */
 const PREFIX_SUFFIX = '*'
+
+/** 触发设计工具默认注入的设计方式（required/existing）。 */
+const DESIGN_MODES_WITH_TOOL = ['required', 'existing'] as const
 
 /** tools 配置的最小形状（config 的 SubagentTools 投影）。 */
 export interface AllowToolsConfig {
@@ -31,6 +36,16 @@ export interface BuildAllowListParams {
   visibleNames: Iterable<string>
   /** runtime 原生工具候选名单（必填；顺序即基集保序基准，清单归 runtime 侧单源）。 */
   nativeTools: readonly string[]
+  /** 派发角色（可选；传入时启用角色默认策略）。 */
+  role?: string | undefined
+  /** 任务设计方式（required/existing/none；仅设计场景影响默认 includes）。 */
+  designMode?: string | null | undefined
+  /** 角色专属原生基集（可选；未列角色的回退到 nativeTools）。 */
+  roleNativeTools?: Readonly<Record<string, readonly string[]>> | undefined
+  /** 角色默认 includes（可选；与 toolsConfig.includes 叠加）。 */
+  roleDefaultIncludes?: Readonly<Record<string, readonly string[]>> | undefined
+  /** 设计工具名（可选；ui-designer 总是补入，frontend/checker 仅设计任务补入）。 */
+  designToolName?: string | undefined
 }
 
 /**
@@ -38,9 +53,29 @@ export interface BuildAllowListParams {
  * excludes 移除（均支持尾缀 `*` 前缀模式，仅前缀匹配）；与可见集求交（未知名/
  * 前缀静默忽略）；去重、保序（基集按原生声明顺序，includes 追加在后）。
  */
-export function buildAllowList({ toolsConfig, visibleNames, nativeTools }: BuildAllowListParams): string[] {
+export function buildAllowList(params: BuildAllowListParams): string[] {
+  const {
+    toolsConfig,
+    visibleNames,
+    nativeTools,
+    role,
+    designMode,
+    roleNativeTools,
+    roleDefaultIncludes,
+    designToolName,
+  } = params
   const visible = new Set(visibleNames)
-  const includes = toolsConfig?.includes ?? []
+  const baseTools = role !== undefined ? (roleNativeTools?.[role] ?? nativeTools) : nativeTools
+  const defaults = [...(role !== undefined ? (roleDefaultIncludes?.[role] ?? []) : [])]
+  const isFrontendOrChecker =
+    role === EXECUTOR_ROLES.FRONTEND_DEVELOPER || role === EXECUTOR_ROLES.CHECKER
+  const needsDesignTool =
+    role === EXECUTOR_ROLES.UI_DESIGNER ||
+    (isFrontendOrChecker && (DESIGN_MODES_WITH_TOOL as readonly string[]).includes(designMode ?? ''))
+  if (designToolName !== undefined && needsDesignTool && !defaults.includes(designToolName)) {
+    defaults.push(designToolName)
+  }
+  const includes = [...defaults, ...(toolsConfig?.includes ?? [])]
   const excludes = toolsConfig?.excludes ?? []
   const result: string[] = []
   /** 去重追加工具名（已存在则跳过）。 */
@@ -48,7 +83,7 @@ export function buildAllowList({ toolsConfig, visibleNames, nativeTools }: Build
     if (!result.includes(name)) result.push(name)
   }
   // 基集：原生候选 ∩ 可见集（保持原生声明顺序；不可见候选静默忽略）。
-  for (const name of nativeTools) {
+  for (const name of baseTools) {
     if (visible.has(name)) add(name)
   }
   // includes 扩充：精确名或前缀模式展开（均须落在可见集内；未知名静默忽略）。

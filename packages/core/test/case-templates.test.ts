@@ -26,13 +26,19 @@ function frontMatterKeys(text: string): string[] {
 test('CASE 模板 loader 返回带 YAML 的完整资产', () => {
   const caseText = readResource('templates/case.md')
   const resultText = readResource('templates/case-result.md')
-  assert.ok(caseText?.startsWith('---\nversion: 1\ntask:'))
-  assert.ok(resultText?.startsWith('---\nversion: 1\ntask:'))
-  for (const heading of ['## Static Review', '## Runtime Cases', '## Coverage', '## Traceability']) {
+  assert.ok(caseText?.startsWith('---\nversion: 2\ntask:'))
+  assert.ok(resultText?.startsWith('---\nversion: 2\ntask:'))
+  for (const heading of ['## Design Baseline', '## Static Review', '## Runtime Cases', '## Coverage', '## Traceability']) {
     assert.ok(caseText.includes(heading), heading)
+  }
+  for (const phrase of ['Design screens', 'Runner', 'Selection reason', 'Target', 'Environment']) {
+    assert.ok(caseText.includes(phrase), `CASE v2 C item must expose ${phrase}`)
   }
   for (const heading of ['## Static Review Results', '## Runtime Results', '## Standard Verification', '## Open issues']) {
     assert.ok(resultText.includes(heading), heading)
+  }
+  for (const phrase of ['designRevision', 'Design verification', 'Actual command', 'Exit code', 'Runner', 'Target', 'Environment', 'Run report']) {
+    assert.ok(resultText.includes(phrase), `RESULT v2 must expose ${phrase}`)
   }
   assert.ok(caseText.endsWith('\n'))
   assert.ok(resultText.endsWith('\n'))
@@ -43,6 +49,7 @@ test('CASE 模板 loader 返回带 YAML 的完整资产', () => {
     'task',
     'codeBaseline',
     'checkSession',
+    'designRevision',
     'status',
     'startedAt',
     'completedAt',

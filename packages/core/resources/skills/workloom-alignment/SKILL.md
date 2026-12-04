@@ -18,7 +18,7 @@ Walk the fixed root nodes in order and branch dynamically underneath them:
 2. **Scope and non-goals** — what is in, what is explicitly out.
 3. **Environment constraints** — platform, dependencies, performance, conventions, runtime.
 4. **Observable acceptance** — the criteria an observer can use to tell done from not-done.
-5. **UI and test-first applicability** — whether frontend UI presentation applies (read the UI axes reference and record a `## UI Design` section in prd.md when it does), and whether implementation requires test-first delivery (read the test-first reference and confirm the seams when it does).
+5. **UI and test-first applicability** — whether frontend UI presentation applies (read the UI axes reference and record a `## UI Design` section in prd.md when it does, declaring one design mode: required, existing, or none), and whether implementation requires test-first delivery (read the test-first reference and confirm the seams when it does).
 6. **Key decisions** — the technical decisions that affect scope, acceptance, risk, external interfaces, or irreversible cost.
 7. **Edge cases, failure paths and alternatives** — the paths that make happy-path acceptance wrong, and the rejected alternatives worth recording.
 8. **Convergence confirmation** — the check that the frontier is empty and the record is ready to confirm.

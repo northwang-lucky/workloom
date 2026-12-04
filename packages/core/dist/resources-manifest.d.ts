@@ -35,7 +35,7 @@ export declare const SKELETON_SPEC_README_ENTRY = "skeleton/spec-README.md";
  * workloom-migrate-to-sop（migrate legacy .workloom layout to the SOP structure）；
  * generic tdd/writing-for-agents 属 third-party 保留件独立分发。CASE 设计与执行、
  * 任务续接、计划迁移改由 workflow 契约（2.2/2.3 CASE 轨）承载，不再注册独立 skill。 */
-export declare const SKILL_ENTRIES: readonly ["skills/workloom-finish/SKILL.md", "skills/workloom-alignment/SKILL.md", "skills/workloom-update-spec/SKILL.md", "skills/workloom-packages-scan/SKILL.md", "skills/workloom-migrate-to-sop/SKILL.md", "skills/workloom-config-edit/SKILL.md", "third-party/mattpocock-skills/tdd/SKILL.md", "third-party/mattpocock-skills/writing-for-agents/SKILL.md"];
+export declare const SKILL_ENTRIES: readonly ["skills/workloom-finish/SKILL.md", "skills/workloom-alignment/SKILL.md", "skills/workloom-openpencil/SKILL.md", "skills/workloom-update-spec/SKILL.md", "skills/workloom-packages-scan/SKILL.md", "skills/workloom-migrate-to-sop/SKILL.md", "skills/workloom-config-edit/SKILL.md", "third-party/mattpocock-skills/tdd/SKILL.md", "third-party/mattpocock-skills/writing-for-agents/SKILL.md"];
 /**
  * 相对 resources 根读取文本资源。
  * @param rel 相对 resources 根的路径（如 'workflow/workflow.md'）

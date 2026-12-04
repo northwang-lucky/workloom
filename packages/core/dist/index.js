@@ -65,4 +65,15 @@ export { COMMAND_NAMES, COMMAND_DESCRIPTIONS, TOOL_NAMES, TOOL_DESCRIPTIONS, TOO
 renderOutput, renderBackground, renderTask, 
 // 模型继承父会话时的展示标签唯一单源（轮换池主模型位等 adapter 消费）。
 PARENT_MODEL_LABEL, } from "./injection/surface.js";
+// 设计能力（design 子包）：值导出与类型导出分组，runtime 无关核心内的本地 SDK facade。
+export { DESIGN_ACTIONS, DESIGN_ISSUE_CODES, DESIGN_KINDS, DESIGN_MODES, DESIGN_PATHS, DESIGN_PROVIDERS, DEFAULT_REQUIRED_SOURCE, designSnapshotDir, designSnapshotManifest, } from "./task/design/model.js";
+export { DESIGN_POLICY_ERROR_CODES, DesignServiceError, isDesignServiceError, resolveRevision, } from "./task/design/policy.js";
+export { DESIGN_ENGINE_ERROR_CODES, DesignEngineError, classifyEngineError, isDesignEngineError, } from "./task/design/errors.js";
+export { designDirOf, pointerPathOf, readManifest, serializeManifest, snapshotDirOf, snapshotManifestPathOf, validateManifest, writeManifestAtomic, } from "./task/design/manifest.js";
+export { commitSnapshot, materializeStableViews, restoreStableViews, withTaskLock, } from "./task/design/store.js";
+export { collectDraftIssues, collectConfirmationIssues, extractUiDesignSection, readDesignDraft, readPrdDesignRevision, } from "./task/design/prd.js";
+export { assertReviseSession, readTaskForSession, sessionChainReaches } from "./task/design/session.js";
+export { createDesignService } from "./task/design/service.js";
+export { createOpenPencilEngine } from "./task/design/openpencil-engine.js";
+export { configureOfflineFonts, FIXTURE_FONT_FAMILY, inspectFonts, prepareAndCheckFonts, } from "./task/design/openpencil-fonts.js";
 //# sourceMappingURL=index.js.map

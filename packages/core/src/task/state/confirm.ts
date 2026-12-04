@@ -24,6 +24,14 @@ import type { TaskView } from './view.ts'
 /** 确认入口入参（manual 人工确认必填 summary；自动记录路径忽略入参 summary）。 */
 export interface ConfirmEntryInput {
   summary?: string
+  /** 当前 manifest revision（设计任务由服务层盖章；旧调用不传保持原语义）。 */
+  designRevision?: number
+}
+
+/** 把设计 revision 追加到人工/自动摘要（稳定文案）。 */
+function withDesignRevision(summary: string, revision: number | undefined): string {
+  if (typeof revision !== 'number' || !Number.isInteger(revision) || revision <= 0) return summary
+  return `${summary}\n\nDesign revision: ${revision}`
 }
 
 /** 确认记录来源（decision 5 审计字段：user 人工确认 / auto 自治度自动记录）。 */
@@ -85,9 +93,10 @@ export function confirmPrd(
     // 每次确认都覆盖为最近一次记录：旧凭据的 prdHash 随整体替换自然丢弃。
     record.alignment = {
       passedAt: new Date().toISOString(),
-      summary,
+      summary: withDesignRevision(summary, entry.designRevision),
       source,
       autonomy: view.autonomy,
+      ...(entry.designRevision !== undefined ? { designRevision: entry.designRevision } : {}),
     }
     // aligning → planning 经迁移表执行（prd-confirmed 守卫对已写凭据的内存视图求值）。
     if (view.stage === STAGES.ALIGNING) {
@@ -176,9 +185,10 @@ export function confirmPlan(
     }
     record.planConfirmation = {
       passedAt: new Date().toISOString(),
-      summary,
+      summary: withDesignRevision(summary, entry.designRevision),
       source,
       autonomy: view.autonomy,
+      ...(entry.designRevision !== undefined ? { designRevision: entry.designRevision } : {}),
     }
     writeTaskRecord(projectRoot, taskRelPath, record)
     return [null, toTaskView(record, taskRelPath)]

@@ -33,6 +33,7 @@ import {
 } from '../workspace/git-query.ts'
 import { cleanupTaskWorktree, createTaskWorktree } from '../workspace/worktree-lifecycle.ts'
 import { createCaseRecord } from './case-structure.ts'
+import { readManifest } from './design/manifest.ts'
 import { buildWaiver } from './coverage-compute.ts'
 import { recordGateOverride } from './dispatch-records.ts'
 import {
@@ -564,9 +565,12 @@ function checkTaskInternal(root: string, params: CheckTaskParams): TaskView {
     )
   }
   const forced = params.force === true
+  const designRevision = readManifest(insideWorkloom(projectRoot, params.taskRelPath))?.revision
   const credential = {
     passedAt: new Date().toISOString(),
-    summary,
+    summary:
+      designRevision === undefined ? summary : `${summary}\n\nDesign revision: ${designRevision}`,
+    ...(designRevision === undefined ? {} : { designRevision }),
     ...(waiverRecord === undefined ? {} : { coverageWaiver: waiverRecord }),
   }
   // 完整任务首次 check：经迁移表进入 checking（case-approved 硬拦未批 CASE；

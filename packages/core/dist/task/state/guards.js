@@ -9,7 +9,11 @@
  *   也不放行），豁免留痕 gate 值单源在 audit 的 OVERRIDE_GATES；
  * - 文件读取经 task/storage 只读口，CASE 门禁委托 case-gates。
  */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { EXECUTOR_ROLES } from "../../dispatch/executor-roles.js";
+import { insideWorkloom } from '../../workspace/locate.js';
+import { readManifest } from "../design/manifest.js";
 import { evaluateCaseExecutionGate, evaluateCaseOutcomeGate } from "../case-gates.js";
 import { parseJsonlEntries } from "../jsonl.js";
 import { PRD_MISSING, PRD_STRUCTURE_CODES, inspectPlanDoc, inspectPrdStructure, splitSectionBodies, } from "../prd-structure.js";
@@ -200,6 +204,53 @@ function isChildArchived(root, childRelPath) {
 function guardIntegrationCasePassed(view, ctx) {
     return guardCaseOutcomeReady(view, ctx);
 }
+/**
+ * 设计版本硬守卫（不可 force）：设计任务（manifest 存在）要求 stable views 已物化、
+ * ownerSession 规则成立，且 PRD/PLAN 的 typed designRevision 与当前 manifest 一致；
+ * 已有 check 凭据时也必须与之一致。非设计任务零变化。
+ */
+function guardDesignVersionReady(view, ctx) {
+    let taskDir;
+    let manifest;
+    try {
+        taskDir = insideWorkloom(ctx.root, ctx.taskRelPath);
+        manifest = readManifest(taskDir);
+    }
+    catch {
+        return GUARD_PASS;
+    }
+    if (manifest === null)
+        return GUARD_PASS;
+    const designDir = join(taskDir, 'design');
+    if (!existsSync(join(designDir, 'design.md')) || manifest.paths.snapshot === '') {
+        return guardReject('design stable views or immutable snapshot are incomplete');
+    }
+    if (manifest.kind === 'editable') {
+        if (typeof manifest.ownerSession !== 'string' || manifest.ownerSession.trim() === '') {
+            return guardReject('editable design snapshot has no ownerSession');
+        }
+        if (!existsSync(join(designDir, 'ui.fig'))) {
+            return guardReject('design snapshot ui.fig is missing');
+        }
+    }
+    else if (manifest.ownerSession !== null) {
+        return guardReject('reference design snapshot must not carry an ownerSession');
+    }
+    const credentials = [
+        ['PRD', view.alignment?.designRevision],
+        ['PLAN', view.planConfirmation?.designRevision],
+    ];
+    for (const [label, revision] of credentials) {
+        if (revision !== manifest.revision) {
+            return guardReject(`${label} design revision ${String(revision)} does not match manifest revision ${manifest.revision}`);
+        }
+    }
+    const checkRevision = view.check?.designRevision;
+    if (checkRevision !== undefined && checkRevision !== manifest.revision) {
+        return guardReject(`check design revision ${checkRevision} does not match manifest revision ${manifest.revision}`);
+    }
+    return GUARD_PASS;
+}
 /** 守卫注册表：键到函数映射（迁移表与查询入口共查的唯一实现）。 */
 export const GUARDS = Object.freeze({
     'prd-confirmed': guardPrdConfirmed,
@@ -215,6 +266,7 @@ export const GUARDS = Object.freeze({
     'case-outcome-ready': guardCaseOutcomeReady,
     'children-archived': guardChildrenArchived,
     'integration-case-passed': guardIntegrationCasePassed,
+    'design-version-ready': guardDesignVersionReady,
 });
 /**
  * 可 force 豁免的守卫到 override 审计 gate 的映射（不在表内 = 硬守卫，

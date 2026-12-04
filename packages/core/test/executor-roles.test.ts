@@ -30,15 +30,17 @@ const NEW_ROLES = [
   EXECUTOR_ROLES.FRONTEND_DEVELOPER,
   EXECUTOR_ROLES.CHECKER,
   EXECUTOR_ROLES.JUDGER,
+  EXECUTOR_ROLES.UI_DESIGNER,
 ]
 
-test('EXECUTOR_ROLES 五键值域钉住', () => {
+test('EXECUTOR_ROLES 六键值域钉住', () => {
   assert.deepEqual(Object.values(EXECUTOR_ROLES), [
     'researcher',
     'developer',
     'frontend-developer',
     'checker',
     'judger',
+    'ui-designer',
   ])
 })
 
@@ -99,13 +101,14 @@ test('tryNormalizeExecutorRole：新值原样、旧值映射、未知值返回 n
   assert.equal(tryNormalizeExecutorRole(7), null)
 })
 
-test('ROLE_LABELS：五角色显示名齐全钉住', () => {
+test('ROLE_LABELS：六角色显示名齐全钉住', () => {
   assert.deepEqual(ROLE_LABELS, {
     researcher: 'Researcher',
     developer: 'Developer',
     'frontend-developer': 'Frontend Developer',
     checker: 'Checker',
     judger: 'Judger',
+    'ui-designer': 'UI Designer',
   })
   for (const role of NEW_ROLES) {
     assert.equal(typeof ROLE_LABELS[role], 'string')

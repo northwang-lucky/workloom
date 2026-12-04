@@ -1,0 +1,89 @@
+/**
+ * task/design/manifest：唯一当前版本指针的读写与快照路径（design 子包内部）。
+ *
+ * 设计意图：
+ * - design/manifest.json 是唯一当前版本指针，design/versions/<rev>/manifest.json
+ *   是不可变快照内的同形副本；指针原子替换是唯一逻辑提交点；
+ * - 读指针失败（损坏/非法 revision）fail loud，不猜测旧版；
+ * - 路径全部由本模块派生，store/service 不自造字符串。
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { writeFileAtomic } from '../../workspace/file-atomic.js';
+import { DESIGN_KINDS, DESIGN_PATHS, DESIGN_PROVIDERS } from "./model.js";
+import { DESIGN_POLICY_ERROR_CODES, DesignServiceError } from "./policy.js";
+/** 任务设计目录（绝对路径）。 */
+export function designDirOf(taskDir) {
+    return join(taskDir, DESIGN_PATHS.dir);
+}
+/** 顶层唯一指针绝对路径。 */
+export function pointerPathOf(taskDir) {
+    return join(designDirOf(taskDir), 'manifest.json');
+}
+/** 版本目录名（相对 design/；DESIGN_PATHS.versionsDir 的末段）。 */
+const VERSIONS_DIR_NAME = DESIGN_PATHS.versionsDir.split('/').at(-1) ?? 'versions';
+/** 不可变快照目录绝对路径。 */
+export function snapshotDirOf(taskDir, revision) {
+    return join(designDirOf(taskDir), VERSIONS_DIR_NAME, String(revision));
+}
+/** 快照内 manifest 绝对路径。 */
+export function snapshotManifestPathOf(taskDir, revision) {
+    return join(snapshotDirOf(taskDir, revision), 'manifest.json');
+}
+/** 序列化 manifest（2 空格缩进 + 结尾换行，确定性）。 */
+export function serializeManifest(manifest) {
+    return `${JSON.stringify(manifest, null, 2)}\n`;
+}
+/**
+ * 校验 manifest 形状（读指针与快照副本共用）。
+ * @param value 解析后的 JSON 值
+ * @returns 合法 manifest
+ */
+export function validateManifest(value) {
+    const bad = (message) => {
+        throw new DesignServiceError(DESIGN_POLICY_ERROR_CODES.INVALID_REQUEST, `invalid design manifest: ${message}`);
+    };
+    if (value === null || typeof value !== 'object' || Array.isArray(value))
+        return bad('root must be an object');
+    const record = value;
+    if (!Number.isInteger(record.revision) || record.revision <= 0) {
+        throw new DesignServiceError(DESIGN_POLICY_ERROR_CODES.INVALID_REVISION, 'manifest revision must be a positive integer');
+    }
+    if (typeof record.provider !== 'string' || !Object.values(DESIGN_PROVIDERS).includes(record.provider)) {
+        return bad('unknown provider');
+    }
+    if (typeof record.kind !== 'string' || !Object.values(DESIGN_KINDS).includes(record.kind)) {
+        return bad('unknown kind');
+    }
+    if (record.ownerSession !== null && typeof record.ownerSession !== 'string')
+        return bad('invalid ownerSession');
+    if (record.paths === null || typeof record.paths !== 'object' || Array.isArray(record.paths))
+        return bad('invalid paths');
+    if (!Array.isArray(record.screens))
+        return bad('screens must be an array');
+    if (!Array.isArray(record.warnings))
+        return bad('warnings must be an array');
+    if (typeof record.updatedAt !== 'string')
+        return bad('updatedAt must be a string');
+    return value;
+}
+/**
+ * 读取顶层唯一指针（纯读；文件不存在返回 null，损坏/非法则抛错）。
+ * @param taskDir 任务目录绝对路径
+ * @returns manifest 或 null
+ */
+export function readManifest(taskDir) {
+    const path = pointerPathOf(taskDir);
+    if (!existsSync(path))
+        return null;
+    return validateManifest(JSON.parse(readFileSync(path, 'utf8')));
+}
+/**
+ * 原子写顶层指针（唯一逻辑提交点）。
+ * @param taskDir 任务目录绝对路径
+ * @param manifest 待写入 manifest
+ */
+export function writeManifestAtomic(taskDir, manifest) {
+    writeFileAtomic(pointerPathOf(taskDir), serializeManifest(manifest));
+}
+//# sourceMappingURL=manifest.js.map

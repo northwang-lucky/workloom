@@ -55,6 +55,15 @@ test('TOOL_SNIPPETS 与 TOOL_NAMES 键对齐且文案非空（promptSnippet 契�
   }
 })
 
+test('workloom_design 登记在 TOOL_NAMES/描述/snippet/参数描述（不进 NATIVE_TOOLS）', () => {
+  assert.equal(TOOL_NAMES.design, 'workloom_design')
+  assert.match(TOOL_DESCRIPTIONS.design, /create|revise|adopt|export|inspect/)
+  assert.match(TOOL_SNIPPETS.design, /workloom_design\(action/)
+  for (const key of ['designAction', 'designTaskPath', 'designBaseRevision', 'designJsx', 'designNotes', 'designSourcePath', 'designNodeId'] as const) {
+    assert.ok(PARAM_DESCRIPTIONS[key] !== '', `${key} description must be registered`)
+  }
+})
+
 test('buildErrorRelayText 含命令名与原始错误消息，并要求按用户语言转述', () => {
   const text = buildErrorRelayText(COMMAND_NAMES.doctor, 'workloom command: no active task')
   assert.ok(text.includes(COMMAND_NAMES.doctor), 'relay text must name the command')

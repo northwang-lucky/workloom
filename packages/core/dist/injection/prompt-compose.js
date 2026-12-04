@@ -32,7 +32,7 @@ import { CASE_PURPOSES } from "../task/case-structure.js";
 import { EXECUTOR_ROLES, isExecutorRole, normalizeExecutorRole } from "../dispatch/executor-roles.js";
 import { jsonlPointerLines } from "../task/jsonl.js";
 import { requireStringField, toError } from "./prompt-io.js";
-import { assertCaseTemplatesReady, buildWorktreeSection, inlineCaseTemplates, inlineCurrentCase, inlineResearchMaterials, pointerLine, } from "./prompt-sections.js";
+import { assertCaseTemplatesReady, buildWorktreeSection, inlineCaseTemplates, inlineCurrentCase, inlineDesignBaseline, inlineResearchMaterials, pointerLine, } from "./prompt-sections.js";
 /** effort 合法档位（低 → 高）。 */
 export const EFFORT_LEVELS = Object.freeze(['low', 'medium', 'high', 'xhigh', 'max']);
 /** 错误消息前缀（运行时文案英文；prompt-io 的字段校验共用）。 */
@@ -50,6 +50,8 @@ const JSONL_FILES = Object.freeze({
     [EXECUTOR_ROLES.FRONTEND_DEVELOPER]: 'implement.jsonl',
     // judger 审计划：与 developer 阶段消费同一批 spec（复用 implement.jsonl）。
     [EXECUTOR_ROLES.JUDGER]: 'implement.jsonl',
+    // UI Designer 消费设计草稿声明日志（design.jsonl 只映射本角色）。
+    [EXECUTOR_ROLES.UI_DESIGNER]: 'design.jsonl',
 });
 /** 任务正文节标题。 */
 const TASK_PROMPT_HEADING = '## Task prompt';
@@ -125,6 +127,28 @@ export function buildExecutorPrompt(params) {
     }
 }
 /**
+ * required/existing 设计任务的 frontend/checker 硬版本校验（不可省略）：
+ * 新派、reinject 与普通增量续接共用；非设计任务与其余角色零变化。
+ * @param params 注入参数
+ * @param role 归一后的角色
+ */
+function assertDesignVersionForConsumer(params, role) {
+    const isConsumer = role === EXECUTOR_ROLES.FRONTEND_DEVELOPER || role === EXECUTOR_ROLES.CHECKER;
+    if (!isConsumer || !['required', 'existing'].includes(params.designMode ?? ''))
+        return;
+    const [viewErr, view] = readTaskView(params.root, params.taskRelPath);
+    if (viewErr !== null || view === null) {
+        throw new Error(`${ERR_PREFIX}: design version gate failed: task view is unavailable`);
+    }
+    const [guardErr, reason] = evaluateGuard('design-version-ready', view, {
+        root: params.root,
+        taskRelPath: params.taskRelPath,
+    });
+    if (guardErr !== null) {
+        throw new Error(`${ERR_PREFIX}: design version gate failed: ${reason ?? guardErr.message}`);
+    }
+}
+/**
  * 组装实现（内部，失败抛错由外层转元组）。
  * @param {BuildExecutorPromptParams} params
  * @returns {ExecutorPromptResult}
@@ -150,6 +174,7 @@ function buildInternal(params) {
         `${ACTIVE_TASK_PREFIX}${params.taskRelPath}\n${buildInjectionMarkerLine(params.taskRelPath)}`,
     ];
     const taskDir = insideWorkloom(params.root, params.taskRelPath);
+    assertDesignVersionForConsumer(params, role);
     const isChecker = role === EXECUTOR_ROLES.CHECKER;
     // checker 派发前只读校验模板副本（缺失/过期 fail loud 指引 init）；写入归 init。
     if (isChecker) {
@@ -157,9 +182,19 @@ function buildInternal(params) {
     }
     // Pointer list（researcher 无此段）：plan.md 纯指针行（文件缺失不出行），checker
     // 追加 case.md 指针（存在才出）与两份模板副本指针，后接当前角色的 jsonl 条目。
+    const isUiDesigner = role === EXECUTOR_ROLES.UI_DESIGNER;
+    const firstUiDispatch = isUiDesigner && params.isFirstDispatch === true;
     if (role !== EXECUTOR_ROLES.RESEARCHER) {
-        const pointerLines = ARTIFACT_POINTER_FILES.filter((name) => existsSync(join(taskDir, name))).map((name) => pointerLine(join(WORKLOOM_DIR, params.taskRelPath, name)));
+        const pointerLines = ARTIFACT_POINTER_FILES
+            .filter((name) => !(firstUiDispatch && name === 'plan.md'))
+            .filter((name) => existsSync(join(taskDir, name)))
+            .map((name) => pointerLine(join(WORKLOOM_DIR, params.taskRelPath, name)));
         stats.filesPointed += pointerLines.length;
+        // UI Designer：PRD 是必读指针（不再只作软指针），design.jsonl 由角色映射补入。
+        if (isUiDesigner && existsSync(join(taskDir, PRD_ARTIFACT))) {
+            pointerLines.push(pointerLine(join(WORKLOOM_DIR, params.taskRelPath, PRD_ARTIFACT), 'required design baseline'));
+            stats.filesPointed += 1;
+        }
         // checker 的 CASE 与模板副本指针（正文不内联，按分层协议按需读）。
         inlineCurrentCase(pointerLines, params, taskDir, stats);
         inlineCaseTemplates(pointerLines, params, stats);
@@ -171,12 +206,14 @@ function buildInternal(params) {
             parts.push(`${POINTER_LIST_HEADING}\n${pointerLines.join('\n')}`);
         }
     }
+    // 设计基线段：required/existing 的 frontend/checker 读同一 manifest revision。
+    inlineDesignBaseline(parts, params, taskDir, stats);
     // research 产物指针注入（自动行为，不由主会话控制）：指针行给路径，正文由
     // 执行器按分层协议在步骤需要时读；无 research 产物时为空段，不报错。
     inlineResearchMaterials(parts, params.taskRelPath, taskDir, stats);
     // prd 软指针行（全角色统一，独立一行无标题）：有歧义时按需查阅，不进 Pointer
     // list（避免被强制加载语义变成必读）；prd 缺失不出行。
-    if (existsSync(join(taskDir, PRD_ARTIFACT))) {
+    if (!isUiDesigner && existsSync(join(taskDir, PRD_ARTIFACT))) {
         parts.push(prdSoftPointerLine(join(WORKLOOM_DIR, params.taskRelPath, PRD_ARTIFACT)));
         stats.filesPointed += 1;
     }
@@ -220,8 +257,10 @@ export function buildExecutorIncrementalPrompt(params) {
     if (taskErr !== null || task === null)
         throw taskErr ?? new Error('executor task not found');
     // 判定点经兼容读归一（过渡期 params.role 可能仍是旧值；脏值抛可判定错误）。
-    if (normalizeExecutorRole(params.role) !== EXECUTOR_ROLES.CHECKER)
+    const role = normalizeExecutorRole(params.role);
+    if (role !== EXECUTOR_ROLES.CHECKER)
         return params.userPrompt;
+    assertDesignVersionForConsumer(params, role);
     const purpose = params.purpose ?? CASE_PURPOSES.EXECUTION;
     if (purpose === CASE_PURPOSES.EXECUTION) {
         assertCheckDispatchGuards(params.root, params.taskRelPath, task);

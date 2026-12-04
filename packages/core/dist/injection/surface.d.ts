@@ -19,7 +19,7 @@ export declare const COMMAND_DESCRIPTIONS: {
     readonly init: "Initialize the .workloom skeleton (idempotent; missing pieces are filled, existing content is never overwritten)";
     readonly doctor: "Run a structured workflow health check (results are handed to the model as JSON)";
 };
-/** 十四个工具名（十二个任务工具 + executor + 步骤详情，模型可见）。 */
+/** 十五个工具名（十二个任务工具 + executor + 步骤详情 + 设计工具，模型可见）。 */
 export declare const TOOL_NAMES: {
     readonly taskCreate: "workloom_task_create";
     readonly taskStart: "workloom_task_start";
@@ -35,6 +35,7 @@ export declare const TOOL_NAMES: {
     readonly taskAutonomy: "workloom_task_autonomy";
     readonly executor: "workloom_execute";
     readonly step: "workloom_step";
+    readonly design: "workloom_design";
 };
 /** 全部工具的 register 描述文案（两 adapter 逐字相同）。 */
 export declare const TOOL_DESCRIPTIONS: {
@@ -50,8 +51,9 @@ export declare const TOOL_DESCRIPTIONS: {
     readonly taskArchive: "Archive the task (completed + moved to archive/, optional git auto-commit; requires a recorded check unless force is set)";
     readonly taskList: "List task summaries (optionally filtered by status)";
     readonly taskAutonomy: "Set the task autonomy level (manual/semi/auto): manual keeps every content confirmation human; semi auto-records the PLAN confirmation once the plan review track is clean; auto auto-records both the PRD and PLAN confirmations. Auto-recorded confirmations carry an audit trail (source + autonomy snapshot). The switch only affects confirmations that have not happened yet and is logged with a timestamp";
-    readonly executor: "Dispatch a workloom executor subagent (researcher/developer/frontend-developer/checker/judger) with the task context inlined; the child session stays continuable, so pass continue_executor to follow up in the same session (same role only)";
+    readonly executor: "Dispatch a workloom executor subagent (researcher/developer/frontend-developer/checker/judger/ui-designer) with the task context inlined; the child session stays continuable, so pass continue_executor to follow up in the same session (same role only)";
     readonly step: "Show the body of one workloom workflow step (e.g. 1.1) from the workflow contract";
+    readonly design: "Local design lifecycle (create/revise/adopt/export/inspect) over an immutable versioned snapshot; writes are authorized by role, task, stage and session, with a single atomic manifest pointer";
 };
 /**
  * 全部工具的一行速览（宿主注册自定义工具时的 promptSnippet 文案面：缺省时
@@ -73,6 +75,7 @@ export declare const TOOL_SNIPPETS: {
     readonly taskAutonomy: "workloom_task_autonomy(taskPath?, autonomy) — switch the task autonomy level (manual/semi/auto)";
     readonly executor: "workloom_execute(role, prompt, taskPath?, model?, effort?, title, force?, reason?, continue_executor?, reinject?, purpose?) — dispatch or continue an executor";
     readonly step: "workloom_step(stepId) — show one workflow step body";
+    readonly design: "workloom_design(action, taskPath?, baseRevision?, jsx?, designNotes?, sourcePath?, nodeId?) — create/revise/adopt/export/inspect a local design snapshot";
 };
 /** 工具参数描述文案（两 adapter 现状逐字相同；taskPath 有三处变体）。 */
 export declare const PARAM_DESCRIPTIONS: {
@@ -121,7 +124,7 @@ export declare const PARAM_DESCRIPTIONS: {
     readonly reasonExecutor: "Required non-empty reason when force is true (recorded for audit)";
     /** executor 工具的 title 参数（schema 必填非空；子会话语义标题，前缀由 executor 组装）。 */
     readonly titleExecutor: "Required semantic part of the child session title; the executor assembles it as [<RoleLabel>] <title>";
-    readonly role: "Executor role: researcher, developer, frontend-developer, checker, or judger";
+    readonly role: "Executor role: researcher, developer, frontend-developer, checker, judger, or ui-designer";
     readonly model: "Model id for the executor subagent; supports \"provider/model\" prefix (required for cross-provider dispatch). Falls back to the matching subagent_profiles entry (by main session model; per-role settings live at subagent_profiles[i].roles.<role>), then the parent session model. Passing this overrides the three-tier config resolution (global > project > project-local); pass it only when the user explicitly asks to change the executor model";
     readonly effort: "Reasoning effort: low/medium/high/xhigh/max; falls back to the matching subagent_profiles entry (subagent_profiles[i].roles.<role>), then the parent session effort. Passing this overrides the three-tier config resolution (global > project > project-local); pass it only when the user explicitly asks to change the executor effort";
     readonly prompt: "Task instructions for the executor subagent";
@@ -130,6 +133,20 @@ export declare const PARAM_DESCRIPTIONS: {
     /** executor 工具的 reinject 参数（续接全量重注入开关；默认关）。 */
     readonly reinjectExecutor: "Continue by re-injecting the full task context into the existing session instead of sending only the incremental instruction; off by default, use only when context was lost to compaction";
     readonly stepId: "Workflow step id, e.g. 1.1 or 2.1";
+    /** 设计工具 action（五值条件 schema；与 taskAlign 的 action 区分）。 */
+    readonly designAction: "Design action: create (baseRevision 0), revise (current positive revision), adopt (0 when no manifest, otherwise current revision), export (current revision), or inspect (baseRevision optional)";
+    /** 设计工具 taskPath（与主会话/执行器任务归属比对）。 */
+    readonly designTaskPath: "Task directory relative to .workloom whose design is operated on";
+    /** 设计工具 baseRevision（create=0；revise/export=当前正整数；adopt>=0；inspect 可选）。 */
+    readonly designBaseRevision: "Expected design revision: create requires 0, revise/export require the current positive revision, adopt accepts 0 or the current revision, inspect may omit it";
+    /** Design JSX 输入（create/revise 用；也可从 design/authoring/ 读取）。 */
+    readonly designJsx: "Design JSX source for create/revise; omitted values are read from design/authoring/";
+    /** 设计说明（designNotes.md 正文）。 */
+    readonly designNotes: "Design notes materialized into design.md";
+    /** adopt 来源（主会话专用：.fig 文件或含 manifest/design.md/previews/tokens/assets 的设计包目录）。 */
+    readonly designSourcePath: "Adopt source: a .fig file or a design package directory (main session only)";
+    /** inspect 的按需节点查询（reference 快照返回能力错误）。 */
+    readonly designNodeId: "Optional node id for a bounded inspect subtree query; reference-only snapshots reject node queries";
 };
 /** 错误消息前缀（命令/任务工具/executor/步骤工具）。 */
 export declare const ERR_PREFIX: {

@@ -24,6 +24,7 @@ export const GUARD_KEYS = Object.freeze([
     'case-outcome-ready',
     'children-archived',
     'integration-case-passed',
+    'design-version-ready',
 ]);
 /** 迁移表守卫键列表的冻结辅助（表条目共用，保证 guards 数组不可变）。 */
 function guards(...keys) {
@@ -45,15 +46,15 @@ function guards(...keys) {
  */
 export const TRANSITIONS = Object.freeze([
     { mode: MODES.STANDARD, from: STAGES.ALIGNING, to: STAGES.PLANNING, guards: guards('prd-confirmed') },
-    { mode: MODES.STANDARD, from: STAGES.PLANNING, to: STAGES.IMPLEMENTING, guards: guards('prd-confirmed', 'plan-confirmed', 'start-ready') },
+    { mode: MODES.STANDARD, from: STAGES.PLANNING, to: STAGES.IMPLEMENTING, guards: guards('prd-confirmed', 'plan-confirmed', 'start-ready', 'design-version-ready') },
     { mode: MODES.STANDARD, from: STAGES.IMPLEMENTING, to: STAGES.CHECKING, guards: guards('case-approved', 'check-ready', 'ui-dispatch-ready', 'case-outcome-ready') },
     { mode: MODES.STANDARD, from: STAGES.CHECKING, to: STAGES.COMPLETED, guards: guards('archive-ready', 'case-outcome-ready') },
-    { mode: MODES.STANDARD, from: STAGES.CHECKING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready') },
-    { mode: MODES.STANDARD, from: STAGES.COMPLETED, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready') },
+    { mode: MODES.STANDARD, from: STAGES.CHECKING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready') },
+    { mode: MODES.STANDARD, from: STAGES.COMPLETED, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready') },
     { mode: MODES.STANDARD, from: STAGES.COMPLETED, to: STAGES.IMPLEMENTING, guards: guards() },
-    { mode: MODES.STANDARD, from: STAGES.ALIGNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready') },
-    { mode: MODES.STANDARD, from: STAGES.PLANNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready') },
-    { mode: MODES.STANDARD, from: STAGES.IMPLEMENTING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready') },
+    { mode: MODES.STANDARD, from: STAGES.ALIGNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready') },
+    { mode: MODES.STANDARD, from: STAGES.PLANNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready') },
+    { mode: MODES.STANDARD, from: STAGES.IMPLEMENTING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready') },
     { mode: MODES.LIGHT, from: STAGES.ALIGNING, to: STAGES.PLANNING, guards: guards('prd-confirmed') },
     { mode: MODES.LIGHT, from: STAGES.PLANNING, to: STAGES.IMPLEMENTING, guards: guards('prd-confirmed', 'plan-confirmed', 'start-ready') },
     { mode: MODES.LIGHT, from: STAGES.IMPLEMENTING, to: STAGES.COMPLETED, guards: guards('archive-ready', 'case-outcome-ready') },

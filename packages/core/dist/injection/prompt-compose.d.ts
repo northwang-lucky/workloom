@@ -58,6 +58,10 @@ export interface BuildExecutorPromptParams {
      * 注入文本末尾整段追加；未传 = 不注入（增量续接路径不需要契约节）。
      */
     contractSection?: string;
+    /** UI Designer 首次派发（无 plan）：豁免 plan.md 指针，PRD 与 design.jsonl 为必读。 */
+    isFirstDispatch?: boolean;
+    /** 任务设计方式（required/existing/none）；仅 required/existing 给 frontend/checker 注入设计基线指针。 */
+    designMode?: string | null;
     /**
      * 派发目的（checker：case-design 保持 stage / execution 要求确认有效，缺省
      * execution；judger：plan-review 标记 PLAN 评审派发，注入组装不消费）。

@@ -11,6 +11,8 @@ Why prescriptive: the Developer treats the plan as its script. Every degree of f
 1. `## Design decisions` — the why behind the approach, rejected alternatives, and boundaries the steps must respect. Optional for small tasks; keep it whenever a decision would otherwise be invisible.
 2. `## Steps` — the ordered execution plan. Every step follows the template below.
 
+For a `required` or `existing` design task, add a `Design revision: N` line under `## Design decisions`, where N is the revision the `workloom_design` tool returned. The main session writes this field from the tool result; the UI Designer never edits PRD or PLAN. A later visible revision requires the main session to refresh this line, update the PLAN, and re-run the confirmation before implementation continues.
+
 ## Step template
 
 Each step carries, in this order:

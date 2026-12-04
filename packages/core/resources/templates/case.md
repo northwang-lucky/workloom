@@ -1,5 +1,5 @@
 ---
-version: 1
+version: 2
 task: <task-relative-path>
 ---
 
@@ -11,6 +11,17 @@ task: <task-relative-path>
 -->
 
 # CASE: <task-title>
+
+## Design Baseline
+
+- Mode: `<required|existing|none>`
+- Source: `<design-source-or-none>`
+- Revision: `<design-revision>`
+- Manifest: `<.workloom/tasks/<task>/design/manifest.json-or-none>`
+
+| Screen | Requirement | Node | Platform | Size | State | Preview |
+| --- | --- | --- | --- | --- | --- | --- |
+| `<screen-id>` | `<AC>` | `<node-id>` | `<platform>` | `<width>x<height>` | `<state>` | `<preview-path>` |
 
 ## References
 
@@ -41,6 +52,11 @@ task: <task-relative-path>
 ### C1 <title>
 
 - Covers: `<AC-numbers>`
+- Design screens: `<screen-ids>`
+- Runner: `<runner-and-version>`
+- Selection reason: `<why-this-runner-for-the-target-platform>`
+- Target: `<target-platform>`
+- Environment: `<actual-environment>`
 - Preconditions:
   1. `pnpm -r build` has run first, so both package dist trees mirror src before any runtime case executes (build ordering precedes every step).
   2. `<environment/dependency/data/service-condition>`

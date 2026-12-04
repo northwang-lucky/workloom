@@ -10,7 +10,7 @@
  */
 import type { TaskModeValue, TaskStageValue } from './values.ts';
 /** 守卫注册表键值域（守卫函数注册表在 guards.ts）。 */
-export declare const GUARD_KEYS: readonly ["prd-confirmed", "plan-confirmed", "plan-review-clean", "start-ready", "check-ready", "archive-ready", "light-dispatch", "ui-dispatch-ready", "case-approved", "case-execution-ready", "case-outcome-ready", "children-archived", "integration-case-passed"];
+export declare const GUARD_KEYS: readonly ["prd-confirmed", "plan-confirmed", "plan-review-clean", "start-ready", "check-ready", "archive-ready", "light-dispatch", "ui-dispatch-ready", "case-approved", "case-execution-ready", "case-outcome-ready", "children-archived", "integration-case-passed", "design-version-ready"];
 /** 守卫键类型。 */
 export type GuardKey = (typeof GUARD_KEYS)[number];
 /** 主线迁移表条目：{mode, from, to, guards}（冻结数组，唯一事实源）。 */

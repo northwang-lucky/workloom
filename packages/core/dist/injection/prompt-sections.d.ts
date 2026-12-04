@@ -71,3 +71,13 @@ export declare function inlineResearchMaterials(parts: string[], taskRelPath: st
  * @returns {string[]}
  */
 export declare function listResearchMarkdownNames(taskDir: string): string[];
+/**
+ * 设计基线段（仅 required/existing 的 frontend/checker）：给 manifest 与 design.md
+ * 的路径指针 + revision 值，正文与 .fig/预览一律不内联（分层协议按需读）。
+ * manifest 缺失时静默跳过（prompt 组装对缺失产物宽容）。
+ * @param parts prompt 段落列表
+ * @param params 注入参数（role/designMode/taskRelPath）
+ * @param taskDir 任务目录绝对路径
+ * @param stats 注入统计
+ */
+export declare function inlineDesignBaseline(parts: string[], params: BuildExecutorPromptParams, taskDir: string, stats: ExecutorPromptStats): void;

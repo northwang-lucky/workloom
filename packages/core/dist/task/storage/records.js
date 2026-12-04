@@ -31,6 +31,7 @@ export const FILE_NAMES = Object.freeze({
     plan: 'plan.md',
     implementLog: 'implement.jsonl',
     checkLog: 'check.jsonl',
+    designLog: 'design.jsonl',
 });
 /**
  * 任务状态枚举（task.json.status 取值）。

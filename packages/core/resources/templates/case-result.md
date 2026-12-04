@@ -1,8 +1,9 @@
 ---
-version: 1
+version: 2
 task: <task-relative-path>
 codeBaseline: <branch-head-worktree-or-selected-ref; include codeFingerprint=<64-hex> as the current code evidence>
 checkSession: <check-child-session-id>
+designRevision: <design-revision-from-the-same-manifest-or-none>
 status: <in_progress|passed|failed>
 startedAt: <ISO-8601>
 completedAt: <ISO-8601-or-empty>
@@ -30,6 +31,13 @@ completedAt: <ISO-8601-or-empty>
 ### C1 <title>
 
 - Status: `<pending|passed|failed|blocked>`
+- Design verification: `<same-revision-screen-check>`
+- Actual command: `<command-that-was-actually-run>`
+- Exit code: `<0-or-nonzero>`
+- Runner: `<runner-and-version>`
+- Target: `<target-platform>`
+- Environment: `<actual-environment>`
+- Run report: `<case-evidence/path>`
 - Executed at: `<ISO-8601-or-empty>`
 - Actions:
   1. `<actual-action-or-command>`

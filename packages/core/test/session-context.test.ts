@@ -619,7 +619,7 @@ test('Last dispatch 新值主用例：新角色值原样显示（developer/check
   }
 })
 
-test('Executor profiles 节：五角色全缺省输出 info 行，unknown 节头逐字，节位置在 Last dispatch 后 Git 前', () => {
+test('Executor profiles 节：六角色全缺省输出 info 行，unknown 节头逐字，节位置在 Last dispatch 后 Git 前', () => {
   const root = makeProject()
   try {
     addTaskWithDispatches(root, 'dsh_sess_prof1', 'Prof', 'in_progress', [
@@ -640,7 +640,7 @@ test('Executor profiles 节：五角色全缺省输出 info 行，unknown 节头
       text.includes('\nExecutor profiles (main model unknown; whenMain entries skipped):\n'),
       'unknown header must render verbatim',
     )
-    for (const role of ['researcher', 'developer', 'frontend-developer', 'checker', 'judger']) {
+    for (const role of ['researcher', 'developer', 'frontend-developer', 'checker', 'judger', 'ui-designer']) {
       assert.ok(
         text.includes(`  ${role}: not configured (inherits parent session model)`),
         `${role} info line must render verbatim`,

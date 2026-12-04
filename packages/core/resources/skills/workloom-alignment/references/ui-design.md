@@ -18,7 +18,9 @@ Work the axes in order, asking the user in their language. Stay on each until it
 
 Follow the workflow questioning rules: ask in the user's language, keep options out of the question text, never use an interactive question tool, and list every open question as one numbered batch per round.
 
-Record the converged, decidable UI requirements in a `## UI Design` section of the task's `prd.md`. The section is added on demand and does not count against the prd skeleton placeholder gate. For a complex task — multiple pages, many states, or a design-system requirement — note in the alignment that the plan's design-decisions part needs a UI design chapter.
+Record the converged, decidable UI requirements in a `## UI Design` section of the task's `prd.md`. The section is added on demand and does not count against the prd skeleton placeholder gate. Write one `Mode:` declaration: `required` when new pages, layouts, complex components or a new visual language still carry visual decisions; `existing` with a `Source:` that covers every visual decision; or `none` with a `Reason:` why no new design is needed. The runtime never infers the mode from the task title.
+
+Dispatch the UI Designer only after goal, scope, pages, layout, visual style, states and target sizes are stable; feed design feedback back into prd.md until the document and the draft agree. The user confirms the PRD content and the key design preview in the same confirmation — there is no third fixed content confirmation. For a complex task — multiple pages, many states, or a design-system requirement — note in the alignment that the plan's design-decisions part needs a UI design chapter.
 
 The `## UI Design` section also drives the frontend dispatch gate later: such a task must route its frontend file implementation through a `role: frontend-developer` executor dispatch (workflow 2.1/2.2).
 

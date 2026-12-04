@@ -41,6 +41,7 @@ export const SKELETON_SPEC_README_ENTRY = 'skeleton/spec-README.md';
 export const SKILL_ENTRIES = [
     'skills/workloom-finish/SKILL.md',
     'skills/workloom-alignment/SKILL.md',
+    'skills/workloom-openpencil/SKILL.md',
     'skills/workloom-update-spec/SKILL.md',
     'skills/workloom-packages-scan/SKILL.md',
     'skills/workloom-migrate-to-sop/SKILL.md',

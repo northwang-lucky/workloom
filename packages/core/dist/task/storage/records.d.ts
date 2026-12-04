@@ -33,6 +33,7 @@ export declare const FILE_NAMES: Readonly<{
     plan: "plan.md";
     implementLog: "implement.jsonl";
     checkLog: "check.jsonl";
+    designLog: "design.jsonl";
 }>;
 /** 任务状态枚举键。 */
 export type TaskStatusKey = 'PLANNING' | 'IN_PROGRESS' | 'COMPLETED';
@@ -78,6 +79,8 @@ export interface TaskCheckRecord {
     passedAt: string;
     summary: string;
     coverageWaiver?: CoverageWaiverRecord;
+    /** 盖章时的设计 revision（设计任务必填；旧记录缺字段保持原语义）。 */
+    designRevision?: number;
 }
 /**
  * PRD 内容确认记录（workloom_task_align action=confirm 原子写入 task.json.alignment）。
@@ -92,6 +95,8 @@ export interface TaskAlignmentRecord {
     source?: 'user' | 'auto';
     /** 记录时的自治度快照（manual/semi/auto）；旧记录缺省读作 manual。 */
     autonomy?: string;
+    /** 盖章时的设计 revision（设计任务必填；旧记录缺字段保持原语义）。 */
+    designRevision?: number;
 }
 /** PLAN 内容确认记录（workloom_task_align target=plan action=confirm 写入 task.json.planConfirmation）。 */
 export interface TaskPlanConfirmationRecord {
@@ -103,6 +108,8 @@ export interface TaskPlanConfirmationRecord {
     source?: 'user' | 'auto';
     /** 记录时的自治度快照（manual/semi/auto）；旧记录缺省读作 manual。 */
     autonomy?: string;
+    /** 盖章时的设计 revision（设计任务必填；旧记录缺字段保持原语义）。 */
+    designRevision?: number;
 }
 /** force 豁免留痕（task.json.overrides 元素）。 */
 export interface GateOverride {

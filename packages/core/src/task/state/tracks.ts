@@ -34,6 +34,7 @@ export const PLAN_REVIEW_EDGES: readonly (readonly [PlanReviewPhaseValue, PlanRe
     Object.freeze([PLAN_REVIEW_PHASES.REVIEWING, PLAN_REVIEW_PHASES.REVISING] as const),
     Object.freeze([PLAN_REVIEW_PHASES.REVIEWING, PLAN_REVIEW_PHASES.CLEAN] as const),
     Object.freeze([PLAN_REVIEW_PHASES.REVISING, PLAN_REVIEW_PHASES.REVIEWING] as const),
+    Object.freeze([PLAN_REVIEW_PHASES.CLEAN, PLAN_REVIEW_PHASES.REVISING] as const),
   ])
 
 /** 判定 CASE 轨道边是否合法（dispatch-records 单点推进共用）。 */

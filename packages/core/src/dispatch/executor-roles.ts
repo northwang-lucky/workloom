@@ -2,29 +2,30 @@
  * executor 角色值域（dispatch 层角色名词的单一来源，TypeScript）。
  *
  * 设计意图：
- * - 五角色是派发值域的唯一名词：researcher/developer/frontend-developer/
- *   checker/judger（Developer 拆通用与前端专项两个派发类型；Owner 是主会话，
- *   不进值域）；显示名（Researcher/Developer/Frontend Developer/Checker/Judger）
+ * - 六角色是派发值域的唯一名词：researcher/developer/frontend-developer/
+ *   checker/judger/ui-designer（Developer 拆通用与前端专项两个派发类型；Owner 是主会话，
+ *   不进值域）；显示名（Researcher/Developer/Frontend Developer/Checker/Judger/UI Designer）
  *   单源在 ROLE_LABELS；
  * - 旧 kind 五值（research/implement/check/frontend/review）只存在于历史派发
  *   记录：LEGACY_KIND_TO_ROLE 是兼容读映射单点（永久保留），normalizeExecutorRole
  *   新值原样、旧值映射、未知值抛可判定错误；历史文件不改写；
  * - tryNormalizeExecutorRole 是非抛错变体（运行期扫描与收集面用，脏值返回
  *   null 由调用方跳过加 WARNING，抛错版保留给兼容读入口与展示判定点）；
- *   写侧与参数校验只收新五值（isExecutorRole）；
+ *   写侧与参数校验只收新六值（isExecutorRole）；
  * - 纯常量模块，无副作用、零依赖。
  */
 
 /** 错误消息前缀（运行时文案英文）。 */
 const ERR_PREFIX = 'workloom executor roles'
 
-/** executor 角色（子代理派发值域；五角色单源）。 */
+/** executor 角色（子代理派发值域；六角色单源）。 */
 export const EXECUTOR_ROLES = Object.freeze({
   RESEARCHER: 'researcher',
   DEVELOPER: 'developer',
   FRONTEND_DEVELOPER: 'frontend-developer',
   CHECKER: 'checker',
   JUDGER: 'judger',
+  UI_DESIGNER: 'ui-designer',
 } as const)
 
 /** EXECUTOR_ROLES 的单值类型。 */
@@ -58,6 +59,7 @@ export const ROLE_LABELS: Readonly<Record<ExecutorRole, string>> = Object.freeze
   [EXECUTOR_ROLES.FRONTEND_DEVELOPER]: 'Frontend Developer',
   [EXECUTOR_ROLES.CHECKER]: 'Checker',
   [EXECUTOR_ROLES.JUDGER]: 'Judger',
+  [EXECUTOR_ROLES.UI_DESIGNER]: 'UI Designer',
 })
 
 /** 旧 kind 值 → 新角色值的兼容读映射（历史记录读取单点；永久保留，历史文件不改写）。 */

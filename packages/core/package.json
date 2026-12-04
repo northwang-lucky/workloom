@@ -33,6 +33,7 @@
     "test": "node --test 'test/*.test.ts' 'resources/skills/workloom-packages-scan/scripts/*.test.ts' 'resources/scripts/*.test.mjs'"
   },
   "dependencies": {
+    "@open-pencil/core": "0.17.0",
     "yaml": "^2.0.0"
   },
   "engines": {

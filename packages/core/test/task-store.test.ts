@@ -157,6 +157,27 @@ test('createTask 创建完整布局与默认字段', async () => {
   }
 })
 
+test('createTask 落 design.jsonl seed，task.json 不新增 design 字段（旧存储快照不变）', async () => {
+  const root = makeRoot()
+  try {
+    const [err, result] = await createTask(root, { title: 'Design Seed Task' })
+    assert.equal(err, null)
+    // design.jsonl seed 自述行（无 file 字段，消费者自动跳过）。
+    const seed = readFileSync(
+      join(root, '.workloom', result.taskRelPath, 'design.jsonl'),
+      'utf8',
+    ).trim()
+    const parsed = JSON.parse(seed)
+    assert.ok(parsed._example)
+    assert.equal('file' in parsed, false)
+    // TaskRecord 不新增 design 字段：旧任务存储快照保持不变。
+    const task = readTaskJson(root, result.taskRelPath)
+    assert.equal('design' in task, false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('createTask mode：light/standard/parent 三值落 task.json，缺省为 standard', async () => {
   const root = makeRoot()
   try {
@@ -1400,7 +1421,7 @@ test('recordExecutorDispatch 追加派发记录（kind/at/title），保留已�
     assert.match(err3.message, /invalid dispatch kind/)
     assert.match(
       err3.message,
-      /must be one of researcher\/developer\/frontend-developer\/checker\/judger/,
+      /must be one of researcher\/developer\/frontend-developer\/checker\/judger\/ui-designer/,
     )
     const task = readTaskJson(root, created.taskRelPath)
     assert.equal(task.dispatches.length, 2)
@@ -1429,7 +1450,7 @@ test('recordExecutorDispatch 校验 kind/title，非法值返回 err（fail loud
     // 报错文案列新值域（写侧收严的判定依据）。
     assert.match(
       err1.message,
-      /must be one of researcher\/developer\/frontend-developer\/checker\/judger/,
+      /must be one of researcher\/developer\/frontend-developer\/checker\/judger\/ui-designer/,
     )
     const [err2] = recordExecutorDispatch(root, created.taskRelPath, {
       kind: 'frontend-developer',
@@ -1438,6 +1459,23 @@ test('recordExecutorDispatch 校验 kind/title，非法值返回 err（fail loud
     assert.ok(err2)
     assert.match(err2.message, /non-empty string/)
     assert.equal(readTaskJson(root, created.taskRelPath).dispatches.length, 0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('recordExecutorDispatch 接受第六角色 ui-designer（写侧新值域）', async () => {
+  const root = makeRoot()
+  try {
+    const [, created] = await createTask(root, { title: 'UI Designer Dispatch' })
+    const [err] = recordExecutorDispatch(root, created.taskRelPath, {
+      kind: 'ui-designer',
+      title: 'design draft',
+    })
+    assert.equal(err, null)
+    const task = readTaskJson(root, created.taskRelPath)
+    assert.equal(task.dispatches.length, 1)
+    assert.equal(task.dispatches[0].kind, 'ui-designer')
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

@@ -3,7 +3,7 @@
  *
  * 设计意图：
  * - 承载 createTask 全链：slug 派生与校验、parent 归一与校验、记录组装、目录与
- *   四文件落盘（task.json/prd.md/两个 jsonl）、after_create hooks 与父子联动；
+ *   五文件落盘（task.json/prd.md/三个 jsonl）、after_create hooks 与父子联动；
  * - 校验全部前置于任何写盘，失败即零部分状态；
  * - 会话指针绑定归编排层（executeCreateTask），存储层不消费 contextKey；
  * - 公开函数返回 [err, value] 命名元组，内部错误统一转换为 Error。

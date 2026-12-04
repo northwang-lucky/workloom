@@ -52,6 +52,10 @@ export interface CaseStructureOptions {
   coverageWaiver?: { reason: string; fingerprint: string }
   changedLines?: Map<string, ChangedLineRange[]>
   exclusions?: Map<string, string>
+  /** 任务设计方式（required/existing 触发 v2 设计校验）。 */
+  designMode?: string | null
+  /** 当前 manifest revision（v2 一致性校验）。 */
+  manifestRevision?: number
 }
 
 /** CASE 结构条目（SR 或 C，id + 正文）。 */
@@ -79,6 +83,10 @@ export const CASE_STRUCTURE = Object.freeze({
   ]),
   srFields: Object.freeze(['Covers', 'Target', 'Checks', 'Expected']),
   cFields: Object.freeze(['Covers', 'Preconditions', 'Steps', 'Expected', 'Evidence', 'Cleanup']),
+  /** v2 设计任务 C 项新增字段（跨平台运行证据）。 */
+  designCFields: Object.freeze(['Design screens', 'Runner', 'Selection reason', 'Target', 'Environment']),
+  /** v2 Design Baseline 必填字段。 */
+  designBaselineFields: Object.freeze(['Mode', 'Source', 'Revision', 'Manifest']),
   coverageFields: Object.freeze(['Tool', 'Instrumentation', 'Aggregate command', 'Scope', 'Exclusions', 'Raw outputs']),
   resultStatuses: Object.freeze(['in_progress', 'passed', 'failed']),
   coverageStatuses: Object.freeze(['generated', 'below_threshold', 'not_applicable', 'failed']),
@@ -379,13 +387,39 @@ export function inspectCaseStructure(
   const issues: CaseStructureIssue[] = []
   const { meta, body } = parseDocument(caseContent, 'case_missing', CASE_MISSING, issues)
   if (meta === null) return issues
-  if (meta.version !== 1) issues.push(issue('version_invalid', 'CASE version must be 1'))
+  const designTask = options.designMode === 'required' || options.designMode === 'existing'
+  if (meta.version !== 1 && meta.version !== 2) {
+    issues.push(issue('version_invalid', 'CASE version must be 1 or 2'))
+  } else if (designTask && meta.version !== 2) {
+    issues.push(issue('version_invalid', 'design tasks require CASE version 2'))
+  }
   if (typeof meta.task !== 'string' || meta.task === '') issues.push(issue('task_invalid', 'CASE task is required'))
   if (options.taskRelPath !== undefined && meta.task !== options.taskRelPath) {
     issues.push(issue('task_mismatch', `CASE task must be ${options.taskRelPath}`))
   }
   if (!/^# CASE:\s+\S/m.test(body)) issues.push(issue('title_missing', 'CASE missing H1 title'))
   const sections = sectionMap(body, 2)
+  // v2 设计任务：Design Baseline + 每 C 项跨平台运行证据字段。
+  if (meta.version === 2 && designTask) {
+    const baseline = sections.get('Design Baseline') ?? ''
+    requireFields(baseline, CASE_STRUCTURE.designBaselineFields, 'Design Baseline', issues)
+    const revision = field(baseline, 'Revision')
+    if (options.manifestRevision !== undefined && revision !== String(options.manifestRevision)) {
+      issues.push(issue('design_revision_invalid', `Design Baseline revision must be ${options.manifestRevision}`))
+    }
+    if (!/^\|.*\|/m.test(baseline)) {
+      issues.push(issue('design_screen_missing', 'Design Baseline must contain a Screen table'))
+    }
+    const cItems = parseItems(sections.get('Runtime Cases') ?? '', 'C', C_FIELDS, [])
+    for (const item of cItems) {
+      for (const name of CASE_STRUCTURE.designCFields) {
+        const value = field(item.body, name)
+        if (value === null || value === '') {
+          issues.push(issue('design_c_fields_missing', `${item.id} is missing ${name}`))
+        }
+      }
+    }
+  }
   for (const name of REQUIRED_CASE_SECTIONS) {
     if (!sections.has(name)) issues.push(issue('section_missing', `CASE section "${name}" is missing`))
   }

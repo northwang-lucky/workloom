@@ -26,6 +26,7 @@ import { findWorkloomRoot, insideWorkloom } from '../workspace/locate.js';
 import { findArchivedTaskPath } from "./storage/index.js";
 import { AUTONOMY, confirmPlan, confirmPrd, readTaskView, recordPlanReview } from "./state/index.js";
 import { ERR_PREFIX } from "../injection/surface.js";
+import { readManifest } from "./design/manifest.js";
 import { requireWorkloomCwd, resolveTaskRelPath } from "./task-ops.js";
 /** task 目录内 prd/plan 文件名（与 task-storage 数据布局一致）。 */
 const PRD_FILE = 'prd.md';
@@ -176,6 +177,9 @@ function confirmPrdAlign(root, taskRelPath, params, view) {
     // autonomy=auto 自动记录（summary 由状态机注明自动来源）；manual/semi 的 PRD
     // 确认保持人工，summary 必填非空。
     const entry = view.autonomy === AUTONOMY.AUTO ? {} : { summary: requireConfirmSummary(params) };
+    const designRevision = readManifest(insideWorkloom(root, taskRelPath))?.revision;
+    if (designRevision !== undefined)
+        entry.designRevision = designRevision;
     const [err, saved] = confirmPrd(root, taskRelPath, entry);
     if (err !== null || saved === null || saved.alignment === null) {
         throw err ?? new Error(`${ERR_PREFIX.taskTool}: confirm returned no result`);
@@ -207,6 +211,9 @@ function confirmPlanAlign(root, taskRelPath, params, view) {
     // autonomy=semi/auto 的 PLAN 确认自动记录（Judger 评审轨道与 autonomy 无关，
     // plan-review-clean 守卫在状态机内硬拦）；manual 保持人工，summary 必填非空。
     const entry = view.autonomy === AUTONOMY.MANUAL ? { summary: requireConfirmSummary(params) } : {};
+    const designRevision = readManifest(insideWorkloom(root, taskRelPath))?.revision;
+    if (designRevision !== undefined)
+        entry.designRevision = designRevision;
     const [err, saved] = confirmPlan(root, taskRelPath, entry);
     if (err !== null || saved === null || saved.planConfirmation === null) {
         throw err ?? new Error(`${ERR_PREFIX.taskTool}: confirm returned no result`);
@@ -243,10 +250,13 @@ function reviewCase(root, taskRelPath, task) {
     if (gitErr !== null || changedFiles === null) {
         throw gitErr ?? new Error(`${ERR_PREFIX.taskTool}: git changed files returned no result`);
     }
+    const manifest = readManifest(insideWorkloom(root, taskRelPath));
     const structureIssues = inspectCaseStructure(caseContent, prdContent, {
         taskRelPath,
         children: task.children,
         changedFiles,
+        designMode: manifest === null ? null : 'required',
+        manifestRevision: manifest?.revision,
     });
     for (const child of task.children) {
         // 子任务归档后 children 仍指向归档前路径：先读当前路径，缺失时按任务名

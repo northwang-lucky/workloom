@@ -177,6 +177,34 @@ test('⑤未知角色键：非零退出、stderr 含条目定位、零写入', (
   }
 })
 
+test('⑥迁移保留：未知角色键报错文案列出 ui-designer；旧配置不自动新增该键', () => {
+  const root = makeProject()
+  try {
+    const configPath = configOf(root)
+    // 未知角色键 fail loud：文案列出含第六角色的合法值域。
+    const doc = legacyConfigDoc()
+    doc.subagent_profiles = [{ roles: { wizard: { model: 'x-provider/x-model' } } }]
+    writeFileSync(configPath, `${JSON.stringify(doc, null, 2)}\n`)
+    const bad = spawnSync(process.execPath, [SCRIPT, configPath], { encoding: 'utf8' })
+    assert.notEqual(bad.status, 0)
+    assert.ok(
+      bad.stderr.includes('allowed: researcher/developer/frontend-developer/checker/judger/ui-designer'),
+      bad.stderr,
+    )
+    // 旧配置迁移后保留五个新角色键，不自动新增 ui-designer。
+    writeFileSync(configPath, `${JSON.stringify(legacyConfigDoc(), null, 2)}\n`)
+    const run = spawnSync(process.execPath, [SCRIPT, configPath], { encoding: 'utf8' })
+    assert.equal(run.status, 0, run.stderr)
+    const migrated = JSON.parse(readFileSync(configPath, 'utf8'))
+    for (const profile of migrated.subagent_profiles) {
+      assert.deepEqual(Object.keys(profile.roles), NEW_ROLES)
+      assert.equal(profile.roles['ui-designer'], undefined)
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 /** MM-DD 月日补零（本地时区；SKILL.md 日期前缀规则的测试内实现）。 */
 function pad2(value) {
   return String(value).padStart(2, '0')

@@ -113,7 +113,7 @@ test('未知 .md 文件名 fail loud（文案含合法清单）；非 .md / 隐�
     assert.equal(err.file, 'weird.md')
     assert.match(
       err.message,
-      /main\.md, researcher\.md, developer\.md, frontend-developer\.md, checker\.md, judger\.md, all\.md, research\.md, implement\.md, check\.md, frontend\.md, review\.md/,
+      /main\.md, researcher\.md, developer\.md, frontend-developer\.md, checker\.md, judger\.md, ui-designer\.md, all\.md, research\.md, implement\.md, check\.md, frontend\.md, review\.md/,
     )
   } finally {
     cleanup(root, home)
@@ -201,8 +201,21 @@ test('judger 片段目标：filterAndOrderLocal 接受 judger，未知 target �
   ])
   assert.throws(
     () => filterAndOrderLocal(fragments, 'bogus'),
-    /unknown target "bogus" \(must be one of main\/researcher\/developer\/frontend-developer\/checker\/judger\/all\)/,
+    /unknown target "bogus" \(must be one of main\/researcher\/developer\/frontend-developer\/checker\/judger\/ui-designer\/all\)/,
   )
+})
+
+test('ui-designer 片段目标：ui-designer.md 映射新 target，filterAndOrderLocal 接受 ui-designer', () => {
+  assert.equal(targetFromFileName('ui-designer.md'), 'ui-designer')
+  const fragments = [
+    { target: 'all', text: 'ALL' },
+    { target: 'ui-designer', text: 'UI-DESIGNER' },
+    { target: 'developer', text: 'DEV' },
+  ]
+  assert.deepEqual(filterAndOrderLocal(fragments, 'ui-designer'), [
+    { target: 'all', text: 'ALL' },
+    { target: 'ui-designer', text: 'UI-DESIGNER' },
+  ])
 })
 
 test('旧文件名兼容：research.md 等旧 kind 文件名映射到新角色 target（决定 4）', () => {

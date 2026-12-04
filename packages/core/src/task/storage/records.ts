@@ -40,6 +40,7 @@ export const FILE_NAMES = Object.freeze({
   plan: 'plan.md',
   implementLog: 'implement.jsonl',
   checkLog: 'check.jsonl',
+  designLog: 'design.jsonl',
 })
 
 /* ------------- 内联类型（原 task-store.d.ts，经 storage/index.ts 重导出） ------------- */
@@ -114,6 +115,8 @@ export interface TaskCheckRecord {
   passedAt: string
   summary: string
   coverageWaiver?: CoverageWaiverRecord
+  /** 盖章时的设计 revision（设计任务必填；旧记录缺字段保持原语义）。 */
+  designRevision?: number
 }
 
 /**
@@ -129,6 +132,8 @@ export interface TaskAlignmentRecord {
   source?: 'user' | 'auto'
   /** 记录时的自治度快照（manual/semi/auto）；旧记录缺省读作 manual。 */
   autonomy?: string
+  /** 盖章时的设计 revision（设计任务必填；旧记录缺字段保持原语义）。 */
+  designRevision?: number
 }
 
 /** PLAN 内容确认记录（workloom_task_align target=plan action=confirm 写入 task.json.planConfirmation）。 */
@@ -141,6 +146,8 @@ export interface TaskPlanConfirmationRecord {
   source?: 'user' | 'auto'
   /** 记录时的自治度快照（manual/semi/auto）；旧记录缺省读作 manual。 */
   autonomy?: string
+  /** 盖章时的设计 revision（设计任务必填；旧记录缺字段保持原语义）。 */
+  designRevision?: number
 }
 
 /** force 豁免留痕（task.json.overrides 元素）。 */

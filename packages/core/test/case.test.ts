@@ -1128,3 +1128,94 @@ test('RESULT 排除表与规则化 CASE 排除一致时通过且不计入覆盖�
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+// ---------- 步骤 9：CASE/RESULT v2 与跨平台证据门禁 ----------
+
+/** 造 v2 CASE（Design Baseline + 四平台 C 字段）。 */
+function v2Case(): string {
+  let text = validCase().replace('version: 1', 'version: 2')
+  const baseline = `## Design Baseline
+
+- Mode: \`required\`
+- Source: \`design/manifest.json\`
+- Revision: \`1\`
+- Manifest: \`.workloom/${REL}/design/manifest.json\`
+
+| Screen | Requirement | Node | Platform | Size | State | Preview |
+| --- | --- | --- | --- | --- | --- | --- |
+| S1 | AC1 | n1 | desktop | 1440x900 | default | previews/s1.png |
+| S2 | AC1 | n2 | mobile | 390x844 | empty | previews/s2.png |
+| S3 | AC2 | n3 | tablet | 820x1180 | loading | previews/s3.png |
+| S4 | AC2 | n4 | web | 1280x720 | error | previews/s4.png |
+
+`
+  text = text.replace('## References', `${baseline}## References`)
+  const designFields = (screens: string) =>
+    `- Design screens: \`${screens}\`\n- Runner: \`node:test\`\n- Selection reason: \`target platform matrix\`\n- Target: \`desktop+mobile+tablet+web\`\n- Environment: \`local CI\`\n`
+  text = text.replace('### C1 code runs\n\n', `### C1 code runs\n\n${designFields('S1, S2')}`)
+  text = text.replace('### C2 docs render\n\n', `### C2 docs render\n\n${designFields('S3, S4')}`)
+  return text
+}
+
+/** 造 v2 RESULT（designRevision + C 运行证据字段）。 */
+function v2Result(caseContent: string): string {
+  let text = validResult(caseContent)
+    .replace('version: 1', 'version: 2')
+    .replace('checkSession: child-design', 'checkSession: child-design\ndesignRevision: 1')
+  const fields =
+    '- Design verification: `same revision`\n- Actual command: `node --test`\n- Exit code: `0`\n' +
+    '- Runner: `node:test`\n- Target: `desktop`\n- Environment: `local CI`\n- Run report: `case-evidence/c1.txt`\n'
+  text = text.replace('### C1 code runs\n\n', `### C1 code runs\n\n${fields}`)
+  text = text.replace('### C2 docs render\n\n', `### C2 docs render\n\n${fields}`)
+  return text
+}
+
+test('v1 非设计 CASE 仍通过；v1 设计任务被 version_invalid 拒绝', () => {
+  assert.deepEqual(inspectCaseStructure(validCase(), PRD), [])
+  const issues = inspectCaseStructure(validCase(), PRD, { designMode: 'required' })
+  assert.ok(issues.some((item) => item.code === 'version_invalid'), 'v1 CASE must be rejected for design tasks')
+})
+
+test('v2 四平台结构夹具通过；缺 Runner/reason/environment 返回稳定 issue', () => {
+  const complete = v2Case()
+  assert.deepEqual(inspectCaseStructure(complete, PRD, { designMode: 'required' }), [])
+  const missing = complete
+    .replace('- Runner: `node:test`\n', '')
+    .replace('- Selection reason: `target platform matrix`\n', '')
+    .replace('- Environment: `local CI`\n', '')
+  const issues = inspectCaseStructure(missing, PRD, { designMode: 'required' })
+  assert.ok(issues.some((item) => item.code === 'design_c_fields_missing'), 'missing v2 C fields must be reported')
+})
+
+test('v2 RESULT 同版通过；revision 不一致、坏证据路径与 blocked 均被拒', () => {
+  const { root, taskDir } = makeRoot()
+  try {
+    const caseText = v2Case()
+    mkdirSync(join(taskDir, 'design'), { recursive: true })
+    writeFileSync(join(taskDir, 'design', 'manifest.json'), JSON.stringify({ revision: 1 }))
+    const task = makeTask()
+    ;(task as Record<string, unknown>).check = { passedAt: '', summary: '', designRevision: 1 }
+    const options = { ...coverageOptions(), designMode: 'required', manifestRevision: 1, prdRevision: 1 }
+
+    writeArtifacts(taskDir, caseText, v2Result(caseText))
+    const ok = evaluateCaseOutcomeGate(root, REL, task as never, options as never)
+    assert.deepEqual(ok.filter((item) => item.code.startsWith('result_design') || item.code.startsWith('evidence_')), [])
+
+    writeArtifacts(taskDir, caseText, v2Result(caseText).replace('designRevision: 1', 'designRevision: 2'))
+    const mismatch = evaluateCaseOutcomeGate(root, REL, task as never, options as never)
+    assert.ok(mismatch.some((item) => item.code === 'result_design_revision'), 'RESULT revision mismatch must be rejected')
+
+    writeArtifacts(taskDir, caseText, v2Result(caseText).replace('case-evidence/c1.txt', '../escape.txt'))
+    const escape = evaluateCaseOutcomeGate(root, REL, task as never, options as never)
+    assert.ok(escape.some((item) => item.code === 'evidence_path_invalid'), 'evidence path escape must be rejected')
+
+    writeArtifacts(taskDir, caseText, v2Result(caseText).replace(/(### C1 code runs[\s\S]*?- Status: )`passed`/, '$1`blocked`'))
+    const blocked = evaluateCaseOutcomeGate(root, REL, task as never, options as never)
+    assert.ok(
+      blocked.some((item) => item.code === 'result_item'),
+      `blocked item must not pass; codes: ${blocked.map((item) => item.code).join(',')}`,
+    )
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

@@ -27,6 +27,7 @@ export const PLAN_REVIEW_EDGES = Object.freeze([
     Object.freeze([PLAN_REVIEW_PHASES.REVIEWING, PLAN_REVIEW_PHASES.REVISING]),
     Object.freeze([PLAN_REVIEW_PHASES.REVIEWING, PLAN_REVIEW_PHASES.CLEAN]),
     Object.freeze([PLAN_REVIEW_PHASES.REVISING, PLAN_REVIEW_PHASES.REVIEWING]),
+    Object.freeze([PLAN_REVIEW_PHASES.CLEAN, PLAN_REVIEW_PHASES.REVISING]),
 ]);
 /** 判定 CASE 轨道边是否合法（dispatch-records 单点推进共用）。 */
 export function isLegalCasePhaseEdge(from, to) {

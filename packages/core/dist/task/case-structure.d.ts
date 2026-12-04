@@ -35,6 +35,10 @@ export interface CaseStructureOptions {
     };
     changedLines?: Map<string, ChangedLineRange[]>;
     exclusions?: Map<string, string>;
+    /** 任务设计方式（required/existing 触发 v2 设计校验）。 */
+    designMode?: string | null;
+    /** 当前 manifest revision（v2 一致性校验）。 */
+    manifestRevision?: number;
 }
 /** CASE 结构条目（SR 或 C，id + 正文）。 */
 export interface CaseItem {
@@ -57,6 +61,10 @@ export declare const CASE_STRUCTURE: Readonly<{
     resultSections: readonly string[];
     srFields: readonly string[];
     cFields: readonly string[];
+    /** v2 设计任务 C 项新增字段（跨平台运行证据）。 */
+    designCFields: readonly string[];
+    /** v2 Design Baseline 必填字段。 */
+    designBaselineFields: readonly string[];
     coverageFields: readonly string[];
     resultStatuses: readonly string[];
     coverageStatuses: readonly string[];

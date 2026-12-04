@@ -3,7 +3,7 @@
  *
  * 设计意图：
  * - 承载 createTask 全链：slug 派生与校验、parent 归一与校验、记录组装、目录与
- *   四文件落盘（task.json/prd.md/两个 jsonl）、after_create hooks 与父子联动；
+ *   五文件落盘（task.json/prd.md/三个 jsonl）、after_create hooks 与父子联动；
  * - 校验全部前置于任何写盘，失败即零部分状态；
  * - 会话指针绑定归编排层（executeCreateTask），存储层不消费 contextKey；
  * - 公开函数返回 [err, value] 命名元组，内部错误统一转换为 Error。
@@ -164,10 +164,11 @@ function buildPrdContent(title) {
         PRD_SECTIONS.map((section) => `## ${section.heading}\n\n${section.placeholder}`).join('\n\n') +
         '\n');
 }
-/** implement/check 日志的 seed 行（无 file 字段，消费者自动跳过）。 */
+/** implement/check/design 日志的 seed 行（无 file 字段，消费者自动跳过）。 */
 const LOG_SEEDS = Object.freeze({
     implement: '{"_example": "implement event log: one JSON object per line; lines without a file field are skipped automatically"}',
     check: '{"_example": "check event log: one JSON object per line; lines without a file field are skipped automatically"}',
+    design: '{"_example": "design draft declaration log: one JSON object per line; lines without a file field are skipped automatically"}',
 });
 /**
  * 归一化 parent 参数为 parentRelPath（内部）。
@@ -358,6 +359,7 @@ async function createTaskInternal(root, params) {
     writeFileSync(join(taskDir, FILE_NAMES.prd), buildPrdContent(task.title));
     writeFileSync(join(taskDir, FILE_NAMES.implementLog), `${LOG_SEEDS.implement}\n`);
     writeFileSync(join(taskDir, FILE_NAMES.checkLog), `${LOG_SEEDS.check}\n`);
+    writeFileSync(join(taskDir, FILE_NAMES.designLog), `${LOG_SEEDS.design}\n`);
     // children 联动：子任务创建成功后才执行；写回失败抛错（子任务已创建、父 children 未更新）。
     if (parentRelPath !== null) {
         linkChildToParent(projectRoot, parentRelPath, taskRelPath);

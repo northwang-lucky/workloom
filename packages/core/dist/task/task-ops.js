@@ -24,6 +24,7 @@ import { gitAddCommit, gitBranchContentMerged, gitMerge, gitMergeAbort, gitMerge
 import { gitBranchExists, gitHasMergeHead, gitRevParse, gitStatusSync, gitWorktreeList, runGit, } from "../workspace/git-query.js";
 import { cleanupTaskWorktree, createTaskWorktree } from "../workspace/worktree-lifecycle.js";
 import { createCaseRecord } from "./case-structure.js";
+import { readManifest } from "./design/manifest.js";
 import { buildWaiver } from "./coverage-compute.js";
 import { recordGateOverride } from "./dispatch-records.js";
 import { AUTONOMY, MODES, OVERRIDE_GATES, STAGES, clearActiveTask, clearPointersToTask, evaluateGuard, evaluateTransition, isArchivePath, migrateTask, resolveActiveTask, setActiveTask, toTaskView, } from "./state/index.js";
@@ -396,9 +397,11 @@ function checkTaskInternal(root, params) {
             '(core CASE failures cannot be bypassed with force)');
     }
     const forced = params.force === true;
+    const designRevision = readManifest(insideWorkloom(projectRoot, params.taskRelPath))?.revision;
     const credential = {
         passedAt: new Date().toISOString(),
-        summary,
+        summary: designRevision === undefined ? summary : `${summary}\n\nDesign revision: ${designRevision}`,
+        ...(designRevision === undefined ? {} : { designRevision }),
         ...(waiverRecord === undefined ? {} : { coverageWaiver: waiverRecord }),
     };
     // 完整任务首次 check：经迁移表进入 checking（case-approved 硬拦未批 CASE；

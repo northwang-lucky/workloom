@@ -13,20 +13,20 @@
  *   （排序职责在 readLocalFragments，filterAndOrderLocal 只按目标过滤、保持输入顺序）；
  * - 本模块 runtime 无关（core 承载），注入落地由两 adapter 负责；主 agent 目标为
  *   main，executor 子代理目标为各自角色（researcher/developer/frontend-developer/
- *   checker/judger），all 对两者通用；旧角色文件名（research.md 等）兼容映射到
+ *   checker/judger/ui-designer），all 对两者通用；旧角色文件名（research.md 等）兼容映射到
  *   同一目标（与派发记录兼容读同一哲学，存量本机片段不失效）。
  */
 /** 项目共享片段目录相对 .workloom 的路径（可入库，doctor 侧复用同一约定）。 */
 export declare const SHARED_PROMPTS_REL = "prompts";
 /** 项目本机片段目录相对 .workloom 的路径（gitignore，doctor 侧复用同一约定）。 */
 export declare const LOCAL_PROMPTS_REL = "prompts.local";
-/** 片段目标枚举：文件名 → 目标（main 为主 agent，五角色为 executor 派发值域，all 通用）。 */
-export declare const LOCAL_FRAGMENT_TARGETS: readonly ["main", "researcher", "developer", "frontend-developer", "checker", "judger", "all"];
+/** 片段目标枚举：文件名 → 目标（main 为主 agent，六角色为 executor 派发值域，all 通用）。 */
+export declare const LOCAL_FRAGMENT_TARGETS: readonly ["main", "researcher", "developer", "frontend-developer", "checker", "judger", "ui-designer", "all"];
 /** LocalFragmentTarget 类型（合法片段目标）。 */
 export type LocalFragmentTarget = (typeof LOCAL_FRAGMENT_TARGETS)[number];
 /** 解析后的本机片段（target 来自文件名映射；正文为全文）。 */
 export interface LocalFragment {
-    /** 片段目标（main 为主 agent，五角色为 executor 派发值域，all 通用）。 */
+    /** 片段目标（main 为主 agent，六角色为 executor 派发值域，all 通用）。 */
     target: LocalFragmentTarget;
     /** Markdown 正文（trim 保留原文）。 */
     text: string;

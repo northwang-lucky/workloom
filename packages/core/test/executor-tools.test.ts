@@ -141,3 +141,36 @@ test('buildAllowList：excludes 全移除时返回空数组', () => {
     [],
   )
 })
+
+test('buildAllowList：role/designMode 默认策略（ui-designer 无 bash、design tool 条件 includes）', () => {
+  const visible = new Set([...NATIVE, 'read_image', 'view_image', 'skill', 'workloom_design'])
+  const roleNativeTools = {
+    'ui-designer': ['read', 'write', 'edit', 'glob', 'grep', 'read_image', 'view_image', 'skill'],
+  }
+  const ui = buildAllowList({
+    visibleNames: visible,
+    nativeTools: NATIVE,
+    role: 'ui-designer',
+    roleNativeTools,
+    designToolName: 'workloom_design',
+  })
+  assert.deepEqual(ui, [
+    'read', 'write', 'edit', 'glob', 'grep', 'read_image', 'view_image', 'skill', 'workloom_design',
+  ])
+  assert.ok(!ui.includes('bash'))
+
+  const frontendPlain = buildAllowList({
+    visibleNames: visible, nativeTools: NATIVE, role: 'frontend-developer', designToolName: 'workloom_design',
+  })
+  assert.ok(!frontendPlain.includes('workloom_design'))
+  const frontendDesign = buildAllowList({
+    visibleNames: visible, nativeTools: NATIVE, role: 'frontend-developer',
+    designMode: 'required', designToolName: 'workloom_design',
+  })
+  assert.ok(frontendDesign.includes('workloom_design'))
+  const checkerNone = buildAllowList({
+    visibleNames: visible, nativeTools: NATIVE, role: 'checker',
+    designMode: 'none', designToolName: 'workloom_design',
+  })
+  assert.ok(!checkerNone.includes('workloom_design'))
+})

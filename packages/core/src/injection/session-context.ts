@@ -446,7 +446,7 @@ const PROFILES_ROW_INDENT = '  '
 const PROFILES_NOT_CONFIGURED_TEXT = 'not configured (inherits parent session model)'
 
 /**
- * 组装执行器画像节（内部）：首行节头 + 五角色各一行（顺序 = EXECUTOR_ROLES
+ * 组装执行器画像节（内部）：首行节头 + 六角色各一行（顺序 = EXECUTOR_ROLES
  * 定义序）。每角色经 resolveSubagentDefaults 取生效 model/effort 与来源：
  * 有配置行输出 model 与 effort 及来源标注（whenMain=<匹配值> 或 fallback），
  * 无配置行输出 not configured（inherits parent session model）。

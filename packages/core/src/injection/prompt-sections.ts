@@ -11,7 +11,7 @@
  *   （兄弟文件相对导入），副本只读比对在 case-templates，插件模板 loader 在 resources 清单。
  */
 
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 import { WORKLOOM_DIR } from '../workspace/locate.js'
@@ -50,6 +50,12 @@ const RESEARCH_DIR = 'research'
 
 /** research 材料注入段标题（Pointer list 之后、prd 软指针/Task prompt 之前）。 */
 const RESEARCH_MATERIALS_HEADING = '## Research materials'
+
+/** 设计基线段标题（Pointer list 之后、research 之前）。 */
+const DESIGN_BASELINE_HEADING = '## Design baseline'
+
+/** 注入设计基线的方式（仅 required/existing 触发）。 */
+const DESIGN_BASELINE_MODES = ['required', 'existing'] as const
 
 /**
  * 当前 CASE 指针行（内部，仅 checker）：execution 轮先校验执行前置（CASE 文档
@@ -191,4 +197,40 @@ export function listResearchMarkdownNames(taskDir: string): string[] {
     throw error
   }
   return entries.filter((name) => name.endsWith('.md')).sort()
+}
+
+/**
+ * 设计基线段（仅 required/existing 的 frontend/checker）：给 manifest 与 design.md
+ * 的路径指针 + revision 值，正文与 .fig/预览一律不内联（分层协议按需读）。
+ * manifest 缺失时静默跳过（prompt 组装对缺失产物宽容）。
+ * @param parts prompt 段落列表
+ * @param params 注入参数（role/designMode/taskRelPath）
+ * @param taskDir 任务目录绝对路径
+ * @param stats 注入统计
+ */
+export function inlineDesignBaseline(
+  parts: string[],
+  params: BuildExecutorPromptParams,
+  taskDir: string,
+  stats: ExecutorPromptStats,
+): void {
+  const role = normalizeExecutorRole(params.role)
+  const isConsumer =
+    role === EXECUTOR_ROLES.FRONTEND_DEVELOPER || role === EXECUTOR_ROLES.CHECKER
+  if (!isConsumer || !(DESIGN_BASELINE_MODES as readonly string[]).includes(params.designMode ?? '')) {
+    return
+  }
+  const manifestPath = join(taskDir, 'design', 'manifest.json')
+  if (!existsSync(manifestPath)) return
+  let revision: unknown
+  try {
+    revision = (JSON.parse(readFileSync(manifestPath, 'utf8')) as { revision?: unknown }).revision
+  } catch {
+    return
+  }
+  const rel = (name: string) => join(WORKLOOM_DIR, params.taskRelPath, 'design', name)
+  const lines = [pointerLine(rel('manifest.json'), `design revision ${String(revision ?? 'unknown')}`)]
+  if (existsSync(join(taskDir, 'design', 'design.md'))) lines.push(pointerLine(rel('design.md')))
+  parts.push(`${DESIGN_BASELINE_HEADING}\n${lines.join('\n')}`)
+  stats.filesPointed += lines.length
 }

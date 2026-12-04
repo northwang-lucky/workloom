@@ -1057,3 +1057,74 @@ test('增量续用只追加本轮执行指令，execution 缺设计会话先拒�
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+test('design.jsonl 只映射 ui-designer，其余角色不出该指针', () => {
+  const root = makeProject()
+  try {
+    writeTaskFile(root, 'design/spec.md', 'DESIGN SPEC BODY')
+    writeTaskFile(root, 'design.jsonl', `{"file": ".workloom/${TASK_REL_PATH}/design/spec.md", "reason": "design spec"}\n`)
+    for (const role of ['researcher', 'developer', 'frontend-developer', 'checker', 'judger']) {
+      const text = buildExecutorPrompt(baseParams(root, role))[1].text
+      assert.ok(!text.includes('design/spec.md'), `${role} must not receive design.jsonl entries`)
+    }
+    const ui = buildExecutorPrompt(baseParams(root, 'ui-designer'))[1].text
+    assert.ok(ui.includes(`.workloom/${TASK_REL_PATH}/design/spec.md`), 'ui-designer receives design.jsonl entries')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('UI Designer 首次派发无 plan：豁免 plan 指针，PRD 与 design.jsonl 为必读指针', () => {
+  const root = makeProject()
+  try {
+    writeTaskFile(root, 'prd.md', '# Task\n\n## UI Design\n\n- Mode: required\n')
+    writeTaskFile(root, 'plan.md', '# Plan')
+    writeTaskFile(root, 'design/spec.md', 'DESIGN SPEC BODY')
+    writeTaskFile(root, 'design.jsonl', `{"file": ".workloom/${TASK_REL_PATH}/design/spec.md", "reason": "spec"}\n`)
+    const first = buildExecutorPrompt({ ...baseParams(root, 'ui-designer'), isFirstDispatch: true })[1].text
+    assert.ok(!first.includes(`- .workloom/${TASK_REL_PATH}/plan.md`), 'first dispatch exempts plan pointer')
+    assert.ok(first.includes(`- .workloom/${TASK_REL_PATH}/prd.md`), 'PRD is a required pointer for UI Designer')
+    assert.ok(first.includes(`- .workloom/${TASK_REL_PATH}/design/spec.md`), 'design.jsonl entries are required for UI Designer')
+    const later = buildExecutorPrompt({ ...baseParams(root, 'ui-designer'), isFirstDispatch: false })[1].text
+    assert.ok(later.includes(`- .workloom/${TASK_REL_PATH}/plan.md`), 'later dispatch keeps plan pointer')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('required/existing 的 frontend/checker 注入 design baseline 指针，不内联图/说明正文', () => {
+  const root = makeProject()
+  try {
+    const designDir = join(root, '.workloom', TASK_REL_PATH, 'design')
+    mkdirSync(designDir, { recursive: true })
+    writeFileSync(join(designDir, 'manifest.json'), JSON.stringify({
+      revision: 3, provider: 'openpencil', kind: 'editable', ownerSession: 'owner-1',
+      paths: { snapshot: 'design/versions/3', fig: 'design/ui.fig', designDoc: 'design/design.md' },
+      screens: [], warnings: [], updatedAt: '',
+    }))
+    writeFileSync(join(designDir, 'design.md'), 'DESIGN DOC FULL BODY')
+    writeFileSync(join(designDir, 'ui.fig'), 'FIG-BYTES')
+    // 硬版本守卫要求 typed 凭据与 manifest 同版。
+    writeTaskFile(root, 'task.json', JSON.stringify({
+      title: 'T', status: 'in_progress', mode: 'standard', stage: 'implementing',
+      alignment: { passedAt: '', summary: '', designRevision: 3 },
+      planConfirmation: { passedAt: '', summary: '', designRevision: 3 },
+      check: null, dispatches: [], overrides: [],
+      hooks: { after_create: [], after_start: [], after_finish: [], after_archive: [] },
+    }))
+    for (const role of ['frontend-developer', 'checker']) {
+      const text = buildExecutorPrompt({ ...baseParams(root, role), designMode: 'required' })[1].text
+      assert.ok(text.includes('## Design baseline'), `${role} must get design baseline section`)
+      assert.ok(text.includes('design/manifest.json'))
+      assert.ok(text.includes('design/design.md'))
+      assert.ok(text.includes('revision 3'))
+      assert.ok(!text.includes('DESIGN DOC FULL BODY'), 'design.md body must not be inlined')
+      assert.ok(!text.includes('FIG-BYTES'), 'fig bytes must not be inlined')
+      assert.ok(!text.includes('base64'))
+    }
+    const plain = buildExecutorPrompt(baseParams(root, 'frontend-developer'))[1].text
+    assert.ok(!plain.includes('## Design baseline'), 'non-design task must not inject design baseline')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

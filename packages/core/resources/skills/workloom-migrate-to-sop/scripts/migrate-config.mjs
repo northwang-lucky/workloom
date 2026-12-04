@@ -170,7 +170,7 @@ function migrateRoleMap(index, roleMap, plan) {
       next[renamed] = value
       continue
     }
-    fail(`${at}.${key} is not a valid executor role (value: ${JSON.stringify(value)}); allowed: researcher/developer/frontend-developer/checker/judger`)
+    fail(`${at}.${key} is not a valid executor role (value: ${JSON.stringify(value)}); allowed: researcher/developer/frontend-developer/checker/judger/ui-designer`)
   }
   return next
 }
