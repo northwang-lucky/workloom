@@ -282,7 +282,7 @@ function guardDesignVersionReady(view: TaskView, ctx: GuardContext): GuardResult
     if (extractUiDesignSection(prd) === null) return GUARD_PASS
     const draft = readDesignDraft(prd).draft
     if (draft === null || (draft.mode !== 'required' && draft.mode !== 'existing')) return GUARD_PASS
-    return guardReject(`design manifest is missing for a ${draft.mode} design task`)
+    return guardReject(`design manifest is missing for design mode "${draft.mode}"`)
   }
   if (!readStableViewsPresent(taskDir, manifest) || manifest.paths.snapshot === '') {
     return guardReject('design stable views or immutable snapshot are incomplete')
