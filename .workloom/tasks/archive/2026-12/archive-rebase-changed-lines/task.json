@@ -1,0 +1,43 @@
+{
+  "id": "03b20fa5-ed7f-45df-8924-63cb596a24f0",
+  "name": "archive-rebase-changed-lines",
+  "title": "修复归档在 rebase 合并后改动行重算为空的边界",
+  "description": "归档核验在 rebase 合并后重算改动行为空，与已通过的 CASE 覆盖率不一致导致无法归档；改为读取 CASE 执行时已存入 coverage/changed-lines.json 的真实改动行。",
+  "status": "completed",
+  "priority": "P2",
+  "mode": "light",
+  "creator": "",
+  "assignee": "",
+  "package": "repo",
+  "branch": "workloom/12-04-archive-rebase-changed-lines",
+  "base_branch": "main",
+  "createdAt": "2026-12-04T09:53:31.131Z",
+  "completedAt": "2026-12-04T10:09:46.900Z",
+  "parent": null,
+  "children": [],
+  "scope": "",
+  "commit": "a313a1a7e1ca7602b43a5e6ead3473ab42bd3ec8",
+  "pr_url": "",
+  "worktree_path": ".workloom/.runtime/worktrees/12-04-archive-rebase-changed-lines",
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {},
+  "check": {
+    "passedAt": "2026-12-04T10:09:08.400Z",
+    "summary": "主会话自查（light）：归档核验改为优先读取已存 coverage/changed-lines.json 快照，缺失或损坏回退现场重算。新增 readStoredChangedLines 单元测试（合法/过滤/缺失/损坏/格式错/空对象）与已合并场景集成测试，test-first 先红后绿；case.test.ts 35/35、core 与 dsh 全量测试通过，lint/typecheck/build 全绿；并用修复后 dist 对真实阻塞任务 tasks/12-03-ui-designer-openpencil 做归档核验，issue 数由数十降为 0。"
+  },
+  "case": null,
+  "alignment": null,
+  "planConfirmation": null,
+  "overrides": [],
+  "stage": "archived",
+  "autonomy": "manual",
+  "autonomyLog": [],
+  "dispatches": [],
+  "hooks": {
+    "after_create": [],
+    "after_start": [],
+    "after_finish": [],
+    "after_archive": []
+  }
+}
