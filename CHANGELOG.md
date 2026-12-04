@@ -2,6 +2,23 @@
 
 本文件记录 workloom 各版本的主要变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
 
+## [1.0.3] - 2026-12-04
+
+### Added
+
+- 新增第六执行角色 `ui-designer`：基于本地 OpenPencil SDK 在任务目录生成可编辑的 `.fig` 设计稿及其派生产物，PRD 与设计稿在一次确认中合并提交，Frontend Developer 与 Checker 按同一设计版本交接。
+- 新增 `workloom_design` 工具，提供 create/revise/adopt/export/inspect 五种动作，按角色强制校验调用权限；UI Designer 仅可写 `design/authoring/`，稳定产物由工具物化。
+- 设计产物采用不可变版本快照与单一 manifest 原子指针，PRD/PLAN/check 三类确认凭据按设计版本盖章，新增不可 force 的设计版本硬守卫。
+- CASE 与 CASE Result 模板升级 v2，记录设计基线、画面映射、Runner 选择理由与真实运行证据，兼容历史 v1 数据，运行环境由 Checker 按项目选择，不强制浏览器。
+- 新增 `workloom-openpencil` 技能与本地设计流程文档，README 中英文同步更新。
+
+### Fixed
+
+- 设计确认态校验接入 PRD review 与 confirm，required/existing 任务在无设计产物时正确拒绝；设计版本守卫在 manifest 缺失时按草稿声明拦截。
+- 生产设计工具按任务本地字体供给，缺失时报 `FONT_MISSING`；修复 `getNode` 读取不存在的 `characters` 字段导致的 inspect 文本丢失，改读 `node.text`。
+- 归档核验在 rebase 合并后改动行重算为空导致无法归档的问题，改为读取 CASE 执行时已存入 coverage/changed-lines.json 的真实改动行。
+- 补全 planReview 非法边错误文案缺失的 `clean→revising` 边。
+
 ## [1.0.2] - 2026-12-01
 
 ### Added
