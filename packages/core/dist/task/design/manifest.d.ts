@@ -31,6 +31,14 @@ export declare function validateManifest(value: unknown): DesignManifest;
  */
 export declare function readManifest(taskDir: string): DesignManifest | null;
 /**
+ * 稳定视图与不可变快照是否完整（guards 与 doc-review 共用的单一判定）。
+ * 只读磁盘、不改状态；reference 快照允许没有 ui.fig。
+ * @param taskDir 任务目录绝对路径
+ * @param manifest 当前 manifest
+ * @returns 齐全时 true
+ */
+export declare function readStableViewsPresent(taskDir: string, manifest: DesignManifest): boolean;
+/**
  * 原子写顶层指针（唯一逻辑提交点）。
  * @param taskDir 任务目录绝对路径
  * @param manifest 待写入 manifest

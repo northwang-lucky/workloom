@@ -9,11 +9,12 @@
  *   也不放行），豁免留痕 gate 值单源在 audit 的 OVERRIDE_GATES；
  * - 文件读取经 task/storage 只读口，CASE 门禁委托 case-gates。
  */
-import { existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { EXECUTOR_ROLES } from "../../dispatch/executor-roles.js";
 import { insideWorkloom } from '../../workspace/locate.js';
-import { readManifest } from "../design/manifest.js";
+import { readManifest, readStableViewsPresent } from "../design/manifest.js";
+import { extractUiDesignSection, readDesignDraft } from "../design/prd.js";
 import { evaluateCaseExecutionGate, evaluateCaseOutcomeGate } from "../case-gates.js";
 import { parseJsonlEntries } from "../jsonl.js";
 import { PRD_MISSING, PRD_STRUCTURE_CODES, inspectPlanDoc, inspectPrdStructure, splitSectionBodies, } from "../prd-structure.js";
@@ -219,18 +220,28 @@ function guardDesignVersionReady(view, ctx) {
     catch {
         return GUARD_PASS;
     }
-    if (manifest === null)
-        return GUARD_PASS;
-    const designDir = join(taskDir, 'design');
-    if (!existsSync(join(designDir, 'design.md')) || manifest.paths.snapshot === '') {
+    if (manifest === null) {
+        // 没有 manifest 也可能是尚无设计产物的 required/existing 任务：读 PRD 草稿判定。
+        let prd;
+        try {
+            prd = readFileSync(join(taskDir, 'prd.md'), 'utf8');
+        }
+        catch {
+            return GUARD_PASS;
+        }
+        if (extractUiDesignSection(prd) === null)
+            return GUARD_PASS;
+        const draft = readDesignDraft(prd).draft;
+        if (draft === null || (draft.mode !== 'required' && draft.mode !== 'existing'))
+            return GUARD_PASS;
+        return guardReject(`design manifest is missing for a ${draft.mode} design task`);
+    }
+    if (!readStableViewsPresent(taskDir, manifest) || manifest.paths.snapshot === '') {
         return guardReject('design stable views or immutable snapshot are incomplete');
     }
     if (manifest.kind === 'editable') {
         if (typeof manifest.ownerSession !== 'string' || manifest.ownerSession.trim() === '') {
             return guardReject('editable design snapshot has no ownerSession');
-        }
-        if (!existsSync(join(designDir, 'ui.fig'))) {
-            return guardReject('design snapshot ui.fig is missing');
         }
     }
     else if (manifest.ownerSession !== null) {

@@ -1104,6 +1104,8 @@ test('required/existing 的 frontend/checker 注入 design baseline 指针，不
     }))
     writeFileSync(join(designDir, 'design.md'), 'DESIGN DOC FULL BODY')
     writeFileSync(join(designDir, 'ui.fig'), 'FIG-BYTES')
+    mkdirSync(join(designDir, 'versions', '3'), { recursive: true })
+    writeFileSync(join(designDir, 'versions', '3', 'manifest.json'), '{"revision":3}')
     // 硬版本守卫要求 typed 凭据与 manifest 同版。
     writeTaskFile(root, 'task.json', JSON.stringify({
       title: 'T', status: 'in_progress', mode: 'standard', stage: 'implementing',

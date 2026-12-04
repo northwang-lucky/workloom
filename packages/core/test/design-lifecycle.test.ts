@@ -22,6 +22,7 @@ import { buildExecutorPrompt, buildExecutorIncrementalPrompt } from '../src/inje
 import { collectConfirmationIssues, collectDraftIssues } from '../src/task/design/prd.ts'
 import { DESIGN_ISSUE_CODES, type DesignManifest } from '../src/task/design/model.ts'
 import { createDesignService } from '../src/task/design/service.ts'
+import { executeAlignTask } from '../src/task/doc-review.ts'
 
 /** 造一个最小项目根。 */
 function makeProject(): string {
@@ -196,6 +197,146 @@ test('归档任务：整体移动后从归档 manifest inspect 并校验引用�
     for (const file of ['ui.fig', 'design.md']) {
       assert.ok(existsSync(join(archivedDesign, file)), `${file} must survive archive`)
     }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ---------- P0：草稿声明必须进入 PRD 内容确认与版本硬守卫 ----------
+
+/** 完整 PRD 骨架（让结构校验通过），UI Design 小节按需附加。 */
+function fullPrd(uiSection: string | null): string {
+  const base = [
+    '# Demo',
+    '',
+    '## Context',
+    'The gate harness needs a UI sample.',
+    '',
+    '## Goal',
+    'Do the UI.',
+    '',
+    '## Scope',
+    'In scope: the UI itself. Non-goals: none.',
+    '',
+    '## Assumptions, Constraints and Dependencies',
+    'No new dependencies beyond the gate harness.',
+    '',
+    '## Requirements',
+    '- R1: the UI renders by default',
+    '',
+    '## Acceptance Criteria',
+    '- AC1（覆盖 R1）: the UI is observable. Verification: run the gate tests.',
+    '',
+    '## Edge Cases and Failure Paths',
+    'None: no boundary conditions beyond the gate itself.',
+    '',
+    '## Risks and Open Questions',
+    'None: no open questions remain.',
+    '',
+    '## Alignment Decisions',
+    '- design tree converged',
+    '',
+    '## References',
+    'None.',
+    '',
+    '## Notes',
+    '- note',
+  ]
+  if (uiSection !== null) base.push('', '## UI Design', '', uiSection)
+  return `${base.join('\n')}\n`
+}
+
+/** 建一个带完整 PRD/PLAN 的任务，返回相对路径。 */
+async function makeAlignTask(root: string, uiSection: string | null, title = 'P0 Align'): Promise<string> {
+  const [, task] = await createTask(root, { title })
+  const rel = task.taskRelPath
+  const taskDir = join(root, '.workloom', rel)
+  writeFileSync(join(taskDir, 'prd.md'), fullPrd(uiSection))
+  writeFileSync(join(taskDir, 'plan.md'), '# Plan\n\n## Steps\n\n- S1: implement\n')
+  return rel
+}
+
+/** 三条路径的行为：review 就绪、confirm 是否拒绝、guard 是否拒绝。 */
+async function probeP0Paths(root: string, rel: string) {
+  const [reviewErr, review] = executeAlignTask(root, 'p0-ctx', {
+    action: 'review', target: 'prd', taskPath: rel,
+  })
+  assert.equal(reviewErr, null)
+  const [confirmErr] = executeAlignTask(root, 'p0-ctx', {
+    action: 'confirm', target: 'prd', taskPath: rel, summary: 'ok',
+  })
+  const [, view] = readTaskView(root, rel)
+  const [guardErr] = evaluateGuard('design-version-ready', view, { root, taskRelPath: rel })
+  return {
+    readyToConfirm: review?.readyToConfirm,
+    designIssue: review?.structureIssues.some((item) => item.code.startsWith('DESIGN_')) ?? false,
+    confirmRejected: confirmErr !== null,
+    guardRejected: guardErr !== null,
+  }
+}
+
+test('P0：required 无 manifest → review 未就绪、confirm 被拒、guard 被拒', async () => {
+  const root = makeProject()
+  try {
+    const rel = await makeAlignTask(root, '- Mode: required\n- Revision: 1')
+    const result = await probeP0Paths(root, rel)
+    assert.equal(result.readyToConfirm, false)
+    assert.equal(result.designIssue, true)
+    assert.equal(result.confirmRejected, true)
+    assert.equal(result.guardRejected, true)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('P0：existing 无 manifest 同样拒绝；none 与无 UI Design 小节三条路径零变化', async () => {
+  const root = makeProject()
+  try {
+    const existing = await makeAlignTask(root, '- Mode: existing\n- Source: ../shared\n- Revision: 1', 'P0 Existing')
+    const existingResult = await probeP0Paths(root, existing)
+    assert.equal(existingResult.readyToConfirm, false)
+    assert.equal(existingResult.confirmRejected, true)
+    assert.equal(existingResult.guardRejected, true)
+
+    const none = await makeAlignTask(root, '- Mode: none\n- Reason: text-only change', 'P0 None')
+    const noneResult = await probeP0Paths(root, none)
+    assert.equal(noneResult.readyToConfirm, true)
+    assert.equal(noneResult.designIssue, false)
+    assert.equal(noneResult.confirmRejected, false)
+    assert.equal(noneResult.guardRejected, false)
+
+    const plain = await makeAlignTask(root, null, 'P0 Plain')
+    const plainResult = await probeP0Paths(root, plain)
+    assert.equal(plainResult.readyToConfirm, true)
+    assert.equal(plainResult.designIssue, false)
+    assert.equal(plainResult.confirmRejected, false)
+    assert.equal(plainResult.guardRejected, false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('P0：required 有完整 manifest 且 PRD revision 一致 → review 就绪、guard 放行', async () => {
+  const root = makeProject()
+  try {
+    const rel = await makeAlignTask(root, '- Mode: required\n- Revision: 1')
+    const taskDir = join(root, '.workloom', rel)
+    const designDir = join(taskDir, 'design')
+    mkdirSync(join(designDir, 'versions', '1'), { recursive: true })
+    writeFileSync(join(designDir, 'design.md'), 'design doc')
+    writeFileSync(join(designDir, 'ui.fig'), 'FIG')
+    const manifest = {
+      revision: 1, provider: 'openpencil', kind: 'editable', ownerSession: 'owner-1',
+      paths: { snapshot: 'design/versions/1', fig: 'design/ui.fig', designDoc: 'design/design.md' },
+      screens: [], warnings: [], updatedAt: '',
+    }
+    writeFileSync(join(designDir, 'manifest.json'), JSON.stringify(manifest))
+    writeFileSync(join(designDir, 'versions', '1', 'manifest.json'), JSON.stringify(manifest))
+    const result = await probeP0Paths(root, rel)
+    assert.equal(result.readyToConfirm, true)
+    assert.equal(result.designIssue, false)
+    assert.equal(result.confirmRejected, false)
+    // guard 仍会因 typed 凭据缺失拒绝（另一语义），此处只钉 PRD 确认态通过。
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

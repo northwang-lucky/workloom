@@ -26,7 +26,8 @@ import { findWorkloomRoot, insideWorkloom } from '../workspace/locate.js';
 import { findArchivedTaskPath } from "./storage/index.js";
 import { AUTONOMY, confirmPlan, confirmPrd, readTaskView, recordPlanReview } from "./state/index.js";
 import { ERR_PREFIX } from "../injection/surface.js";
-import { readManifest } from "./design/manifest.js";
+import { readManifest, readStableViewsPresent } from "./design/manifest.js";
+import { collectConfirmationIssues, extractUiDesignSection, readDesignDraft, } from "./design/prd.js";
 import { requireWorkloomCwd, resolveTaskRelPath } from "./task-ops.js";
 /** task 目录内 prd/plan 文件名（与 task-storage 数据布局一致）。 */
 const PRD_FILE = 'prd.md';
@@ -144,7 +145,9 @@ function reviewAlign(root, taskRelPath, task, target) {
         ? prd === null
             ? inspectPrdStructure(prd)
             : inspectPlanDoc(plan, prd)
-        : inspectPrdStructure(prd);
+        : prd === null
+            ? inspectPrdStructure(prd)
+            : collectPrdBlockers(root, taskRelPath, prd);
     return {
         action: 'review',
         target,
@@ -168,8 +171,8 @@ function confirmPrdAlign(root, taskRelPath, params, view) {
     if (prd === null) {
         throw new Error(`${ERR_PREFIX.taskTool}: confirm rejected: ${PRD_MISSING}`);
     }
-    // 内容 blocker 一次取全（H1 → 骨架小节 → R/AC 追踪），仍只抛一个 Error。
-    const blockers = inspectPrdStructure(prd).map((issue) => issue.message);
+    // 内容 blocker 一次取全（结构 + 设计确认态），与 review 共用同一集合。
+    const blockers = collectPrdBlockers(root, taskRelPath, prd).map((issue) => issue.message);
     if (blockers.length > 0) {
         throw new Error(`${ERR_PREFIX.taskTool}: confirm rejected: ${PRD_BLOCKERS_PREFIX}\n` +
             blockers.map((blocker) => `- ${blocker}`).join('\n'));
@@ -237,6 +240,32 @@ function requireConfirmSummary(params) {
             '(record the coverage, key decisions, and the confirmation result)');
     }
     return summary;
+}
+/**
+ * PRD 草稿的设计确认态问题（仅 required/existing 触发产物校验）：
+ * 无 UI Design 小节的非设计任务零行为；mode=none 只走草稿校验（reason）；
+ * 其余模式叠加 collectConfirmationIssues（manifest + stable views + revision）。
+ */
+function collectDesignConfirmationBlockers(root, taskRelPath, prd) {
+    if (extractUiDesignSection(prd) === null)
+        return [];
+    const parsed = readDesignDraft(prd);
+    if (parsed.draft === null) {
+        return parsed.issues.map((item) => ({ code: item.code, message: item.message }));
+    }
+    if (parsed.draft.mode !== 'required' && parsed.draft.mode !== 'existing')
+        return [];
+    const taskDir = insideWorkloom(root, taskRelPath);
+    const manifest = readManifest(taskDir);
+    const present = manifest === null ? false : readStableViewsPresent(taskDir, manifest);
+    return collectConfirmationIssues(prd, manifest, present).map((item) => ({
+        code: item.code,
+        message: item.message,
+    }));
+}
+/** PRD 内容 blocker = 结构问题 + 设计确认态问题（review 与 confirm 共用同一集合）。 */
+function collectPrdBlockers(root, taskRelPath, prd) {
+    return [...inspectPrdStructure(prd), ...collectDesignConfirmationBlockers(root, taskRelPath, prd)];
 }
 /**
  * case review 编排（内部）：CASE 全文 + 结构诊断 + 会话链现状（零写盘）。
