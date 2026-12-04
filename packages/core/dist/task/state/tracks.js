@@ -78,7 +78,8 @@ export function recordPlanReview(root, taskRelPath, to) {
         const view = toTaskView(record, taskRelPath);
         if (!isLegalPlanReviewEdge(view.planReview, to)) {
             throw new Error(`${ERR_PREFIX}: illegal plan review transition: ${taskRelPath}: ${view.planReview} -> ${to} ` +
-                '(legal edges: none->reviewing, reviewing->revising, reviewing->clean, revising->reviewing)');
+                // 合法边清单从 PLAN_REVIEW_EDGES 派生，新增边时文案不漂移。
+                `(legal edges: ${PLAN_REVIEW_EDGES.map(([from, to]) => `${from}->${to}`).join(', ')})`);
         }
         const revisions = to === PLAN_REVIEW_PHASES.REVISING ? view.planReviewRevisions + 1 : view.planReviewRevisions;
         record.planReview = { phase: to, revisions };
