@@ -1,0 +1,2618 @@
+{
+  "README.en.md": [
+    {
+      "start": 102,
+      "end": 102
+    },
+    {
+      "start": 110,
+      "end": 110
+    },
+    {
+      "start": 133,
+      "end": 133
+    },
+    {
+      "start": 147,
+      "end": 147
+    },
+    {
+      "start": 156,
+      "end": 157
+    },
+    {
+      "start": 249,
+      "end": 249
+    },
+    {
+      "start": 261,
+      "end": 261
+    },
+    {
+      "start": 263,
+      "end": 263
+    },
+    {
+      "start": 265,
+      "end": 265
+    },
+    {
+      "start": 275,
+      "end": 275
+    },
+    {
+      "start": 326,
+      "end": 336
+    }
+  ],
+  "README.md": [
+    {
+      "start": 102,
+      "end": 102
+    },
+    {
+      "start": 110,
+      "end": 110
+    },
+    {
+      "start": 133,
+      "end": 133
+    },
+    {
+      "start": 147,
+      "end": 147
+    },
+    {
+      "start": 156,
+      "end": 157
+    },
+    {
+      "start": 249,
+      "end": 249
+    },
+    {
+      "start": 261,
+      "end": 261
+    },
+    {
+      "start": 263,
+      "end": 263
+    },
+    {
+      "start": 265,
+      "end": 265
+    },
+    {
+      "start": 275,
+      "end": 275
+    },
+    {
+      "start": 321,
+      "end": 321
+    },
+    {
+      "start": 327,
+      "end": 337
+    }
+  ],
+  "packages/core/dist/dispatch/executor-roles.d.ts": [
+    {
+      "start": 5,
+      "end": 7
+    },
+    {
+      "start": 14,
+      "end": 14
+    },
+    {
+      "start": 17,
+      "end": 17
+    },
+    {
+      "start": 24,
+      "end": 24
+    }
+  ],
+  "packages/core/dist/dispatch/executor-roles.js": [
+    {
+      "start": 5,
+      "end": 7
+    },
+    {
+      "start": 14,
+      "end": 14
+    },
+    {
+      "start": 19,
+      "end": 19
+    },
+    {
+      "start": 26,
+      "end": 26
+    },
+    {
+      "start": 51,
+      "end": 51
+    }
+  ],
+  "packages/core/dist/dispatch/executor-roles.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/dispatch/executor-tools.d.ts": [
+    {
+      "start": 29,
+      "end": 38
+    },
+    {
+      "start": 45,
+      "end": 45
+    }
+  ],
+  "packages/core/dist/dispatch/executor-tools.js": [
+    {
+      "start": 14,
+      "end": 14
+    },
+    {
+      "start": 17,
+      "end": 18
+    },
+    {
+      "start": 24,
+      "end": 25
+    },
+    {
+      "start": 27,
+      "end": 35
+    },
+    {
+      "start": 44,
+      "end": 44
+    }
+  ],
+  "packages/core/dist/dispatch/executor-tools.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/index.d.ts": [
+    {
+      "start": 78,
+      "end": 93
+    }
+  ],
+  "packages/core/dist/index.js": [
+    {
+      "start": 68,
+      "end": 78
+    }
+  ],
+  "packages/core/dist/index.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/injection/local-prompts.d.ts": [
+    {
+      "start": 16,
+      "end": 16
+    },
+    {
+      "start": 23,
+      "end": 24
+    },
+    {
+      "start": 29,
+      "end": 29
+    }
+  ],
+  "packages/core/dist/injection/local-prompts.js": [
+    {
+      "start": 16,
+      "end": 16
+    },
+    {
+      "start": 29,
+      "end": 29
+    },
+    {
+      "start": 37,
+      "end": 37
+    },
+    {
+      "start": 52,
+      "end": 52
+    }
+  ],
+  "packages/core/dist/injection/local-prompts.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/injection/prompt-compose.d.ts": [
+    {
+      "start": 61,
+      "end": 64
+    }
+  ],
+  "packages/core/dist/injection/prompt-compose.js": [
+    {
+      "start": 35,
+      "end": 35
+    },
+    {
+      "start": 53,
+      "end": 54
+    },
+    {
+      "start": 129,
+      "end": 150
+    },
+    {
+      "start": 177,
+      "end": 177
+    },
+    {
+      "start": 185,
+      "end": 186
+    },
+    {
+      "start": 188,
+      "end": 191
+    },
+    {
+      "start": 193,
+      "end": 197
+    },
+    {
+      "start": 209,
+      "end": 210
+    },
+    {
+      "start": 216,
+      "end": 216
+    },
+    {
+      "start": 260,
+      "end": 261
+    },
+    {
+      "start": 263,
+      "end": 263
+    }
+  ],
+  "packages/core/dist/injection/prompt-compose.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/injection/prompt-sections.d.ts": [
+    {
+      "start": 74,
+      "end": 83
+    }
+  ],
+  "packages/core/dist/injection/prompt-sections.js": [
+    {
+      "start": 13,
+      "end": 13
+    },
+    {
+      "start": 40,
+      "end": 43
+    },
+    {
+      "start": 189,
+      "end": 220
+    }
+  ],
+  "packages/core/dist/injection/prompt-sections.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/injection/session-context.js": [
+    {
+      "start": 363,
+      "end": 363
+    }
+  ],
+  "packages/core/dist/injection/surface.d.ts": [
+    {
+      "start": 22,
+      "end": 22
+    },
+    {
+      "start": 38,
+      "end": 38
+    },
+    {
+      "start": 54,
+      "end": 54
+    },
+    {
+      "start": 56,
+      "end": 56
+    },
+    {
+      "start": 78,
+      "end": 78
+    },
+    {
+      "start": 127,
+      "end": 127
+    },
+    {
+      "start": 136,
+      "end": 149
+    }
+  ],
+  "packages/core/dist/injection/surface.js": [
+    {
+      "start": 22,
+      "end": 22
+    },
+    {
+      "start": 38,
+      "end": 38
+    },
+    {
+      "start": 54,
+      "end": 54
+    },
+    {
+      "start": 56,
+      "end": 56
+    },
+    {
+      "start": 78,
+      "end": 78
+    },
+    {
+      "start": 127,
+      "end": 127
+    },
+    {
+      "start": 136,
+      "end": 149
+    }
+  ],
+  "packages/core/dist/injection/surface.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/resources-manifest.d.ts": [
+    {
+      "start": 38,
+      "end": 38
+    }
+  ],
+  "packages/core/dist/resources-manifest.js": [
+    {
+      "start": 44,
+      "end": 44
+    }
+  ],
+  "packages/core/dist/resources-manifest.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/case-gates.js": [
+    {
+      "start": 10,
+      "end": 11
+    },
+    {
+      "start": 57,
+      "end": 59
+    },
+    {
+      "start": 247,
+      "end": 247
+    },
+    {
+      "start": 279,
+      "end": 280
+    },
+    {
+      "start": 289,
+      "end": 295
+    },
+    {
+      "start": 329,
+      "end": 378
+    }
+  ],
+  "packages/core/dist/task/case-gates.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/case-structure.d.ts": [
+    {
+      "start": 38,
+      "end": 41
+    },
+    {
+      "start": 64,
+      "end": 67
+    }
+  ],
+  "packages/core/dist/task/case-structure.js": [
+    {
+      "start": 31,
+      "end": 34
+    },
+    {
+      "start": 308,
+      "end": 314
+    },
+    {
+      "start": 323,
+      "end": 343
+    }
+  ],
+  "packages/core/dist/task/case-structure.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/design/errors.d.ts": [
+    {
+      "start": 1,
+      "end": 58
+    }
+  ],
+  "packages/core/dist/task/design/errors.js": [
+    {
+      "start": 1,
+      "end": 82
+    }
+  ],
+  "packages/core/dist/task/design/errors.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/design/manifest.d.ts": [
+    {
+      "start": 1,
+      "end": 46
+    }
+  ],
+  "packages/core/dist/task/design/manifest.js": [
+    {
+      "start": 1,
+      "end": 106
+    }
+  ],
+  "packages/core/dist/task/design/manifest.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/design/model.d.ts": [
+    {
+      "start": 1,
+      "end": 197
+    }
+  ],
+  "packages/core/dist/task/design/model.js": [
+    {
+      "start": 1,
+      "end": 166
+    }
+  ],
+  "packages/core/dist/task/design/model.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/design/openpencil-engine.d.ts": [
+    {
+      "start": 1,
+      "end": 145
+    }
+  ],
+  "packages/core/dist/task/design/openpencil-engine.js": [
+    {
+      "start": 1,
+      "end": 235
+    }
+  ],
+  "packages/core/dist/task/design/openpencil-engine.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/design/openpencil-fonts.d.ts": [
+    {
+      "start": 1,
+      "end": 65
+    }
+  ],
+  "packages/core/dist/task/design/openpencil-fonts.js": [
+    {
+      "start": 1,
+      "end": 103
+    }
+  ],
+  "packages/core/dist/task/design/openpencil-fonts.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/design/policy.d.ts": [
+    {
+      "start": 1,
+      "end": 57
+    }
+  ],
+  "packages/core/dist/task/design/policy.js": [
+    {
+      "start": 1,
+      "end": 101
+    }
+  ],
+  "packages/core/dist/task/design/policy.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/design/prd.d.ts": [
+    {
+      "start": 1,
+      "end": 50
+    }
+  ],
+  "packages/core/dist/task/design/prd.js": [
+    {
+      "start": 1,
+      "end": 152
+    }
+  ],
+  "packages/core/dist/task/design/prd.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/design/service.d.ts": [
+    {
+      "start": 1,
+      "end": 118
+    }
+  ],
+  "packages/core/dist/task/design/service.js": [
+    {
+      "start": 1,
+      "end": 319
+    }
+  ],
+  "packages/core/dist/task/design/service.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/design/session.d.ts": [
+    {
+      "start": 1,
+      "end": 33
+    }
+  ],
+  "packages/core/dist/task/design/session.js": [
+    {
+      "start": 1,
+      "end": 71
+    }
+  ],
+  "packages/core/dist/task/design/session.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/design/store.d.ts": [
+    {
+      "start": 1,
+      "end": 91
+    }
+  ],
+  "packages/core/dist/task/design/store.js": [
+    {
+      "start": 1,
+      "end": 172
+    }
+  ],
+  "packages/core/dist/task/design/store.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/doc-review.js": [
+    {
+      "start": 29,
+      "end": 30
+    },
+    {
+      "start": 148,
+      "end": 150
+    },
+    {
+      "start": 174,
+      "end": 175
+    },
+    {
+      "start": 183,
+      "end": 185
+    },
+    {
+      "start": 217,
+      "end": 219
+    },
+    {
+      "start": 244,
+      "end": 269
+    },
+    {
+      "start": 282,
+      "end": 282
+    },
+    {
+      "start": 287,
+      "end": 288
+    }
+  ],
+  "packages/core/dist/task/doc-review.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/state/confirm.d.ts": [
+    {
+      "start": 18,
+      "end": 19
+    }
+  ],
+  "packages/core/dist/task/state/confirm.js": [
+    {
+      "start": 19,
+      "end": 24
+    },
+    {
+      "start": 73,
+      "end": 73
+    },
+    {
+      "start": 76,
+      "end": 76
+    },
+    {
+      "start": 154,
+      "end": 154
+    },
+    {
+      "start": 157,
+      "end": 157
+    }
+  ],
+  "packages/core/dist/task/state/confirm.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/state/guards.js": [
+    {
+      "start": 12,
+      "end": 13
+    },
+    {
+      "start": 15,
+      "end": 17
+    },
+    {
+      "start": 208,
+      "end": 264
+    },
+    {
+      "start": 280,
+      "end": 280
+    }
+  ],
+  "packages/core/dist/task/state/guards.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/state/tracks.js": [
+    {
+      "start": 30,
+      "end": 30
+    },
+    {
+      "start": 81,
+      "end": 82
+    }
+  ],
+  "packages/core/dist/task/state/tracks.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/state/transitions.d.ts": [
+    {
+      "start": 13,
+      "end": 13
+    }
+  ],
+  "packages/core/dist/task/state/transitions.js": [
+    {
+      "start": 27,
+      "end": 27
+    },
+    {
+      "start": 49,
+      "end": 49
+    },
+    {
+      "start": 52,
+      "end": 53
+    },
+    {
+      "start": 55,
+      "end": 57
+    }
+  ],
+  "packages/core/dist/task/state/transitions.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/storage/create.d.ts": [
+    {
+      "start": 6,
+      "end": 6
+    }
+  ],
+  "packages/core/dist/task/storage/create.js": [
+    {
+      "start": 6,
+      "end": 6
+    },
+    {
+      "start": 167,
+      "end": 167
+    },
+    {
+      "start": 171,
+      "end": 171
+    },
+    {
+      "start": 362,
+      "end": 362
+    }
+  ],
+  "packages/core/dist/task/storage/create.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/storage/records.d.ts": [
+    {
+      "start": 36,
+      "end": 36
+    },
+    {
+      "start": 82,
+      "end": 83
+    },
+    {
+      "start": 98,
+      "end": 99
+    },
+    {
+      "start": 111,
+      "end": 112
+    }
+  ],
+  "packages/core/dist/task/storage/records.js": [
+    {
+      "start": 34,
+      "end": 34
+    }
+  ],
+  "packages/core/dist/task/storage/records.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/task-ops.js": [
+    {
+      "start": 27,
+      "end": 27
+    },
+    {
+      "start": 400,
+      "end": 400
+    },
+    {
+      "start": 403,
+      "end": 404
+    }
+  ],
+  "packages/core/dist/task/task-ops.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/package.json": [
+    {
+      "start": 36,
+      "end": 36
+    }
+  ],
+  "packages/core/resources/skills/workloom-alignment/SKILL.md": [
+    {
+      "start": 21,
+      "end": 21
+    }
+  ],
+  "packages/core/resources/skills/workloom-alignment/references/plan-authoring.md": [
+    {
+      "start": 14,
+      "end": 15
+    }
+  ],
+  "packages/core/resources/skills/workloom-alignment/references/ui-design.md": [
+    {
+      "start": 21,
+      "end": 23
+    }
+  ],
+  "packages/core/resources/skills/workloom-migrate-to-sop/scripts/migrate-config.mjs": [
+    {
+      "start": 173,
+      "end": 173
+    }
+  ],
+  "packages/core/resources/skills/workloom-openpencil/SKILL.md": [
+    {
+      "start": 1,
+      "end": 30
+    }
+  ],
+  "packages/core/resources/templates/case-result.md": [
+    {
+      "start": 2,
+      "end": 2
+    },
+    {
+      "start": 6,
+      "end": 6
+    },
+    {
+      "start": 34,
+      "end": 40
+    }
+  ],
+  "packages/core/resources/templates/case.md": [
+    {
+      "start": 2,
+      "end": 2
+    },
+    {
+      "start": 15,
+      "end": 25
+    },
+    {
+      "start": 55,
+      "end": 59
+    }
+  ],
+  "packages/core/resources/workflow/workflow.md": [
+    {
+      "start": 38,
+      "end": 38
+    },
+    {
+      "start": 82,
+      "end": 82
+    },
+    {
+      "start": 89,
+      "end": 89
+    },
+    {
+      "start": 97,
+      "end": 97
+    }
+  ],
+  "packages/core/src/dispatch/executor-roles.ts": [
+    {
+      "start": 5,
+      "end": 7
+    },
+    {
+      "start": 14,
+      "end": 14
+    },
+    {
+      "start": 21,
+      "end": 21
+    },
+    {
+      "start": 28,
+      "end": 28
+    },
+    {
+      "start": 62,
+      "end": 62
+    }
+  ],
+  "packages/core/src/dispatch/executor-tools.ts": [
+    {
+      "start": 15,
+      "end": 16
+    },
+    {
+      "start": 20,
+      "end": 22
+    },
+    {
+      "start": 39,
+      "end": 48
+    },
+    {
+      "start": 56,
+      "end": 66
+    },
+    {
+      "start": 68,
+      "end": 78
+    },
+    {
+      "start": 86,
+      "end": 86
+    }
+  ],
+  "packages/core/src/index.ts": [
+    {
+      "start": 483,
+      "end": 594
+    }
+  ],
+  "packages/core/src/injection/local-prompts.ts": [
+    {
+      "start": 16,
+      "end": 16
+    },
+    {
+      "start": 35,
+      "end": 35
+    },
+    {
+      "start": 43,
+      "end": 43
+    },
+    {
+      "start": 52,
+      "end": 52
+    },
+    {
+      "start": 70,
+      "end": 70
+    }
+  ],
+  "packages/core/src/injection/prompt-compose.ts": [
+    {
+      "start": 44,
+      "end": 44
+    },
+    {
+      "start": 70,
+      "end": 71
+    },
+    {
+      "start": 161,
+      "end": 164
+    },
+    {
+      "start": 211,
+      "end": 235
+    },
+    {
+      "start": 262,
+      "end": 262
+    },
+    {
+      "start": 270,
+      "end": 271
+    },
+    {
+      "start": 273,
+      "end": 276
+    },
+    {
+      "start": 278,
+      "end": 284
+    },
+    {
+      "start": 296,
+      "end": 297
+    },
+    {
+      "start": 303,
+      "end": 303
+    },
+    {
+      "start": 349,
+      "end": 351
+    }
+  ],
+  "packages/core/src/injection/prompt-sections.ts": [
+    {
+      "start": 14,
+      "end": 14
+    },
+    {
+      "start": 54,
+      "end": 59
+    },
+    {
+      "start": 201,
+      "end": 236
+    }
+  ],
+  "packages/core/src/injection/session-context.ts": [
+    {
+      "start": 449,
+      "end": 449
+    }
+  ],
+  "packages/core/src/injection/surface.ts": [
+    {
+      "start": 27,
+      "end": 27
+    },
+    {
+      "start": 43,
+      "end": 43
+    },
+    {
+      "start": 70,
+      "end": 70
+    },
+    {
+      "start": 72,
+      "end": 73
+    },
+    {
+      "start": 106,
+      "end": 107
+    },
+    {
+      "start": 174,
+      "end": 174
+    },
+    {
+      "start": 187,
+      "end": 202
+    }
+  ],
+  "packages/core/src/resources-manifest.ts": [
+    {
+      "start": 57,
+      "end": 57
+    }
+  ],
+  "packages/core/src/task/case-gates.ts": [
+    {
+      "start": 10,
+      "end": 11
+    },
+    {
+      "start": 81,
+      "end": 83
+    },
+    {
+      "start": 271,
+      "end": 271
+    },
+    {
+      "start": 275,
+      "end": 275
+    },
+    {
+      "start": 311,
+      "end": 312
+    },
+    {
+      "start": 320,
+      "end": 325
+    },
+    {
+      "start": 352,
+      "end": 399
+    }
+  ],
+  "packages/core/src/task/case-structure.ts": [
+    {
+      "start": 55,
+      "end": 58
+    },
+    {
+      "start": 86,
+      "end": 89
+    },
+    {
+      "start": 390,
+      "end": 395
+    },
+    {
+      "start": 402,
+      "end": 422
+    }
+  ],
+  "packages/core/src/task/design/errors.ts": [
+    {
+      "start": 1,
+      "end": 91
+    }
+  ],
+  "packages/core/src/task/design/manifest.ts": [
+    {
+      "start": 1,
+      "end": 107
+    }
+  ],
+  "packages/core/src/task/design/model.ts": [
+    {
+      "start": 1,
+      "end": 296
+    }
+  ],
+  "packages/core/src/task/design/openpencil-engine.ts": [
+    {
+      "start": 1,
+      "end": 411
+    }
+  ],
+  "packages/core/src/task/design/openpencil-fonts.ts": [
+    {
+      "start": 1,
+      "end": 161
+    }
+  ],
+  "packages/core/src/task/design/policy.ts": [
+    {
+      "start": 1,
+      "end": 114
+    }
+  ],
+  "packages/core/src/task/design/prd.ts": [
+    {
+      "start": 1,
+      "end": 164
+    }
+  ],
+  "packages/core/src/task/design/service.ts": [
+    {
+      "start": 1,
+      "end": 462
+    }
+  ],
+  "packages/core/src/task/design/session.ts": [
+    {
+      "start": 1,
+      "end": 83
+    }
+  ],
+  "packages/core/src/task/design/store.ts": [
+    {
+      "start": 1,
+      "end": 235
+    }
+  ],
+  "packages/core/src/task/doc-review.ts": [
+    {
+      "start": 32,
+      "end": 37
+    },
+    {
+      "start": 46,
+      "end": 46
+    },
+    {
+      "start": 303,
+      "end": 305
+    },
+    {
+      "start": 335,
+      "end": 336
+    },
+    {
+      "start": 345,
+      "end": 347
+    },
+    {
+      "start": 386,
+      "end": 388
+    },
+    {
+      "start": 417,
+      "end": 450
+    },
+    {
+      "start": 462,
+      "end": 462
+    },
+    {
+      "start": 467,
+      "end": 468
+    }
+  ],
+  "packages/core/src/task/state/confirm.ts": [
+    {
+      "start": 27,
+      "end": 34
+    },
+    {
+      "start": 96,
+      "end": 96
+    },
+    {
+      "start": 99,
+      "end": 99
+    },
+    {
+      "start": 188,
+      "end": 188
+    },
+    {
+      "start": 191,
+      "end": 191
+    }
+  ],
+  "packages/core/src/task/state/guards.ts": [
+    {
+      "start": 13,
+      "end": 15
+    },
+    {
+      "start": 17,
+      "end": 19
+    },
+    {
+      "start": 260,
+      "end": 316
+    },
+    {
+      "start": 332,
+      "end": 332
+    }
+  ],
+  "packages/core/src/task/state/tracks.ts": [
+    {
+      "start": 37,
+      "end": 37
+    },
+    {
+      "start": 102,
+      "end": 103
+    }
+  ],
+  "packages/core/src/task/state/transitions.ts": [
+    {
+      "start": 30,
+      "end": 30
+    },
+    {
+      "start": 65,
+      "end": 65
+    },
+    {
+      "start": 68,
+      "end": 69
+    },
+    {
+      "start": 71,
+      "end": 73
+    }
+  ],
+  "packages/core/src/task/storage/create.ts": [
+    {
+      "start": 6,
+      "end": 6
+    },
+    {
+      "start": 229,
+      "end": 229
+    },
+    {
+      "start": 235,
+      "end": 236
+    },
+    {
+      "start": 448,
+      "end": 448
+    }
+  ],
+  "packages/core/src/task/storage/records.ts": [
+    {
+      "start": 43,
+      "end": 43
+    },
+    {
+      "start": 118,
+      "end": 119
+    },
+    {
+      "start": 135,
+      "end": 136
+    },
+    {
+      "start": 149,
+      "end": 150
+    }
+  ],
+  "packages/core/src/task/task-ops.ts": [
+    {
+      "start": 36,
+      "end": 36
+    },
+    {
+      "start": 568,
+      "end": 568
+    },
+    {
+      "start": 571,
+      "end": 573
+    }
+  ],
+  "packages/core/test/case-templates.test.ts": [
+    {
+      "start": 29,
+      "end": 31
+    },
+    {
+      "start": 34,
+      "end": 36
+    },
+    {
+      "start": 40,
+      "end": 42
+    },
+    {
+      "start": 52,
+      "end": 52
+    }
+  ],
+  "packages/core/test/case.test.ts": [
+    {
+      "start": 1131,
+      "end": 1221
+    }
+  ],
+  "packages/core/test/design-lifecycle.test.ts": [
+    {
+      "start": 1,
+      "end": 343
+    }
+  ],
+  "packages/core/test/design-model.test.ts": [
+    {
+      "start": 1,
+      "end": 132
+    }
+  ],
+  "packages/core/test/design-openpencil.test.ts": [
+    {
+      "start": 1,
+      "end": 272
+    }
+  ],
+  "packages/core/test/design-service.test.ts": [
+    {
+      "start": 1,
+      "end": 301
+    }
+  ],
+  "packages/core/test/executor-roles.test.ts": [
+    {
+      "start": 33,
+      "end": 33
+    },
+    {
+      "start": 36,
+      "end": 36
+    },
+    {
+      "start": 43,
+      "end": 43
+    },
+    {
+      "start": 104,
+      "end": 104
+    },
+    {
+      "start": 111,
+      "end": 111
+    }
+  ],
+  "packages/core/test/executor-tools.test.ts": [
+    {
+      "start": 144,
+      "end": 176
+    }
+  ],
+  "packages/core/test/fixtures/design/README.md": [
+    {
+      "start": 1,
+      "end": 31
+    }
+  ],
+  "packages/core/test/fixtures/design/WF-Fixture-Sans-OFL.txt": [
+    {
+      "start": 1,
+      "end": 99
+    }
+  ],
+  "packages/core/test/fixtures/design/fixture-chars.txt": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/test/fixtures/design/fixture-negative-check.mjs": [
+    {
+      "start": 1,
+      "end": 32
+    }
+  ],
+  "packages/core/test/fixtures/design/fixture-verify.mjs": [
+    {
+      "start": 1,
+      "end": 116
+    }
+  ],
+  "packages/core/test/fixtures/design/store-crash-child.mjs": [
+    {
+      "start": 1,
+      "end": 32
+    }
+  ],
+  "packages/core/test/local-prompts.test.ts": [
+    {
+      "start": 116,
+      "end": 116
+    },
+    {
+      "start": 204,
+      "end": 204
+    },
+    {
+      "start": 208,
+      "end": 220
+    }
+  ],
+  "packages/core/test/migrate-to-sop.test.ts": [
+    {
+      "start": 180,
+      "end": 207
+    }
+  ],
+  "packages/core/test/prompt-compose.test.ts": [
+    {
+      "start": 1060,
+      "end": 1132
+    }
+  ],
+  "packages/core/test/session-context.test.ts": [
+    {
+      "start": 622,
+      "end": 622
+    },
+    {
+      "start": 643,
+      "end": 643
+    }
+  ],
+  "packages/core/test/surface.test.ts": [
+    {
+      "start": 58,
+      "end": 66
+    }
+  ],
+  "packages/core/test/task-store.test.ts": [
+    {
+      "start": 160,
+      "end": 180
+    },
+    {
+      "start": 1424,
+      "end": 1424
+    },
+    {
+      "start": 1453,
+      "end": 1453
+    },
+    {
+      "start": 1467,
+      "end": 1483
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/discipline-text.js": [
+    {
+      "start": 97,
+      "end": 107
+    },
+    {
+      "start": 145,
+      "end": 145
+    },
+    {
+      "start": 168,
+      "end": 168
+    },
+    {
+      "start": 172,
+      "end": 176
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/discipline-text.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/executor-dispatch.d.ts": [
+    {
+      "start": 10,
+      "end": 18
+    },
+    {
+      "start": 34,
+      "end": 34
+    },
+    {
+      "start": 37,
+      "end": 41
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/executor-dispatch.js": [
+    {
+      "start": 15,
+      "end": 17
+    },
+    {
+      "start": 42,
+      "end": 79
+    },
+    {
+      "start": 99,
+      "end": 110
+    },
+    {
+      "start": 112,
+      "end": 116
+    },
+    {
+      "start": 119,
+      "end": 139
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/executor-dispatch.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/executor-guard.d.ts": [
+    {
+      "start": 23,
+      "end": 30
+    },
+    {
+      "start": 33,
+      "end": 33
+    },
+    {
+      "start": 47,
+      "end": 57
+    },
+    {
+      "start": 77,
+      "end": 78
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/executor-guard.js": [
+    {
+      "start": 23,
+      "end": 29
+    },
+    {
+      "start": 37,
+      "end": 37
+    },
+    {
+      "start": 51,
+      "end": 51
+    },
+    {
+      "start": 66,
+      "end": 94
+    },
+    {
+      "start": 131,
+      "end": 150
+    },
+    {
+      "start": 183,
+      "end": 186
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/executor-guard.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/executor-injection.d.ts": [
+    {
+      "start": 23,
+      "end": 26
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/executor-injection.js": [
+    {
+      "start": 15,
+      "end": 15
+    },
+    {
+      "start": 26,
+      "end": 27
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/executor-injection.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/executor-schema.d.ts": [
+    {
+      "start": 15,
+      "end": 16
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/executor.js": [
+    {
+      "start": 4,
+      "end": 4
+    },
+    {
+      "start": 7,
+      "end": 7
+    },
+    {
+      "start": 142,
+      "end": 144
+    },
+    {
+      "start": 213,
+      "end": 213
+    },
+    {
+      "start": 253,
+      "end": 253
+    },
+    {
+      "start": 368,
+      "end": 371
+    }
+  ],
+  "packages/dsh-workloom/dist/dispatch/executor.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/dsh-workloom/dist/plugin.js": [
+    {
+      "start": 25,
+      "end": 25
+    },
+    {
+      "start": 85,
+      "end": 85
+    }
+  ],
+  "packages/dsh-workloom/dist/plugin.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/design-caller.d.ts": [
+    {
+      "start": 1,
+      "end": 78
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/design-caller.js": [
+    {
+      "start": 1,
+      "end": 154
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/design-caller.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/design.d.ts": [
+    {
+      "start": 1,
+      "end": 93
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/design.js": [
+    {
+      "start": 1,
+      "end": 251
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/design.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/dsh-workloom/src/dispatch/discipline-text.ts": [
+    {
+      "start": 128,
+      "end": 142
+    },
+    {
+      "start": 180,
+      "end": 180
+    },
+    {
+      "start": 203,
+      "end": 203
+    },
+    {
+      "start": 207,
+      "end": 211
+    }
+  ],
+  "packages/dsh-workloom/src/dispatch/executor-dispatch.ts": [
+    {
+      "start": 15,
+      "end": 18
+    },
+    {
+      "start": 47,
+      "end": 86
+    },
+    {
+      "start": 111,
+      "end": 112
+    },
+    {
+      "start": 114,
+      "end": 123
+    },
+    {
+      "start": 125,
+      "end": 159
+    }
+  ],
+  "packages/dsh-workloom/src/dispatch/executor-guard.ts": [
+    {
+      "start": 37,
+      "end": 43
+    },
+    {
+      "start": 53,
+      "end": 61
+    },
+    {
+      "start": 64,
+      "end": 64
+    },
+    {
+      "start": 68,
+      "end": 68
+    },
+    {
+      "start": 83,
+      "end": 83
+    },
+    {
+      "start": 101,
+      "end": 134
+    },
+    {
+      "start": 174,
+      "end": 192
+    },
+    {
+      "start": 228,
+      "end": 232
+    }
+  ],
+  "packages/dsh-workloom/src/dispatch/executor-injection.ts": [
+    {
+      "start": 44,
+      "end": 44
+    },
+    {
+      "start": 56,
+      "end": 57
+    }
+  ],
+  "packages/dsh-workloom/src/dispatch/executor.ts": [
+    {
+      "start": 124,
+      "end": 124
+    },
+    {
+      "start": 127,
+      "end": 127
+    },
+    {
+      "start": 137,
+      "end": 142
+    },
+    {
+      "start": 329,
+      "end": 331
+    },
+    {
+      "start": 431,
+      "end": 431
+    },
+    {
+      "start": 477,
+      "end": 477
+    },
+    {
+      "start": 594,
+      "end": 597
+    }
+  ],
+  "packages/dsh-workloom/src/plugin.ts": [
+    {
+      "start": 51,
+      "end": 51
+    },
+    {
+      "start": 123,
+      "end": 123
+    }
+  ],
+  "packages/dsh-workloom/src/tooling/design-caller.ts": [
+    {
+      "start": 1,
+      "end": 206
+    }
+  ],
+  "packages/dsh-workloom/src/tooling/design.ts": [
+    {
+      "start": 1,
+      "end": 336
+    }
+  ],
+  "packages/dsh-workloom/test/commands.test.ts": [
+    {
+      "start": 173,
+      "end": 173
+    }
+  ],
+  "packages/dsh-workloom/test/design.test.ts": [
+    {
+      "start": 1,
+      "end": 331
+    }
+  ],
+  "packages/dsh-workloom/test/discipline-text.test.ts": [
+    {
+      "start": 23,
+      "end": 23
+    },
+    {
+      "start": 29,
+      "end": 29
+    },
+    {
+      "start": 31,
+      "end": 31
+    },
+    {
+      "start": 240,
+      "end": 256
+    }
+  ],
+  "packages/dsh-workloom/test/executor.test.ts": [
+    {
+      "start": 22,
+      "end": 22
+    },
+    {
+      "start": 26,
+      "end": 27
+    },
+    {
+      "start": 32,
+      "end": 32
+    },
+    {
+      "start": 34,
+      "end": 34
+    },
+    {
+      "start": 900,
+      "end": 900
+    },
+    {
+      "start": 907,
+      "end": 907
+    },
+    {
+      "start": 915,
+      "end": 915
+    },
+    {
+      "start": 3755,
+      "end": 3876
+    }
+  ],
+  "packages/dsh-workloom/test/skills.test.ts": [
+    {
+      "start": 12,
+      "end": 12
+    },
+    {
+      "start": 153,
+      "end": 153
+    },
+    {
+      "start": 161,
+      "end": 161
+    },
+    {
+      "start": 254,
+      "end": 266
+    }
+  ],
+  "pnpm-lock.yaml": [
+    {
+      "start": 13,
+      "end": 13
+    },
+    {
+      "start": 16,
+      "end": 16
+    },
+    {
+      "start": 19,
+      "end": 19
+    },
+    {
+      "start": 31,
+      "end": 31
+    },
+    {
+      "start": 35,
+      "end": 37
+    },
+    {
+      "start": 57,
+      "end": 57
+    },
+    {
+      "start": 60,
+      "end": 60
+    },
+    {
+      "start": 72,
+      "end": 72
+    },
+    {
+      "start": 78,
+      "end": 78
+    },
+    {
+      "start": 88,
+      "end": 96
+    },
+    {
+      "start": 330,
+      "end": 332
+    },
+    {
+      "start": 372,
+      "end": 377
+    },
+    {
+      "start": 398,
+      "end": 416
+    },
+    {
+      "start": 421,
+      "end": 497
+    },
+    {
+      "start": 501,
+      "end": 518
+    },
+    {
+      "start": 528,
+      "end": 536
+    },
+    {
+      "start": 540,
+      "end": 542
+    },
+    {
+      "start": 602,
+      "end": 613
+    },
+    {
+      "start": 627,
+      "end": 629
+    },
+    {
+      "start": 638,
+      "end": 653
+    },
+    {
+      "start": 658,
+      "end": 670
+    },
+    {
+      "start": 680,
+      "end": 690
+    },
+    {
+      "start": 694,
+      "end": 721
+    },
+    {
+      "start": 726,
+      "end": 729
+    },
+    {
+      "start": 766,
+      "end": 773
+    },
+    {
+      "start": 804,
+      "end": 806
+    },
+    {
+      "start": 811,
+      "end": 814
+    },
+    {
+      "start": 826,
+      "end": 831
+    },
+    {
+      "start": 840,
+      "end": 847
+    },
+    {
+      "start": 857,
+      "end": 872
+    },
+    {
+      "start": 877,
+      "end": 879
+    },
+    {
+      "start": 888,
+      "end": 890
+    },
+    {
+      "start": 898,
+      "end": 900
+    },
+    {
+      "start": 904,
+      "end": 907
+    },
+    {
+      "start": 917,
+      "end": 924
+    },
+    {
+      "start": 932,
+      "end": 937
+    },
+    {
+      "start": 942,
+      "end": 1070
+    },
+    {
+      "start": 1078,
+      "end": 1084
+    },
+    {
+      "start": 1088,
+      "end": 1100
+    },
+    {
+      "start": 1113,
+      "end": 1121
+    },
+    {
+      "start": 1130,
+      "end": 1132
+    },
+    {
+      "start": 1137,
+      "end": 1154
+    },
+    {
+      "start": 1164,
+      "end": 1169
+    },
+    {
+      "start": 1174,
+      "end": 1185
+    },
+    {
+      "start": 1189,
+      "end": 1191
+    },
+    {
+      "start": 1197,
+      "end": 1199
+    },
+    {
+      "start": 1208,
+      "end": 1242
+    },
+    {
+      "start": 1248,
+      "end": 1251
+    },
+    {
+      "start": 1258,
+      "end": 1260
+    },
+    {
+      "start": 1264,
+      "end": 1266
+    },
+    {
+      "start": 1283,
+      "end": 1292
+    },
+    {
+      "start": 1296,
+      "end": 1314
+    },
+    {
+      "start": 1318,
+      "end": 1342
+    },
+    {
+      "start": 1348,
+      "end": 1354
+    },
+    {
+      "start": 1359,
+      "end": 1361
+    },
+    {
+      "start": 1374,
+      "end": 1376
+    },
+    {
+      "start": 1379,
+      "end": 1387
+    },
+    {
+      "start": 1397,
+      "end": 1397
+    },
+    {
+      "start": 1425,
+      "end": 1425
+    },
+    {
+      "start": 1428,
+      "end": 1428
+    },
+    {
+      "start": 1502,
+      "end": 1502
+    },
+    {
+      "start": 1505,
+      "end": 1505
+    },
+    {
+      "start": 1514,
+      "end": 1514
+    },
+    {
+      "start": 1518,
+      "end": 1518
+    },
+    {
+      "start": 1523,
+      "end": 1523
+    },
+    {
+      "start": 1536,
+      "end": 1536
+    },
+    {
+      "start": 1539,
+      "end": 1539
+    },
+    {
+      "start": 1545,
+      "end": 1545
+    },
+    {
+      "start": 1555,
+      "end": 1555
+    },
+    {
+      "start": 1558,
+      "end": 1558
+    },
+    {
+      "start": 1582,
+      "end": 1582
+    },
+    {
+      "start": 1585,
+      "end": 1585
+    },
+    {
+      "start": 1605,
+      "end": 1607
+    },
+    {
+      "start": 1609,
+      "end": 1609
+    },
+    {
+      "start": 1614,
+      "end": 1614
+    },
+    {
+      "start": 1617,
+      "end": 1617
+    },
+    {
+      "start": 1630,
+      "end": 1630
+    },
+    {
+      "start": 1632,
+      "end": 1632
+    },
+    {
+      "start": 1641,
+      "end": 1644
+    },
+    {
+      "start": 1661,
+      "end": 1682
+    },
+    {
+      "start": 1687,
+      "end": 1687
+    },
+    {
+      "start": 1689,
+      "end": 1691
+    },
+    {
+      "start": 1693,
+      "end": 1697
+    },
+    {
+      "start": 1699,
+      "end": 1701
+    },
+    {
+      "start": 1703,
+      "end": 1705
+    },
+    {
+      "start": 1707,
+      "end": 1707
+    },
+    {
+      "start": 1709,
+      "end": 1709
+    },
+    {
+      "start": 1711,
+      "end": 1763
+    },
+    {
+      "start": 1765,
+      "end": 1767
+    },
+    {
+      "start": 1769,
+      "end": 1769
+    },
+    {
+      "start": 1771,
+      "end": 1771
+    },
+    {
+      "start": 1773,
+      "end": 1957
+    },
+    {
+      "start": 1962,
+      "end": 1962
+    },
+    {
+      "start": 1966,
+      "end": 1966
+    },
+    {
+      "start": 1980,
+      "end": 1980
+    },
+    {
+      "start": 1983,
+      "end": 1986
+    },
+    {
+      "start": 1994,
+      "end": 1994
+    },
+    {
+      "start": 1996,
+      "end": 1996
+    },
+    {
+      "start": 2000,
+      "end": 2000
+    },
+    {
+      "start": 2009,
+      "end": 2009
+    },
+    {
+      "start": 2011,
+      "end": 2011
+    },
+    {
+      "start": 2014,
+      "end": 2015
+    },
+    {
+      "start": 2025,
+      "end": 2032
+    },
+    {
+      "start": 2046,
+      "end": 2047
+    },
+    {
+      "start": 2054,
+      "end": 2063
+    },
+    {
+      "start": 2070,
+      "end": 2079
+    },
+    {
+      "start": 2082,
+      "end": 2087
+    },
+    {
+      "start": 2091,
+      "end": 2108
+    },
+    {
+      "start": 2111,
+      "end": 2113
+    },
+    {
+      "start": 2115,
+      "end": 2115
+    },
+    {
+      "start": 2128,
+      "end": 2128
+    },
+    {
+      "start": 2130,
+      "end": 2130
+    },
+    {
+      "start": 2132,
+      "end": 2132
+    },
+    {
+      "start": 2142,
+      "end": 2142
+    },
+    {
+      "start": 2175,
+      "end": 2180
+    },
+    {
+      "start": 2199,
+      "end": 2200
+    },
+    {
+      "start": 2205,
+      "end": 2213
+    },
+    {
+      "start": 2226,
+      "end": 2232
+    },
+    {
+      "start": 2239,
+      "end": 2243
+    },
+    {
+      "start": 2249,
+      "end": 2258
+    },
+    {
+      "start": 2261,
+      "end": 2262
+    },
+    {
+      "start": 2269,
+      "end": 2270
+    },
+    {
+      "start": 2276,
+      "end": 2277
+    },
+    {
+      "start": 2280,
+      "end": 2281
+    },
+    {
+      "start": 2288,
+      "end": 2298
+    },
+    {
+      "start": 2308,
+      "end": 2313
+    },
+    {
+      "start": 2318,
+      "end": 2626
+    },
+    {
+      "start": 2633,
+      "end": 2640
+    },
+    {
+      "start": 2643,
+      "end": 2654
+    },
+    {
+      "start": 2672,
+      "end": 2679
+    },
+    {
+      "start": 2684,
+      "end": 2685
+    },
+    {
+      "start": 2688,
+      "end": 2704
+    },
+    {
+      "start": 2709,
+      "end": 2712
+    },
+    {
+      "start": 2715,
+      "end": 2734
+    },
+    {
+      "start": 2739,
+      "end": 2740
+    },
+    {
+      "start": 2743,
+      "end": 2744
+    },
+    {
+      "start": 2751,
+      "end": 2755
+    },
+    {
+      "start": 2757,
+      "end": 2785
+    },
+    {
+      "start": 2792,
+      "end": 2797
+    },
+    {
+      "start": 2802,
+      "end": 2803
+    },
+    {
+      "start": 2806,
+      "end": 2809
+    },
+    {
+      "start": 2814,
+      "end": 2814
+    },
+    {
+      "start": 2816,
+      "end": 2820
+    },
+    {
+      "start": 2827,
+      "end": 2832
+    },
+    {
+      "start": 2835,
+      "end": 2862
+    },
+    {
+      "start": 2867,
+      "end": 2881
+    },
+    {
+      "start": 2886,
+      "end": 2889
+    },
+    {
+      "start": 2892,
+      "end": 2895
+    },
+    {
+      "start": 2901,
+      "end": 2902
+    }
+  ]
+}

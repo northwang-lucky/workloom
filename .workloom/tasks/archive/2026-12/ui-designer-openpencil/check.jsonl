@@ -1,0 +1,9 @@
+{"file":".workloom/tasks/12-03-ui-designer-openpencil/research/openpencil-sdk.md","reason":"核对 SDK 实际能力、Node 22、字体覆盖和零在线请求证据"}
+{"file":".workloom/tasks/12-03-ui-designer-openpencil/research/workflow-tooling.md","reason":"核对实现是否复用真实集成点并保持既有角色、状态机和模板兼容"}
+{"file":".workloom/tasks/12-03-ui-designer-openpencil/research/openpencil-fixture.md","reason":"核对固定样例覆盖、本地字体许可与字符范围、缺字检测和离线运行证据"}
+{"file":".workloom/spec/repo/code-style/index.md","reason":"静态审查编码、错误处理、可见性和测试约束"}
+{"file":".workloom/spec/repo/code-style/verify.md","reason":"执行 lint、typecheck、build 与受影响包测试"}
+{"file":".workloom/spec/repo/domain-module/index.md","reason":"检查旧任务记录与 CASE v1 数据不被新字段和模板 v2 破坏"}
+{"file":".workloom/spec/repo/language/index.md","reason":"检查代理面向资源与运行文案使用英文"}
+{"file":".workloom/spec/repo/workflow/index.md","reason":"检查派发、CASE、归档和 quiescence 规则"}
+{"file":".workloom/spec/repo/deployment/index.md","reason":"核对 dist 与 src 同步及部署产物完整性"}

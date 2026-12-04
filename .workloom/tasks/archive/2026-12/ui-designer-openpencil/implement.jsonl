@@ -1,0 +1,10 @@
+{"file":".workloom/tasks/12-03-ui-designer-openpencil/research/openpencil-sdk.md","reason":"OpenPencil 0.17.0 的 Node 22 公共 SDK 调用链、字体与离线约束、原子写入和已验证边界"}
+{"file":".workloom/tasks/12-03-ui-designer-openpencil/research/workflow-tooling.md","reason":"角色、工具注册、权限守卫、任务状态、CASE 版本与现有测试的真实代码锚点"}
+{"file":".workloom/tasks/12-03-ui-designer-openpencil/research/openpencil-fixture.md","reason":"多平台固定样例、本地字体、缺字负样本、零网络请求和可提交测试资产的实测结论"}
+{"file":".workloom/spec/repo/architecture/layering.md","reason":"约束 core 功能子包、资源位置与 dsh-workloom 薄投影边界"}
+{"file":".workloom/spec/repo/architecture/dependency.md","reason":"约束包间依赖方向与 core 资源读取方式"}
+{"file":".workloom/spec/repo/code-style/index.md","reason":"编码、错误处理、测试、可见性和验证规范"}
+{"file":".workloom/spec/repo/code-style/concurrency.md","reason":"设计写锁、版本检查和原子操作之间不得存在竞态"}
+{"file":".workloom/spec/repo/domain-module/index.md","reason":"task.json 新字段与旧任务/CASE 数据的兼容边界"}
+{"file":".workloom/spec/repo/language/index.md","reason":"区分运行时代理资源英文与任务文档、注释中文"}
+{"file":".workloom/spec/repo/deployment/index.md","reason":"src 变更后同步重建并提交 core 与 dsh-workloom dist"}

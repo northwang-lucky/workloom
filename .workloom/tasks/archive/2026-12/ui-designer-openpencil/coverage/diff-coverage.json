@@ -1,0 +1,1146 @@
+{
+  "files": [
+    {
+      "file": "packages/core/src/dispatch/executor-roles.ts",
+      "covered": 7,
+      "total": 7,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 5,
+          "end": 7
+        },
+        {
+          "start": 14,
+          "end": 14
+        },
+        {
+          "start": 21,
+          "end": 21
+        },
+        {
+          "start": 28,
+          "end": 28
+        },
+        {
+          "start": 62,
+          "end": 62
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/dispatch/executor-tools.ts",
+      "covered": 38,
+      "total": 38,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 15,
+          "end": 16
+        },
+        {
+          "start": 20,
+          "end": 22
+        },
+        {
+          "start": 39,
+          "end": 48
+        },
+        {
+          "start": 56,
+          "end": 66
+        },
+        {
+          "start": 68,
+          "end": 78
+        },
+        {
+          "start": 86,
+          "end": 86
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/index.ts",
+      "covered": 112,
+      "total": 112,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 483,
+          "end": 594
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/injection/local-prompts.ts",
+      "covered": 5,
+      "total": 5,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 16,
+          "end": 16
+        },
+        {
+          "start": 35,
+          "end": 35
+        },
+        {
+          "start": 43,
+          "end": 43
+        },
+        {
+          "start": 52,
+          "end": 52
+        },
+        {
+          "start": 70,
+          "end": 70
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/injection/prompt-compose.ts",
+      "covered": 50,
+      "total": 52,
+      "uncoveredRanges": [
+        {
+          "start": 225,
+          "end": 226
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 44,
+          "end": 44
+        },
+        {
+          "start": 70,
+          "end": 71
+        },
+        {
+          "start": 161,
+          "end": 164
+        },
+        {
+          "start": 211,
+          "end": 235
+        },
+        {
+          "start": 262,
+          "end": 262
+        },
+        {
+          "start": 270,
+          "end": 271
+        },
+        {
+          "start": 273,
+          "end": 276
+        },
+        {
+          "start": 278,
+          "end": 284
+        },
+        {
+          "start": 296,
+          "end": 297
+        },
+        {
+          "start": 303,
+          "end": 303
+        },
+        {
+          "start": 349,
+          "end": 351
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/injection/prompt-sections.ts",
+      "covered": 41,
+      "total": 43,
+      "uncoveredRanges": [
+        {
+          "start": 229,
+          "end": 230
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 14,
+          "end": 14
+        },
+        {
+          "start": 54,
+          "end": 59
+        },
+        {
+          "start": 201,
+          "end": 236
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/injection/session-context.ts",
+      "covered": 1,
+      "total": 1,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 449,
+          "end": 449
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/injection/surface.ts",
+      "covered": 24,
+      "total": 24,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 27,
+          "end": 27
+        },
+        {
+          "start": 43,
+          "end": 43
+        },
+        {
+          "start": 70,
+          "end": 70
+        },
+        {
+          "start": 72,
+          "end": 73
+        },
+        {
+          "start": 106,
+          "end": 107
+        },
+        {
+          "start": 174,
+          "end": 174
+        },
+        {
+          "start": 187,
+          "end": 202
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/resources-manifest.ts",
+      "covered": 1,
+      "total": 1,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 57,
+          "end": 57
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/case-gates.ts",
+      "covered": 52,
+      "total": 63,
+      "uncoveredRanges": [
+        {
+          "start": 322,
+          "end": 322
+        },
+        {
+          "start": 324,
+          "end": 325
+        },
+        {
+          "start": 357,
+          "end": 358
+        },
+        {
+          "start": 382,
+          "end": 383
+        },
+        {
+          "start": 386,
+          "end": 387
+        },
+        {
+          "start": 395,
+          "end": 396
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 10,
+          "end": 11
+        },
+        {
+          "start": 81,
+          "end": 83
+        },
+        {
+          "start": 271,
+          "end": 271
+        },
+        {
+          "start": 275,
+          "end": 275
+        },
+        {
+          "start": 311,
+          "end": 312
+        },
+        {
+          "start": 320,
+          "end": 325
+        },
+        {
+          "start": 352,
+          "end": 399
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/case-structure.ts",
+      "covered": 30,
+      "total": 35,
+      "uncoveredRanges": [
+        {
+          "start": 392,
+          "end": 392
+        },
+        {
+          "start": 408,
+          "end": 409
+        },
+        {
+          "start": 411,
+          "end": 412
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 55,
+          "end": 58
+        },
+        {
+          "start": 86,
+          "end": 89
+        },
+        {
+          "start": 390,
+          "end": 395
+        },
+        {
+          "start": 402,
+          "end": 422
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/design/errors.ts",
+      "covered": 90,
+      "total": 91,
+      "uncoveredRanges": [
+        {
+          "start": 90,
+          "end": 90
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 91
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/design/manifest.ts",
+      "covered": 99,
+      "total": 107,
+      "uncoveredRanges": [
+        {
+          "start": 53,
+          "end": 54
+        },
+        {
+          "start": 58,
+          "end": 59
+        },
+        {
+          "start": 61,
+          "end": 62
+        },
+        {
+          "start": 64,
+          "end": 65
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 107
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/design/model.ts",
+      "covered": 296,
+      "total": 296,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 296
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/design/openpencil-engine.ts",
+      "covered": 369,
+      "total": 411,
+      "uncoveredRanges": [
+        {
+          "start": 199,
+          "end": 200
+        },
+        {
+          "start": 219,
+          "end": 220
+        },
+        {
+          "start": 232,
+          "end": 233
+        },
+        {
+          "start": 244,
+          "end": 245
+        },
+        {
+          "start": 254,
+          "end": 255
+        },
+        {
+          "start": 264,
+          "end": 265
+        },
+        {
+          "start": 278,
+          "end": 279
+        },
+        {
+          "start": 286,
+          "end": 287
+        },
+        {
+          "start": 294,
+          "end": 295
+        },
+        {
+          "start": 314,
+          "end": 315
+        },
+        {
+          "start": 327,
+          "end": 328
+        },
+        {
+          "start": 332,
+          "end": 336
+        },
+        {
+          "start": 345,
+          "end": 346
+        },
+        {
+          "start": 357,
+          "end": 358
+        },
+        {
+          "start": 373,
+          "end": 374
+        },
+        {
+          "start": 377,
+          "end": 378
+        },
+        {
+          "start": 394,
+          "end": 398
+        },
+        {
+          "start": 403,
+          "end": 404
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 411
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/design/openpencil-fonts.ts",
+      "covered": 152,
+      "total": 161,
+      "uncoveredRanges": [
+        {
+          "start": 73,
+          "end": 77
+        },
+        {
+          "start": 101,
+          "end": 102
+        },
+        {
+          "start": 131,
+          "end": 132
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 161
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/design/policy.ts",
+      "covered": 110,
+      "total": 114,
+      "uncoveredRanges": [
+        {
+          "start": 109,
+          "end": 112
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 114
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/design/prd.ts",
+      "covered": 152,
+      "total": 164,
+      "uncoveredRanges": [
+        {
+          "start": 101,
+          "end": 101
+        },
+        {
+          "start": 129,
+          "end": 133
+        },
+        {
+          "start": 157,
+          "end": 162
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 164
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/design/service.ts",
+      "covered": 388,
+      "total": 462,
+      "uncoveredRanges": [
+        {
+          "start": 151,
+          "end": 151
+        },
+        {
+          "start": 165,
+          "end": 171
+        },
+        {
+          "start": 225,
+          "end": 271
+        },
+        {
+          "start": 303,
+          "end": 304
+        },
+        {
+          "start": 307,
+          "end": 308
+        },
+        {
+          "start": 333,
+          "end": 334
+        },
+        {
+          "start": 337,
+          "end": 338
+        },
+        {
+          "start": 376,
+          "end": 380
+        },
+        {
+          "start": 394,
+          "end": 395
+        },
+        {
+          "start": 424,
+          "end": 425
+        },
+        {
+          "start": 437,
+          "end": 438
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 462
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/design/session.ts",
+      "covered": 76,
+      "total": 83,
+      "uncoveredRanges": [
+        {
+          "start": 55,
+          "end": 57
+        },
+        {
+          "start": 72,
+          "end": 73
+        },
+        {
+          "start": 75,
+          "end": 76
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 83
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/design/store.ts",
+      "covered": 211,
+      "total": 235,
+      "uncoveredRanges": [
+        {
+          "start": 77,
+          "end": 83
+        },
+        {
+          "start": 186,
+          "end": 190
+        },
+        {
+          "start": 197,
+          "end": 200
+        },
+        {
+          "start": 224,
+          "end": 229
+        },
+        {
+          "start": 234,
+          "end": 235
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 235
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/doc-review.ts",
+      "covered": 53,
+      "total": 55,
+      "uncoveredRanges": [
+        {
+          "start": 430,
+          "end": 431
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 32,
+          "end": 37
+        },
+        {
+          "start": 46,
+          "end": 46
+        },
+        {
+          "start": 303,
+          "end": 305
+        },
+        {
+          "start": 335,
+          "end": 336
+        },
+        {
+          "start": 345,
+          "end": 347
+        },
+        {
+          "start": 386,
+          "end": 388
+        },
+        {
+          "start": 417,
+          "end": 450
+        },
+        {
+          "start": 462,
+          "end": 462
+        },
+        {
+          "start": 467,
+          "end": 468
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/state/confirm.ts",
+      "covered": 12,
+      "total": 12,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 27,
+          "end": 34
+        },
+        {
+          "start": 96,
+          "end": 96
+        },
+        {
+          "start": 99,
+          "end": 99
+        },
+        {
+          "start": 188,
+          "end": 188
+        },
+        {
+          "start": 191,
+          "end": 191
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/state/guards.ts",
+      "covered": 52,
+      "total": 64,
+      "uncoveredRanges": [
+        {
+          "start": 272,
+          "end": 273
+        },
+        {
+          "start": 288,
+          "end": 289
+        },
+        {
+          "start": 292,
+          "end": 293
+        },
+        {
+          "start": 295,
+          "end": 296
+        },
+        {
+          "start": 310,
+          "end": 313
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 13,
+          "end": 15
+        },
+        {
+          "start": 17,
+          "end": 19
+        },
+        {
+          "start": 260,
+          "end": 316
+        },
+        {
+          "start": 332,
+          "end": 332
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/state/tracks.ts",
+      "covered": 3,
+      "total": 3,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 37,
+          "end": 37
+        },
+        {
+          "start": 102,
+          "end": 103
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/state/transitions.ts",
+      "covered": 7,
+      "total": 7,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 30,
+          "end": 30
+        },
+        {
+          "start": 65,
+          "end": 65
+        },
+        {
+          "start": 68,
+          "end": 69
+        },
+        {
+          "start": 71,
+          "end": 73
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/storage/create.ts",
+      "covered": 5,
+      "total": 5,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 6,
+          "end": 6
+        },
+        {
+          "start": 229,
+          "end": 229
+        },
+        {
+          "start": 235,
+          "end": 236
+        },
+        {
+          "start": 448,
+          "end": 448
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/storage/records.ts",
+      "covered": 7,
+      "total": 7,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 43,
+          "end": 43
+        },
+        {
+          "start": 118,
+          "end": 119
+        },
+        {
+          "start": 135,
+          "end": 136
+        },
+        {
+          "start": 149,
+          "end": 150
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/task-ops.ts",
+      "covered": 5,
+      "total": 5,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 36,
+          "end": 36
+        },
+        {
+          "start": 568,
+          "end": 568
+        },
+        {
+          "start": 571,
+          "end": 573
+        }
+      ]
+    },
+    {
+      "file": "packages/dsh-workloom/src/dispatch/discipline-text.ts",
+      "covered": 22,
+      "total": 22,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 128,
+          "end": 142
+        },
+        {
+          "start": 180,
+          "end": 180
+        },
+        {
+          "start": 203,
+          "end": 203
+        },
+        {
+          "start": 207,
+          "end": 211
+        }
+      ]
+    },
+    {
+      "file": "packages/dsh-workloom/src/dispatch/executor-dispatch.ts",
+      "covered": 85,
+      "total": 91,
+      "uncoveredRanges": [
+        {
+          "start": 83,
+          "end": 84
+        },
+        {
+          "start": 156,
+          "end": 159
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 15,
+          "end": 18
+        },
+        {
+          "start": 47,
+          "end": 86
+        },
+        {
+          "start": 111,
+          "end": 112
+        },
+        {
+          "start": 114,
+          "end": 123
+        },
+        {
+          "start": 125,
+          "end": 159
+        }
+      ]
+    },
+    {
+      "file": "packages/dsh-workloom/src/dispatch/executor-guard.ts",
+      "covered": 71,
+      "total": 77,
+      "uncoveredRanges": [
+        {
+          "start": 129,
+          "end": 130
+        },
+        {
+          "start": 184,
+          "end": 185
+        },
+        {
+          "start": 231,
+          "end": 232
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 37,
+          "end": 43
+        },
+        {
+          "start": 53,
+          "end": 61
+        },
+        {
+          "start": 64,
+          "end": 64
+        },
+        {
+          "start": 68,
+          "end": 68
+        },
+        {
+          "start": 83,
+          "end": 83
+        },
+        {
+          "start": 101,
+          "end": 134
+        },
+        {
+          "start": 174,
+          "end": 192
+        },
+        {
+          "start": 228,
+          "end": 232
+        }
+      ]
+    },
+    {
+      "file": "packages/dsh-workloom/src/dispatch/executor-injection.ts",
+      "covered": 3,
+      "total": 3,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 44,
+          "end": 44
+        },
+        {
+          "start": 56,
+          "end": 57
+        }
+      ]
+    },
+    {
+      "file": "packages/dsh-workloom/src/dispatch/executor.ts",
+      "covered": 15,
+      "total": 17,
+      "uncoveredRanges": [
+        {
+          "start": 596,
+          "end": 597
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 124,
+          "end": 124
+        },
+        {
+          "start": 127,
+          "end": 127
+        },
+        {
+          "start": 137,
+          "end": 142
+        },
+        {
+          "start": 329,
+          "end": 331
+        },
+        {
+          "start": 431,
+          "end": 431
+        },
+        {
+          "start": 477,
+          "end": 477
+        },
+        {
+          "start": 594,
+          "end": 597
+        }
+      ]
+    },
+    {
+      "file": "packages/dsh-workloom/src/plugin.ts",
+      "covered": 2,
+      "total": 2,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 51,
+          "end": 51
+        },
+        {
+          "start": 123,
+          "end": 123
+        }
+      ]
+    },
+    {
+      "file": "packages/dsh-workloom/src/tooling/design-caller.ts",
+      "covered": 182,
+      "total": 206,
+      "uncoveredRanges": [
+        {
+          "start": 113,
+          "end": 114
+        },
+        {
+          "start": 118,
+          "end": 126
+        },
+        {
+          "start": 136,
+          "end": 148
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 206
+        }
+      ]
+    },
+    {
+      "file": "packages/dsh-workloom/src/tooling/design.ts",
+      "covered": 329,
+      "total": 336,
+      "uncoveredRanges": [
+        {
+          "start": 182,
+          "end": 183
+        },
+        {
+          "start": 185,
+          "end": 186
+        },
+        {
+          "start": 188,
+          "end": 189
+        },
+        {
+          "start": 237,
+          "end": 237
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 336
+        }
+      ]
+    }
+  ],
+  "overall": {
+    "covered": 3157,
+    "total": 3417
+  },
+  "missingExecutableFiles": [],
+  "format": "lcov"
+}
