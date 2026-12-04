@@ -3,7 +3,11 @@ packages:
 
 # 传递依赖中不需要构建脚本的包（pi-coding-agent 依赖树），显式关闭以通过供应链检查。
 
+# OpenPencil SDK 的传递依赖：上限范围 ^1.5.0 / ^1.8.0 解析到刚发布的版本。
+# 两个版本发布不足 24 小时，被 CI 的 minimumReleaseAge 拦下；精确豁免免得把依赖长期钉回旧版。
 minimumReleaseAgeExclude:
+  - 'valibot@1.6.0'
+  - '@valibot/to-json-schema@1.8.1'
   - '@deepseek-ai/dsh-agent@0.2.1-rc.2 || 0.2.2-rc.2'
   - '@deepseek-ai/dsh-attachment@0.2.1-rc.2 || 0.2.2-rc.2'
   - '@deepseek-ai/dsh-brand@0.2.1-rc.2 || 0.2.2-rc.2'
