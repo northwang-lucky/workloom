@@ -4,13 +4,16 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { createTask } from '../../core/src/task/storage/index.ts'
 import { createDesignService } from '../../core/src/task/design/service.ts'
 import { DESIGN_ACTIONS, DESIGN_MODES } from '../../core/src/task/design/model.ts'
+import { createOpenPencilEngine } from '../../core/src/task/design/openpencil-engine.ts'
+import { FIXTURE_FONT_FAMILY } from '../../core/src/task/design/openpencil-fonts.ts'
+import { DESIGN_ENGINE_ERROR_CODES } from '../../core/src/task/design/errors.ts'
 import { NATIVE_TOOLS } from '../src/dispatch/executor-dispatch.ts'
 import {
   DESIGN_AUTH_ERROR_CODES,
@@ -235,4 +238,94 @@ test('工具注册接缝：registerDesignTools 注册单一 workloom_design 且 
   assert.equal(registered.length, 1)
   assert.equal(registered[0].name, 'workloom_design')
   assert.deepEqual(registered[0].parameters.required, ['action'])
+})
+
+/** 固定样例字体（随 core 测试资产提交，不打包进 core resources）。 */
+const FIXTURE_FONT = new URL(
+  '../../core/test/fixtures/design/WF-Fixture-Sans.ttf',
+  import.meta.url,
+)
+
+/** 造一个带本地字体的任务根（走生产工厂路径，不注入服务）。 */
+async function makeProductionRoot(withFont: boolean) {
+  const root = mkdtempSync(join(tmpdir(), 'workloom-prod-factory-'))
+  mkdirSync(join(root, '.workloom'), { recursive: true })
+  writeFileSync(join(root, '.workloom/config.json'), '{}')
+  const [, task] = await createTask(root, { title: `Prod ${withFont ? 'Font' : 'NoFont'}` })
+  const rel = task.taskRelPath
+  const taskFile = join(root, '.workloom', rel, 'task.json')
+  const record = JSON.parse(readFileSync(taskFile, 'utf8'))
+  record.stage = 'aligning'
+  writeFileSync(taskFile, JSON.stringify(record, null, 2))
+  if (withFont) {
+    const fonts = join(root, '.workloom', rel, 'design', 'authoring', 'fonts')
+    mkdirSync(fonts, { recursive: true })
+    copyFileSync(FIXTURE_FONT, join(fonts, 'WF-Fixture-Sans.ttf'))
+  }
+  return { root, rel, taskDir: join(root, '.workloom', rel) }
+}
+
+test('生产工厂：真实 SDK + 本地字体走通 create 与 adopt(.fig)，无 mock', async () => {
+  const { root, rel, taskDir } = await makeProductionRoot(true)
+  try {
+    const fontBytes = readFileSync(join(taskDir, 'design', 'authoring', 'fonts', 'WF-Fixture-Sans.ttf'))
+    const mainCaller = (): DesignCaller => ({
+      root, role: 'main', childId: null, taskRelPath: rel, stage: 'aligning',
+    })
+    const uiCaller = (): DesignCaller => ({
+      root, role: 'ui-designer', childId: 'owner-1', taskRelPath: rel, stage: 'aligning',
+    })
+    const jsx = `return <Text name="Title" size={24} font="${FIXTURE_FONT_FAMILY}">中文标题 English</Text>`
+    const created = await executeDesignAction(
+      { action: 'create', taskPath: rel, baseRevision: 0, jsx, designNotes: 'production v1' },
+      { agent: undefined },
+      { resolveCaller: uiCaller },
+    )
+    assert.equal(created.kind, 'ok', JSON.stringify(created.error))
+    assert.equal(created.revision, 1)
+    assert.ok(existsSync(join(taskDir, 'design', 'ui.fig')))
+
+    // 用真实引擎造一个 .fig 作为 adopt 来源。
+    const engine = await createOpenPencilEngine()
+    await engine.configureFonts([{ family: FIXTURE_FONT_FAMILY, bytes: fontBytes, style: 'Regular' }])
+    const graph = engine.createGraph('dark')
+    const page = engine.addPage(graph, 'Adopt Source')
+    await engine.renderJSX(graph, jsx, page.id)
+    engine.applyLayout(graph)
+    const figPath = join(root, 'adopt-source.fig')
+    await engine.writeFig(graph, figPath)
+
+    const adopted = await executeDesignAction(
+      { action: 'adopt', taskPath: rel, baseRevision: 1, sourcePath: figPath, designNotes: 'adopted' },
+      { agent: undefined },
+      { resolveCaller: mainCaller },
+    )
+    assert.equal(adopted.kind, 'ok', JSON.stringify(adopted.error))
+    assert.equal(adopted.revision, 2)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('生产工厂：任务目录无本地字体时 create 报 FONT_MISSING（fail loud）', async () => {
+  const { root, rel } = await makeProductionRoot(false)
+  try {
+    const result = await executeDesignAction(
+      {
+        action: 'create', taskPath: rel, baseRevision: 0,
+        jsx: `return <Text name="T" size={24} font="${FIXTURE_FONT_FAMILY}">中文</Text>`,
+        designNotes: 'no font',
+      },
+      { agent: undefined },
+      {
+        resolveCaller: () => ({
+          root, role: 'ui-designer', childId: 'owner-1', taskRelPath: rel, stage: 'aligning',
+        }),
+      },
+    )
+    assert.equal(result.kind, 'error')
+    assert.equal(result.error?.code, DESIGN_ENGINE_ERROR_CODES.FONT_MISSING)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

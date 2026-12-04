@@ -44,7 +44,7 @@ export interface DesignServiceLike {
 /** 工具执行依赖（注入 caller 解析与服务工厂，测试用）。 */
 export interface DesignToolDeps {
     resolveCaller?: (source: DesignCallerSource) => DesignCaller | null;
-    createService?: (root: string) => DesignServiceLike;
+    createService?: (root: string, taskRelPath: string) => DesignServiceLike;
 }
 /** 工具执行上下文（DSH ToolRunContext 的最小结构）。 */
 export interface DesignExecContext {

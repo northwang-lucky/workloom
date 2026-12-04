@@ -9,8 +9,10 @@
  *   core 服务自带的 per-task 写队列串行化；
  * - 输出只含版本、路径、warnings/errors 与有界节点，不返回完整场景树或 base64。
  */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { delegationDepthOf } from '@deepseek-ai/dsh-subagent';
-import { createDesignService, DESIGN_ACTIONS, findWorkloomRoot, PARAM_DESCRIPTIONS, TOOL_DESCRIPTIONS, TOOL_NAMES, } from '@workloom-ai/core';
+import { createDesignService, DESIGN_ACTIONS, DESIGN_ENGINE_ERROR_CODES, DESIGN_PATHS, DesignEngineError, findWorkloomRoot, FIXTURE_FONT_FAMILY, insideWorkloom, PARAM_DESCRIPTIONS, TOOL_DESCRIPTIONS, TOOL_NAMES, } from '@workloom-ai/core';
 import { CONTEXT_KEY_PREFIX } from "../constants.js";
 import { assertDesignActionAuthorized, DESIGN_AUTH_ERROR_CODES, resolveDesignCaller, } from "./design-caller.js";
 // 工具名、动作值域、注册描述与参数文案单源在 core surface/model，adapter 不自造字面量。
@@ -113,10 +115,10 @@ export async function executeDesignAction(args, exec, deps = {}) {
         if (action === 'inspect' && base !== undefined && (!Number.isInteger(base) || base < 0)) {
             return fail(DESIGN_AUTH_ERROR_CODES.BASE_REVISION, 'inspect baseRevision must be a non-negative integer');
         }
-        const service = deps.createService !== undefined
-            ? deps.createService(caller.root)
-            : await createServiceFromCore(caller.root);
         const taskRelPath = taskPath || caller.taskRelPath;
+        const service = deps.createService !== undefined
+            ? deps.createService(caller.root, taskRelPath)
+            : await createServiceFromCore(caller.root, taskRelPath);
         let result;
         switch (action) {
             case 'create':
@@ -178,9 +180,55 @@ export async function executeDesignAction(args, exec, deps = {}) {
     }
 }
 /** 生产服务工厂（延迟动态 import，避开 core dist 未重建阶段的命名导入失败）。 */
-async function createServiceFromCore(root) {
+/** 在任务设计目录内递归寻找本地字体（只认 .ttf/.otf，按路径排序取第一个）。 */
+function findLocalFont(taskDir) {
+    const designDir = join(taskDir, DESIGN_PATHS.dir);
+    // authoring 是 UI Designer 的输入目录，不会被 stable views 物化覆盖，优先读取。
+    const roots = [
+        join(designDir, DESIGN_PATHS.authoring.replace('design/', ''), 'fonts'),
+        join(designDir, DESIGN_PATHS.assets.replace('design/', ''), 'fonts'),
+    ];
+    const candidates = [];
+    for (const dir of roots) {
+        const walk = (current) => {
+            let entries;
+            try {
+                entries = readdirSync(current, { withFileTypes: true });
+            }
+            catch {
+                return;
+            }
+            for (const entry of entries) {
+                const abs = join(current, entry.name);
+                if (entry.isDirectory())
+                    walk(abs);
+                else if (entry.isFile() && /\.(ttf|otf)$/i.test(entry.name))
+                    candidates.push(abs);
+            }
+        };
+        walk(dir);
+    }
+    const first = candidates.sort()[0];
+    if (first === undefined)
+        return null;
+    return readFileSync(first);
+}
+/**
+ * 生产服务工厂：从任务 design 目录读取本地字体并供给 core 引擎，缺字体 fail loud。
+ * 字体只来自本地资源，不会在运行时下载，也不需要把大字体打进 core resources。
+ */
+async function createServiceFromCore(root, taskRelPath) {
+    const taskDir = insideWorkloom(root, taskRelPath);
+    const fontBytes = findLocalFont(taskDir);
+    if (fontBytes === null) {
+        throw new DesignEngineError(DESIGN_ENGINE_ERROR_CODES.FONT_MISSING, 'no local font found under design/authoring/fonts/ or design/assets/fonts/; ' +
+            'place a TTF/OTF there before dispatching a design task');
+    }
     // 生产服务签名严格（CreateDesignParams），测试注入的假服务用宽松结构类型。
-    return createDesignService(root);
+    return createDesignService(root, {
+        fontBytes,
+        fontFamily: FIXTURE_FONT_FAMILY,
+    });
 }
 /** 注册单一 workloom_design 工具（inspect 可并发，其余走 core 写队列）。 */
 export function registerDesignTools(ctx, deps = {}) {
