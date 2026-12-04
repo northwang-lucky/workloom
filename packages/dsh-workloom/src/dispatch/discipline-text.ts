@@ -125,6 +125,21 @@ const JUDGER_REQUIRED_READING =
 const RESEARCHER_REQUIRED_READING =
   'Role exception to the layered loading protocol: before acting, read the prd Goal, Scope, Requirements and Acceptance Criteria sections (the research frame).'
 
+/** UI Designer 的设计纪律：只提交 authoring 输入，工具独占物化稳定视图。 */
+const UI_DESIGNER_DISCIPLINE =
+  'Role exception to the layered loading protocol: before acting, read the prd UI Design section and design.jsonl. ' +
+  'Your write/edit reach is confined to design/authoring/ of the dispatched task; paths outside it are denied. ' +
+  'Submit Design JSX, designNotes and local assets as workloom_design action inputs; the service materializes stable views ' +
+  '(ui.fig, design.md, previews/, tokens/, assets/) and immutable design/versions/<revision>/ snapshots behind the single versions/manifest.json pointer. ' +
+  'Continue the same UI Designer session for visible revisions and report the revision the tool returns.'
+
+/** frontend/checker 共用设计基线纪律（按同一版本实现与验收）。 */
+const DESIGN_HANDOFF_DISCIPLINE =
+  'For a required or existing design task, before acting, read design/manifest.json, design/design.md and the revision pointer; ' +
+  'use the same design revision as the confirmed PRD and PLAN. In 2.1 implement against the design baseline rather than inventing visuals; ' +
+  'in 2.2 choose the runner per target platform and state the selection reason; in 2.3 re-check the same revision and require human evidence review ' +
+  'for desktop and visual acceptance.'
+
 /**
  * 按角色的执行器纪律段正文（硬指令，单一来源；并入注入文本末尾的终极权威段
  * `### <RoleLabel> executor directives` 子段）。去重只看 leaf 关键词且仅豁免 leaf
@@ -162,6 +177,7 @@ Fix P2 yourself — an unfixed P2 is a dereliction of duty. Do not fix P0/P1; es
 Write "- none" when no issue remains.
 After fixing, verify with the project's checks (lint / typecheck / tests) and re-read the code you touched.
 ${CHECKER_REQUIRED_READING}
+${DESIGN_HANDOFF_DISCIPLINE}
 ${LSP_BASELINE_SENTENCE}
 ${BATCHING_DISCIPLINE}
 ${COMPACT_OUTPUT_DISCIPLINE}
@@ -184,9 +200,15 @@ ${CONSULT_MATERIALS_ON_DEMAND_RULE}
 ${INJECTION_PROTOCOL_DISCIPLINE}`,
   [EXECUTOR_ROLES.FRONTEND_DEVELOPER]: `Follow the PRD's '## UI Design' section as the baseline and deliver all seven UI axes it asks for.
 ${PRESCRIPTIVE_PLAN_DISCIPLINE}
+${DESIGN_HANDOFF_DISCIPLINE}
 Touch frontend files only; verify with the project's frontend checks (lint / typecheck / build / relevant tests).
 When a backend interface is missing, use an annotated mock or placeholder and mark it for later wiring.
 ${LSP_BASELINE_SENTENCE}
+${INJECTION_PROTOCOL_DISCIPLINE}`,
+  'ui-designer': `Produce an editable local design snapshot with the OpenPencil SDK through the workloom_design tool.
+${UI_DESIGNER_DISCIPLINE}
+${PRESCRIPTIVE_PLAN_DISCIPLINE}
+${NO_USER_CHANNEL_DISCIPLINE}
 ${INJECTION_PROTOCOL_DISCIPLINE}`,
 })
 

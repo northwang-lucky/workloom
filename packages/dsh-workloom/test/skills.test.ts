@@ -9,6 +9,7 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseSkillFrontmatter, registerSkills, registerStepsTool } from '../src/tooling/skills.ts'
+import { readResourceText } from '@workloom-ai/core'
 
 // 测试隔离：core 三层配置的全局层读 $HOME/.workloom/config（调用链无 homeDir
 // 注入缝）；本机真实全局配置会泄漏进单测（历史遗留字段即抛解析错误）。重定向
@@ -149,7 +150,7 @@ function setupSkills() {
   return registered.map((def) => def.name)
 }
 
-test('skill 清单契约：注册 finish/alignment/update-spec/packages-scan/config-edit/migrate-to-sop + generic tdd/writing-for-agents，不含已退役五个 skill', () => {
+test('skill 清单契约：注册 finish/alignment/openpencil/update-spec/packages-scan/config-edit/migrate-to-sop + generic tdd/writing-for-agents，不含已退役五个 skill', () => {
   const names = setupSkills()
   assert.deepEqual(names.sort(), [
     'tdd',
@@ -157,6 +158,7 @@ test('skill 清单契约：注册 finish/alignment/update-spec/packages-scan/con
     'workloom-config-edit',
     'workloom-finish',
     'workloom-migrate-to-sop',
+    'workloom-openpencil',
     'workloom-packages-scan',
     'workloom-update-spec',
     'writing-for-agents',
@@ -248,4 +250,17 @@ test('workloom-alignment evals 可解析且含 review blocker 场景（先修复
     assert.ok(!/[\u3400-\u9fff]/.test(item.prompt), 'alignment eval prompt must not contain CJK')
     assert.ok(!/[\u3400-\u9fff]/.test(item.assertions.join('\n')), 'alignment eval assertions must not contain CJK')
   }
+})
+
+test('workloom-openpencil skill 资产存在、可解析且写明 authoring 输入与工具物化边界', () => {
+  const rel = 'skills/workloom-openpencil/SKILL.md'
+  const text = readResourceText(rel)
+  assert.ok(text !== null, `${rel} must be a committed resource`)
+  const [err, parsed] = parseSkillFrontmatter(text)
+  assert.equal(err, null)
+  assert.equal(parsed.name, 'workloom-openpencil')
+  for (const phrase of ['design/authoring/', 'Design JSX', 'designNotes', 'assets', 'workloom_design', 'stable views', 'versions/manifest']) {
+    assert.ok(parsed.body.includes(phrase), `skill must state ${phrase}`)
+  }
+  assert.ok(!/[\u3400-\u9fff]/.test(text), 'skill asset must be English')
 })

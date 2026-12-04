@@ -170,7 +170,7 @@ test('init 成功：CASE 模板副本随 init 落盘，重跑 init 刷新过期�
     assert.ok(existsSync(casePath), 'init seeds the case.md template copy')
     assert.ok(existsSync(resultPath), 'init seeds the case-result.md template copy')
     const caseText = readFileSync(casePath, 'utf8')
-    assert.ok(caseText.startsWith('---\nversion: 1\ntask:'))
+    assert.ok(caseText.startsWith('---\nversion: 2\ntask:'))
     // 内容比对刷新：写脏副本后重跑 init，恢复为插件模板正文（与 spec 模板的「不覆盖」不同）。
     writeFileSync(casePath, '# stale local copy\n')
     await handlers.get(COMMAND_NAMES.init)(makeInvocation(root).invocation)

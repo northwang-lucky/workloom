@@ -19,14 +19,19 @@ import {
 import { registerExecutor } from '../src/dispatch/executor.ts'
 import {
   assertAllowListNonEmpty,
+  assertRequiredTools,
   buildAllowFilter,
   hasLspTooling,
   NATIVE_TOOLS,
+  ROLE_DEFAULT_INCLUDES,
+  ROLE_NATIVE_TOOLS,
 } from '../src/dispatch/executor-dispatch.ts'
 import {
   createWriteGuardState,
   rebuildWriteGuardChildIds,
+  rebuildDesignGuardChildren,
   registerWriteGuardChild,
+  registerDesignGuardChild,
   confinedWriteGuard,
 } from '../src/dispatch/executor-guard.ts'
 import {
@@ -892,14 +897,14 @@ test('参数面：title schema 必填（required + minLength 1）且描述引用
   assert.equal(props.title.description, PARAM_DESCRIPTIONS.titleExecutor)
 })
 
-test('参数面：role schema 五新值 enum、无 kind 参数、required=[role,prompt,title]、additionalProperties 拒 kind（AC4）', () => {
+test('参数面：role schema 六新值 enum、无 kind 参数、required=[role,prompt,title]、additionalProperties 拒 kind（AC4）', () => {
   const { registered } = setupExecutor()
   const params = registered[0].parameters
   const props = params.properties
   // kind 参数退役：属性面无 kind，additionalProperties:false 使传 kind 被拒（fail loud）。
   assert.equal(props.kind, undefined, 'legacy kind parameter must be gone from the schema')
   assert.equal(params.additionalProperties, false, 'unknown params (including legacy kind) must be rejected')
-  // role 参数：五新值 enum（schema 层拒绝旧值），描述引用 PARAM_DESCRIPTIONS.role。
+  // role 参数：六新值 enum（schema 层拒绝旧值），描述引用 PARAM_DESCRIPTIONS.role。
   assert.equal(props.role.type, 'string')
   assert.deepEqual(props.role.enum, [
     'researcher',
@@ -907,6 +912,7 @@ test('参数面：role schema 五新值 enum、无 kind 参数、required=[role,
     'frontend-developer',
     'checker',
     'judger',
+    'ui-designer',
   ])
   assert.equal(props.role.description, PARAM_DESCRIPTIONS.role)
   assert.deepEqual(params.required, ['role', 'prompt', 'title'])
@@ -3742,6 +3748,128 @@ test('轮换编排：并行同角色两笔同步段互见不撞同一模型（in
     assert.equal(startCalls[0].agentOptions.model, 'f1')
     assert.equal(startCalls[1].agentOptions.model, 'f2', 'second dispatch must skip f1 via in-flight model')
     assert.equal(readDispatches(root)[2].modelSource, 'rotate')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// ---------- 步骤 6：角色默认工具策略与 design/authoring/ 写入守卫 ----------
+
+/** 设计工具名（与 core TOOL_NAMES.design 对齐）。 */
+const DESIGN_TOOL = 'workloom_design'
+
+/** ui-designer 默认基集（无 bash）。 */
+const UI_DESIGNER_BASE = ['read', 'write', 'edit', 'glob', 'grep', 'read_image', 'view_image', 'skill']
+
+test('六角色设计/非设计 allow 快照：旧五角色非设计不变，设计只增 design tool', () => {
+  const visible = new Set([...NATIVE_TOOLS, DESIGN_TOOL])
+  const baseline = [...NATIVE_TOOLS]
+  for (const role of ['researcher', 'developer', 'frontend-developer', 'checker', 'judger']) {
+    assert.deepEqual(buildAllowFilter(visible, undefined, role).allow, baseline, `${role} non-design baseline`)
+  }
+  assert.deepEqual(
+    buildAllowFilter(visible, undefined, 'ui-designer').allow,
+    [...UI_DESIGNER_BASE, DESIGN_TOOL],
+    'ui-designer base must exclude bash and include design tool',
+  )
+  for (const role of ['frontend-developer', 'checker']) {
+    for (const mode of ['required', 'existing']) {
+      assert.deepEqual(
+        buildAllowFilter(visible, undefined, role, mode).allow,
+        [...baseline, DESIGN_TOOL],
+        `${role}/${mode} must include design tool`,
+      )
+    }
+    assert.deepEqual(buildAllowFilter(visible, undefined, role, 'none').allow, baseline)
+  }
+  // 机制面清单本体钉住：NATIVE_TOOLS 15 名原样，ui-designer 基集不含 bash。
+  assert.equal(NATIVE_TOOLS.length, 15)
+  assert.deepEqual(ROLE_NATIVE_TOOLS['ui-designer'], UI_DESIGNER_BASE)
+  assert.ok(!NATIVE_TOOLS.includes(DESIGN_TOOL))
+  assert.deepEqual(ROLE_DEFAULT_INCLUDES['ui-designer'], [DESIGN_TOOL])
+})
+
+test('assertRequiredTools：设计场景缺必需工具 fail loud，非设计不因无 design tool 被拒', () => {
+  const visible = new Set([...NATIVE_TOOLS, DESIGN_TOOL])
+  // ui-designer 的必需工具被 excludes 移除 → 配置错误。
+  assert.throws(
+    () => assertRequiredTools('ui-designer', 'required', { excludes: [DESIGN_TOOL] }, buildAllowFilter(visible, { excludes: [DESIGN_TOOL] }, 'ui-designer').allow),
+    /required tool .*workloom_design.* excluded/,
+  )
+  assert.throws(
+    () => assertRequiredTools('ui-designer', 'required', { excludes: ['write'] }, buildAllowFilter(visible, { excludes: ['write'] }, 'ui-designer').allow),
+    /required tool .*write.* excluded/,
+  )
+  // frontend/checker 仅设计任务要求 design tool。
+  assert.throws(
+    () => assertRequiredTools('frontend-developer', 'existing', { excludes: [DESIGN_TOOL] }, buildAllowFilter(visible, { excludes: [DESIGN_TOOL] }, 'frontend-developer', 'existing').allow),
+    /required tool/,
+  )
+  assert.doesNotThrow(() => assertRequiredTools('frontend-developer', 'none', { excludes: [DESIGN_TOOL] }, buildAllowFilter(visible, { excludes: [DESIGN_TOOL] }, 'frontend-developer', 'none').allow))
+  assert.doesNotThrow(() => assertRequiredTools('developer', undefined, { excludes: [DESIGN_TOOL, 'bash'] }, buildAllowFilter(visible, { excludes: [DESIGN_TOOL, 'bash'] }, 'developer').allow))
+})
+
+test('executor-guard：UI Designer write/edit 仅 design/authoring/，稳定视图与版本目录直改拒绝', () => {
+  const root = makeProject()
+  try {
+    const state = createWriteGuardState()
+    registerDesignGuardChild(state, root, 'child-ui', 'tasks/test-task')
+    const guard = confinedWriteGuard(state)
+    const exec = (filePath) => ({
+      name: 'write',
+      arguments: { file_path: filePath },
+      agent: { id: 'child-ui', session: { header: { cwd: root } } },
+    })
+    const authoring = join(root, '.workloom', 'tasks', 'test-task', 'design', 'authoring')
+    for (const path of [
+      join(authoring, 'index.jsx'),
+      join(authoring, 'designNotes.md'),
+      join(authoring, 'assets', 'logo.png'),
+    ]) {
+      assert.equal(guard(exec(path)), undefined, `${path} must be allowed`)
+    }
+    for (const path of [
+      join(root, '.workloom', 'tasks', 'test-task', 'design', 'ui.fig'),
+      join(root, '.workloom', 'tasks', 'test-task', 'design', 'design.md'),
+      join(root, '.workloom', 'tasks', 'test-task', 'design', 'previews', 'p.png'),
+      join(root, '.workloom', 'tasks', 'test-task', 'design', 'tokens', 't.json'),
+      join(root, '.workloom', 'tasks', 'test-task', 'design', 'assets', 'a.txt'),
+      join(root, '.workloom', 'tasks', 'test-task', 'design', 'manifest.json'),
+      join(root, '.workloom', 'tasks', 'test-task', 'design', 'versions', '1', 'manifest.json'),
+      join(authoring, '..', 'ui.fig'),
+      join(root, 'outside.txt'),
+      '../escape.txt',
+    ]) {
+      assert.match(guard(exec(path)) ?? '', /write\/edit denied/, `${path} must be denied`)
+    }
+    // researcher/judger 保持原 .workloom/ 域。
+    registerWriteGuardChild(state, root, 'child-res')
+    const resExec = (filePath) => ({ name: 'edit', arguments: { file_path: filePath }, agent: { id: 'child-res', session: { header: { cwd: root } } } })
+    assert.equal(guard(resExec(join(root, '.workloom', 'workspace', 'r.md'))), undefined)
+    assert.match(guard(resExec(join(root, 'outside.md'))) ?? '', /outside the allowed/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('executor-guard：重启后按 dispatches 懒重建 UI Designer 守卫身份，不失守', () => {
+  const root = makeProject()
+  try {
+    const taskPath = join(root, '.workloom', 'tasks', 'test-task', 'task.json')
+    const record = JSON.parse(readFileSync(taskPath, 'utf8'))
+    record.dispatches = record.dispatches ?? []
+    record.dispatches.push({ kind: 'ui-designer', childId: 'child-cold-ui', title: 'design', status: 'completed' })
+    writeFileSync(taskPath, JSON.stringify(record, null, 2))
+    // 空状态模拟插件重启。
+    const state = createWriteGuardState()
+    assert.deepEqual([...rebuildDesignGuardChildren(root).values()], ['tasks/test-task'])
+    const guard = confinedWriteGuard(state)
+    const denied = guard({
+      name: 'write',
+      arguments: { file_path: join(root, '.workloom', 'tasks', 'test-task', 'design', 'ui.fig') },
+      agent: { id: 'child-cold-ui', session: { header: { cwd: root } } },
+    })
+    assert.match(denied ?? '', /write\/edit denied/)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

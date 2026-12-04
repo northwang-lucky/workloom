@@ -7,6 +7,15 @@ export declare const SPAWN_PROVIDER = "spawn";
  * subagent_profiles 的 tools.includes 补回）。
  */
 export declare const NATIVE_TOOLS: readonly string[];
+/** UI Designer 默认基集（无 bash；只给读取、搜索、图片查看、skill 与受限写）。 */
+export declare const ROLE_NATIVE_TOOLS: Readonly<Record<string, readonly string[]>>;
+/** 角色默认补入的插件工具（ui-designer 恒含设计工具；前端/检查器按设计任务补入）。 */
+export declare const ROLE_DEFAULT_INCLUDES: Readonly<Record<string, readonly string[]>>;
+/**
+ * 读取任务设计方式（PRD UI Design 小节的 `Mode:` 声明；无声明视为非设计任务）。
+ * 只读 prd.md，不改任务记录（TaskRecord 不新增 design 字段）。
+ */
+export declare function readTaskDesignMode(root: string, taskRelPath: string): string | null;
 /**
  * 判定目标环境是否具备 LSP 工具面：allow 清单中任一名以 `lsp_` 开头即命中
  * （沿用 hasLspTools 语义；用于交付时过滤纪律段 LSP 句）。
@@ -22,9 +31,14 @@ export declare function hasLspTooling(allowNames: readonly string[]): boolean;
  * @param toolsConfig 该角色的 tools 配置（includes/excludes；缺省零行为）
  * @returns `{ allow }` 形状（allow 为空数组时派发前拒绝，不派发无工具面的子代理）
  */
-export declare function buildAllowFilter(visibleNames: ReadonlySet<string> | readonly string[], toolsConfig?: AllowToolsConfig | undefined): {
+export declare function buildAllowFilter(visibleNames: ReadonlySet<string> | readonly string[], toolsConfig?: AllowToolsConfig | undefined, role?: string | undefined, designMode?: string | null | undefined): {
     allow: string[];
 };
+/**
+ * 设计场景必需工具守卫：被 excludes 移除的必需工具 fail loud（配置错误），
+ * 非设计角色与场景不因缺少设计工具被拒；schema/可见性通过不能绕过本检查。
+ */
+export declare function assertRequiredTools(role: string | undefined, designMode: string | null | undefined, toolsConfig: AllowToolsConfig | undefined, allow: readonly string[]): void;
 /**
  * 派发前的白名单兜底：清单为空说明配置与运行时工具面完全错配，拒绝静默派发。
  * @param allow 组装后的 allow 清单

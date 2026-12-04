@@ -20,9 +20,17 @@ import type { ToolExecution } from '@deepseek-ai/dsh-tools';
 export declare const WRITE_GUARDED_ROLES: readonly string[];
 /** 守卫入参（官方 ToolExecution；agent 携带会话 cwd 供项目根定位）。 */
 export type WriteGuardExecution = ToolExecution;
-/** 守卫状态：项目根 → 该项目的受限写子代理 id 集（派发登记 + 扫描重建维护）。 */
+/** UI Designer 写守卫条目（按派发 taskRelPath 收敛到主任务 design/authoring/）。 */
+export interface DesignGuardChild {
+    /** 项目根。 */
+    root: string;
+    /** 派发时记录的任务相对路径。 */
+    taskRelPath: string;
+}
+/** 守卫状态：项目根 → 受限写子代理 id 集；UI Designer childId → 任务归属。 */
 export interface WriteGuardState {
     byRoot: Map<string, Set<string>>;
+    byChild: Map<string, DesignGuardChild>;
 }
 /** 创建空的守卫状态（每插件激活一份；重启后按项目懒重建）。 */
 export declare function createWriteGuardState(): WriteGuardState;
@@ -36,6 +44,17 @@ export declare function createWriteGuardState(): WriteGuardState;
  * @returns 重建的受限写子代理 id 集（可能为空集）
  */
 export declare function rebuildWriteGuardChildIds(root: string): Set<string>;
+/**
+ * 从项目任务 dispatches 重建 UI Designer 写守卫归属（childId → taskRelPath）。
+ * 角色经兼容读归一，历史旧 kind 记录同样识别；冷重启后无任何内存登记时据此恢复。
+ * @param root 项目根
+ * @returns childId → taskRelPath 映射
+ */
+export declare function rebuildDesignGuardChildren(root: string): Map<string, string>;
+/**
+ * 登记一次 UI Designer 派发成功的子代理（不移除）；冷重启后首个判定先重建再补登。
+ */
+export declare function registerDesignGuardChild(state: WriteGuardState, root: string, childId: string, taskRelPath: string): void;
 /**
  * 登记一次受限写角色派发成功的子代理 id（不移除）。
  * 集合缺失时先按任务记录重建再加入新 id——防止重启后新派发先到、
@@ -55,3 +74,5 @@ export declare function confinedWriteGuard(state: WriteGuardState): (execution: 
 export declare function registerWriteGuard(ctx: Context): void;
 /** 受限写角色派发成功时登记子会话 id（executor.ts 派发路径；不移除）。 */
 export declare function registerWriteGuardChildId(root: string, childId: string): void;
+/** UI Designer 派发成功时登记其任务归属（executor.ts 派发路径；不移除）。 */
+export declare function registerDesignGuardChildId(root: string, childId: string, taskRelPath: string): void;

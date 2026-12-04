@@ -41,6 +41,7 @@ export function buildFullInjection(
   localDirectives: string,
   hasLsp: boolean,
   purpose: DispatchPurpose = 'execution',
+  design: { isFirstDispatch?: boolean; designMode?: string | null } = {},
 ): ExecutorPromptResult {
   const [promptErr, built] = buildExecutorPrompt({
     root,
@@ -52,6 +53,8 @@ export function buildFullInjection(
     localDirectives,
     hasLsp,
     purpose,
+    isFirstDispatch: design.isFirstDispatch,
+    designMode: design.designMode,
   })
   if (promptErr !== null || built === null) {
     throw promptErr ?? new Error(`${ERR_PREFIX.executor}: prompt assembly returned no result`)

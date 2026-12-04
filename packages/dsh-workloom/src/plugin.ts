@@ -48,6 +48,7 @@ import { registerCommands } from './tooling/commands.ts'
 import { registerExecutor } from './dispatch/executor.ts'
 import { registerSkills, registerStepsTool } from './tooling/skills.ts'
 import { registerTaskTools } from './tooling/tasks.ts'
+import { registerDesignTools } from './tooling/design.ts'
 /** 注入 section 名（systemPrompt 注册键，同名重复注册会抛错）。 */
 const SECTION_NAME = 'workloom-breadcrumb'
 
@@ -119,6 +120,7 @@ export function apply(ctx: Context): void {
   registerSkills(ctx)
   registerStepsTool(ctx)
   registerTaskTools(ctx)
+  registerDesignTools(ctx)
 }
 
 /** 回合任务缓存（contextKey → 已解析记录）：两个 systemPrompt provider 同回合

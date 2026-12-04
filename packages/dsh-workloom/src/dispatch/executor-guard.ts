@@ -34,6 +34,13 @@ import { scanDispatchRecords } from './dispatch-scan.ts'
 const WRITE_TOOL = 'write'
 const EDIT_TOOL = 'edit'
 
+/** 守卫侧角色归一：core 值域优先，未命中再认第六角色。 */
+function normalizeGuardRole(value: unknown): string | null {
+  const normalized = tryNormalizeExecutorRole(value)
+  if (normalized !== null) return normalized
+  return value === EXECUTOR_ROLES.UI_DESIGNER ? EXECUTOR_ROLES.UI_DESIGNER : null
+}
+
 /** 受写守卫的角色集合（researcher 写调研产物、judger 写审查报告，均限 .workloom/ 内）。 */
 export const WRITE_GUARDED_ROLES: readonly string[] = Object.freeze([
   EXECUTOR_ROLES.RESEARCHER,
@@ -43,13 +50,22 @@ export const WRITE_GUARDED_ROLES: readonly string[] = Object.freeze([
 /** 守卫入参（官方 ToolExecution；agent 携带会话 cwd 供项目根定位）。 */
 export type WriteGuardExecution = ToolExecution
 
-/** 守卫状态：项目根 → 该项目的受限写子代理 id 集（派发登记 + 扫描重建维护）。 */
+/** UI Designer 写守卫条目（按派发 taskRelPath 收敛到主任务 design/authoring/）。 */
+export interface DesignGuardChild {
+  /** 项目根。 */
+  root: string
+  /** 派发时记录的任务相对路径。 */
+  taskRelPath: string
+}
+
+/** 守卫状态：项目根 → 受限写子代理 id 集；UI Designer childId → 任务归属。 */
 export interface WriteGuardState {
   byRoot: Map<string, Set<string>>
+  byChild: Map<string, DesignGuardChild>
 }
 /** 创建空的守卫状态（每插件激活一份；重启后按项目懒重建）。 */
 export function createWriteGuardState(): WriteGuardState {
-  return { byRoot: new Map() }
+  return { byRoot: new Map(), byChild: new Map() }
 }
 
 /**
@@ -64,7 +80,7 @@ export function createWriteGuardState(): WriteGuardState {
 export function rebuildWriteGuardChildIds(root: string): Set<string> {
   const ids: Set<string> = new Set()
   for (const { dispatch } of scanDispatchRecords(root)) {
-    const role = tryNormalizeExecutorRole(dispatch.kind)
+    const role = normalizeGuardRole(dispatch.kind)
     if (role === null) {
       if ('kind' in dispatch) {
         console.warn(
@@ -80,6 +96,40 @@ export function rebuildWriteGuardChildIds(root: string): Set<string> {
     }
   }
   return ids
+}
+
+/**
+ * 从项目任务 dispatches 重建 UI Designer 写守卫归属（childId → taskRelPath）。
+ * 角色经兼容读归一，历史旧 kind 记录同样识别；冷重启后无任何内存登记时据此恢复。
+ * @param root 项目根
+ * @returns childId → taskRelPath 映射
+ */
+export function rebuildDesignGuardChildren(root: string): Map<string, string> {
+  const rebuilt = new Map<string, string>()
+  for (const { taskRelPath, dispatch } of scanDispatchRecords(root)) {
+    const role = normalizeGuardRole(dispatch.kind)
+    const childId = dispatch.childId
+    if (role !== EXECUTOR_ROLES.UI_DESIGNER || typeof childId !== 'string' || childId === '') continue
+    rebuilt.set(childId, taskRelPath)
+  }
+  return rebuilt
+}
+
+/**
+ * 登记一次 UI Designer 派发成功的子代理（不移除）；冷重启后首个判定先重建再补登。
+ */
+export function registerDesignGuardChild(
+  state: WriteGuardState,
+  root: string,
+  childId: string,
+  taskRelPath: string,
+): void {
+  if (!state.byChild.has(childId)) {
+    for (const [id, rel] of rebuildDesignGuardChildren(root)) {
+      if (!state.byChild.has(id)) state.byChild.set(id, { root, taskRelPath: rel })
+    }
+  }
+  state.byChild.set(childId, { root, taskRelPath })
 }
 
 /**
@@ -121,6 +171,25 @@ export function confinedWriteGuard(
     const found = findWorkloomRoot(cwd)
     if (found === null) return undefined
     const root = found.root
+    // UI Designer：写/edit 仅限派发任务 design/authoring/；冷重启按 dispatches 懒重建。
+    if (!state.byChild.has(agentId)) {
+      for (const [id, rel] of rebuildDesignGuardChildren(root)) {
+        if (!state.byChild.has(id)) state.byChild.set(id, { root, taskRelPath: rel })
+      }
+    }
+    const designEntry = state.byChild.get(agentId)
+    if (designEntry !== undefined) {
+      const filePath = (execution.arguments as { file_path?: unknown } | null | undefined)?.file_path
+      if (typeof filePath !== 'string' || filePath === '') {
+        return `${ERR_PREFIX.executor}: write/edit requires a file_path argument; paths outside design/authoring/ are denied`
+      }
+      const resolved = resolve(cwd, filePath)
+      const domain = resolve(root, WORKLOOM_DIR, designEntry.taskRelPath, 'design', 'authoring')
+      if (resolved !== domain && !resolved.startsWith(domain + sep)) {
+        return `${ERR_PREFIX.executor}: write/edit denied for this workloom executor: ${resolved} is outside the allowed ${domain}/ directory`
+      }
+      return undefined
+    }
     // 重启存活：项目身份集缺失时按任务记录懒重建（不区分活跃/已结算）。
     let ids = state.byRoot.get(root)
     if (ids === undefined) {
@@ -155,4 +224,9 @@ export function registerWriteGuard(ctx: Context): void {
 /** 受限写角色派发成功时登记子会话 id（executor.ts 派发路径；不移除）。 */
 export function registerWriteGuardChildId(root: string, childId: string): void {
   registerWriteGuardChild(pluginGuardState, root, childId)
+}
+
+/** UI Designer 派发成功时登记其任务归属（executor.ts 派发路径；不移除）。 */
+export function registerDesignGuardChildId(root: string, childId: string, taskRelPath: string): void {
+  registerDesignGuardChild(pluginGuardState, root, childId, taskRelPath)
 }

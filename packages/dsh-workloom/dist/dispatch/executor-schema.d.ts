@@ -12,8 +12,8 @@ export declare function buildExecutorSchema(desc: typeof PARAM_DESCRIPTIONS): {
     properties: {
         role: {
             type: string;
-            enum: ("researcher" | "developer" | "frontend-developer" | "checker" | "judger")[];
-            description: "Executor role: researcher, developer, frontend-developer, checker, or judger";
+            enum: ("ui-designer" | "frontend-developer" | "checker" | "researcher" | "developer" | "judger")[];
+            description: "Executor role: researcher, developer, frontend-developer, checker, judger, or ui-designer";
         };
         taskPath: {
             type: string;

@@ -22,6 +22,7 @@ import { registerCommands } from "./tooling/commands.js";
 import { registerExecutor } from "./dispatch/executor.js";
 import { registerSkills, registerStepsTool } from "./tooling/skills.js";
 import { registerTaskTools } from "./tooling/tasks.js";
+import { registerDesignTools } from "./tooling/design.js";
 /** 注入 section 名（systemPrompt 注册键，同名重复注册会抛错）。 */
 const SECTION_NAME = 'workloom-breadcrumb';
 /** 注入顺序：persona(0) 之后、工具指引(100-199)之前。 */
@@ -81,6 +82,7 @@ export function apply(ctx) {
     registerSkills(ctx);
     registerStepsTool(ctx);
     registerTaskTools(ctx);
+    registerDesignTools(ctx);
 }
 /** 回合任务缓存（contextKey → 已解析记录）：两个 systemPrompt provider 同回合
  * 各触发一次，缓存保证 resolveActiveTask + readTask 每回合只执行一次（R7）。 */

@@ -12,7 +12,7 @@ import { buildExecutorContractSection } from "./discipline-text.js";
  * @param hasLsp 目标环境是否具备 LSP 工具面
  * @returns 组装结果（text + stats）
  */
-export function buildFullInjection(root, taskRelPath, role, userPrompt, localDirectives, hasLsp, purpose = 'execution') {
+export function buildFullInjection(root, taskRelPath, role, userPrompt, localDirectives, hasLsp, purpose = 'execution', design = {}) {
     const [promptErr, built] = buildExecutorPrompt({
         root,
         taskRelPath,
@@ -23,6 +23,8 @@ export function buildFullInjection(root, taskRelPath, role, userPrompt, localDir
         localDirectives,
         hasLsp,
         purpose,
+        isFirstDispatch: design.isFirstDispatch,
+        designMode: design.designMode,
     });
     if (promptErr !== null || built === null) {
         throw promptErr ?? new Error(`${ERR_PREFIX.executor}: prompt assembly returned no result`);

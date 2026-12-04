@@ -1,10 +1,10 @@
 import { SessionId } from '@deepseek-ai/dsh-session';
 import { assertEffort, assertForceReason, buildConflictNotice, composeLocalDirectivesText, CONTINUE_REBIND_REJECT_TEXT, detectExecutorConflicts, ERR_PREFIX, evaluateGuard, EXECUTOR_ROLES, findWorkloomRoot, OVERRIDE_GATES, buildExecutorIncrementalPrompt, loadConfig, PARENT_MODEL_LABEL, PARAM_DESCRIPTIONS, PLAN_REVIEW_PHASES, PLAN_REVIEW_PURPOSE, readTaskView, recordExecutorDispatch, recordExecutorOverride, recordGateOverride, recordPlanReview, renderOutput, resolveSubagentDefaults, resolveTaskRelPath, TOOL_DESCRIPTIONS, TOOL_NAMES, } from '@workloom-ai/core';
 import { CONTEXT_KEY_PREFIX, DISPATCH_WARN_PREFIX } from "../constants.js";
-import { assertAllowListNonEmpty, buildAllowFilter, hasLspTooling, } from "./executor-dispatch.js";
+import { assertAllowListNonEmpty, assertRequiredTools, buildAllowFilter, hasLspTooling, readTaskDesignMode, } from "./executor-dispatch.js";
 import { collectRunningExecutors, evaluateCapacityGate, generateDispatchSeq, registerInFlightDispatch, releaseInFlightDispatch, } from "./executor-capacity.js";
 import { decideRotationStart } from "./executor-rotation.js";
-import { registerWriteGuard, registerWriteGuardChildId, WRITE_GUARDED_ROLES } from "./executor-guard.js";
+import { registerDesignGuardChildId, registerWriteGuard, registerWriteGuardChildId, WRITE_GUARDED_ROLES, } from "./executor-guard.js";
 import { buildTurnReceiptText, locateContinueChildId, readSpawnBinding, } from "./executor-continuation.js";
 import { registerDispatchSettlement, trackDispatchSettle } from "./executor-settle.js";
 import { registerExecutorToolface } from "./executor-toolface.js";
@@ -139,7 +139,9 @@ async function executeTool(ctx, args, exec) {
     // 无参全局视图枚举不到，会把基集整个丢出 allow（冒烟实证）；父代理视图
     // 即子代理的继承面，与 toolFilter allow 的过滤目标一致。
     const visibleNames = ctx.tools.schemas(parent).map((schema) => schema.name);
-    const allowFilter = buildAllowFilter(visibleNames, effective.tools);
+    const designMode = readTaskDesignMode(root, taskRelPath);
+    const allowFilter = buildAllowFilter(visibleNames, effective.tools, params.role, designMode);
+    assertRequiredTools(params.role, designMode, effective.tools, allowFilter.allow);
     assertAllowListNonEmpty(allowFilter.allow);
     // LSP 工具面探测：交付时过滤纪律段 LSP 句——allow 清单含 lsp_ 工具才注入。
     const hasLsp = hasLspTooling(allowFilter.allow);
@@ -208,7 +210,7 @@ async function executeTool(ctx, args, exec) {
         registerInFlightDispatch(continueSeq, params.role, spawnBinding?.model ?? effective.model ?? PARENT_MODEL_LABEL);
         if (params.reinject === true) {
             // 显式 reinject：恢复全量上下文注入（压缩丢失的兜底），与现状行为一致。
-            const built = buildFullInjection(root, taskRelPath, params.role, params.prompt, localDirectives, hasLsp, params.purpose);
+            const built = buildFullInjection(root, taskRelPath, params.role, params.prompt, localDirectives, hasLsp, params.purpose, { isFirstDispatch: !reused, designMode });
             sendText = built.text;
             injection = injectionStats(built, allowFilter.allow.length);
         }
@@ -248,7 +250,7 @@ async function executeTool(ctx, args, exec) {
         }
     }
     else {
-        const built = buildFullInjection(root, taskRelPath, params.role, params.prompt, localDirectives, hasLsp, params.purpose);
+        const built = buildFullInjection(root, taskRelPath, params.role, params.prompt, localDirectives, hasLsp, params.purpose, { isFirstDispatch: !reused, designMode });
         sendText = built.text;
         injection = injectionStats(built, allowFilter.allow.length);
         // 并发容量闸（新派发）：拒绝时返回 at capacity 文本，不 spawn、不写 dispatches。
@@ -362,6 +364,10 @@ async function executeTool(ctx, args, exec) {
     // 受限写角色派发登记守卫身份（按项目；不移除；重启后由守卫按任务记录懒重建）。
     if (WRITE_GUARDED_ROLES.includes(params.role)) {
         registerWriteGuardChildId(root, childId);
+    }
+    // UI Designer 写范围按派发任务收敛到 design/authoring/。
+    if (params.role === 'ui-designer') {
+        registerDesignGuardChildId(root, childId, taskRelPath);
     }
     // 派发只有后台语义：返回子代理标识 + 完整 receipt（注入统计派发前已就绪），
     // 不等待 turn 结算；完成报告由 subagent-settled 通知异步送达。

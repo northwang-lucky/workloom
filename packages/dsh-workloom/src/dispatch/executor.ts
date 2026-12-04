@@ -121,8 +121,10 @@ import {
 import { CONTEXT_KEY_PREFIX, DISPATCH_WARN_PREFIX } from '../constants.ts'
 import {
   assertAllowListNonEmpty,
+  assertRequiredTools,
   buildAllowFilter,
   hasLspTooling,
+  readTaskDesignMode,
 } from './executor-dispatch.ts'
 import {
   collectRunningExecutors,
@@ -132,7 +134,12 @@ import {
   releaseInFlightDispatch,
 } from './executor-capacity.ts'
 import { decideRotationStart } from './executor-rotation.ts'
-import { registerWriteGuard, registerWriteGuardChildId, WRITE_GUARDED_ROLES } from './executor-guard.ts'
+import {
+  registerDesignGuardChildId,
+  registerWriteGuard,
+  registerWriteGuardChildId,
+  WRITE_GUARDED_ROLES,
+} from './executor-guard.ts'
 import {
   buildTurnReceiptText,
   locateContinueChildId,
@@ -319,7 +326,9 @@ async function executeTool(
   // 无参全局视图枚举不到，会把基集整个丢出 allow（冒烟实证）；父代理视图
   // 即子代理的继承面，与 toolFilter allow 的过滤目标一致。
   const visibleNames = ctx.tools.schemas(parent).map((schema) => schema.name)
-  const allowFilter = buildAllowFilter(visibleNames, effective.tools)
+  const designMode = readTaskDesignMode(root, taskRelPath)
+  const allowFilter = buildAllowFilter(visibleNames, effective.tools, params.role, designMode)
+  assertRequiredTools(params.role, designMode, effective.tools, allowFilter.allow)
   assertAllowListNonEmpty(allowFilter.allow)
   // LSP 工具面探测：交付时过滤纪律段 LSP 句——allow 清单含 lsp_ 工具才注入。
   const hasLsp = hasLspTooling(allowFilter.allow)
@@ -419,6 +428,7 @@ async function executeTool(
         localDirectives,
         hasLsp,
         params.purpose,
+        { isFirstDispatch: !reused, designMode },
       )
       sendText = built.text
       injection = injectionStats(built, allowFilter.allow.length)
@@ -464,6 +474,7 @@ async function executeTool(
       localDirectives,
       hasLsp,
       params.purpose,
+      { isFirstDispatch: !reused, designMode },
     )
     sendText = built.text
     injection = injectionStats(built, allowFilter.allow.length)
@@ -579,6 +590,10 @@ async function executeTool(
   // 受限写角色派发登记守卫身份（按项目；不移除；重启后由守卫按任务记录懒重建）。
   if (WRITE_GUARDED_ROLES.includes(params.role)) {
     registerWriteGuardChildId(root, childId)
+  }
+  // UI Designer 写范围按派发任务收敛到 design/authoring/。
+  if (params.role === 'ui-designer') {
+    registerDesignGuardChildId(root, childId, taskRelPath)
   }
   // 派发只有后台语义：返回子代理标识 + 完整 receipt（注入统计派发前已就绪），
   // 不等待 turn 结算；完成报告由 subagent-settled 通知异步送达。

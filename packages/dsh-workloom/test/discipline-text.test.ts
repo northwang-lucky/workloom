@@ -20,14 +20,15 @@ const HEADING_LABELS: Record<string, string> = {
   'frontend-developer': 'Frontend Developer',
   checker: 'Checker',
   judger: 'Judger',
+  'ui-designer': 'UI Designer',
 }
 function directiveHeading(role: string): string {
   return `### ${HEADING_LABELS[role]} executor directives`
 }
 
-const ALL_ROLES = ['researcher', 'developer', 'checker', 'frontend-developer', 'judger']
+const ALL_ROLES = ['researcher', 'developer', 'checker', 'frontend-developer', 'judger', 'ui-designer']
 
-test('五角色契约节均含标题、纪律子段并以 leaf 规则 + 权威声明收尾', () => {
+test('六角色契约节均含标题、纪律子段并以 leaf 规则 + 权威声明收尾', () => {
   for (const role of ALL_ROLES) {
     const section = buildExecutorContractSection(role, undefined, 'Do the thing')
     assert.ok(section.startsWith('## Executor contract'), `${role} must start with the contract heading`)
@@ -235,4 +236,21 @@ test('developer 版纪律段词数 ≤ 300（空白分隔的英文词元口径�
     .split(/\s+/)
     .filter((word) => /[A-Za-z]/.test(word))
   assert.ok(words.length <= 300, `developer discipline section is ${words.length} words, must be <= 300`)
+})
+
+test('ui-designer 纪律段：write/edit 仅 authoring，Design JSX/notes/assets 经 action 提交，stable views 由工具物化', () => {
+  const section = buildExecutorContractSection('ui-designer', undefined, 'Do the thing')
+  assert.ok(section.includes('### UI Designer executor directives'))
+  for (const phrase of ['design/authoring/', 'Design JSX', 'designNotes', 'assets', 'workloom_design', 'stable views', 'versions/manifest']) {
+    assert.ok(section.includes(phrase), `ui-designer discipline must mention ${phrase}`)
+  }
+})
+
+test('frontend/checker 设计纪律：按同一 manifest 版本实现/验收，2.1/2.2/2.3 runner 与人工证据复核', () => {
+  for (const role of ['frontend-developer', 'checker']) {
+    const section = buildExecutorContractSection(role, undefined, 'Do the thing')
+    for (const phrase of ['manifest.json', 'design.md', 'revision', '2.1', '2.2', '2.3', 'runner', 'human evidence']) {
+      assert.ok(section.includes(phrase), `${role} discipline must mention ${phrase}`)
+    }
+  }
 })
