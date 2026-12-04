@@ -103,11 +103,11 @@ workloom 针对这三点。
 
 | 角色 | 职责 |
 | --- | --- |
+| ui-designer | UI 设计，产出设计稿。 |
 | researcher | 技术调研，把发现写成文件，只回传文件路径和一句话摘要。 |
 | judger | 计划评审，对照需求和真实代码，找出计划里的问题。 |
 | developer | 实现，写代码，改文件。 |
 | frontend-developer | 前端实现，只碰前端 UI 文件，后端接口还没好时，用带标注的占位代替。 |
-| ui-designer | UI 设计，在需求对齐中用本地 OpenPencil SDK 产出可编辑设计快照、清单与预览，只写任务的 design/authoring/ 输入。 |
 | checker | 检查，先设计检查项，再逐项执行并记录证据。 |
 
 这么切分有三个理由。
@@ -126,14 +126,14 @@ workloom 针对这三点。
 
 | 角色 | 建议模型 | 建议 effort | 侧重 |
 | --- | --- | --- | --- |
+| ui-designer | 旗舰多模态模型 | xhigh/max | 本地设计产出与视觉理解 |
 | researcher | 经济的 flash 类模型 | medium/high | 探索与速度 |
 | judger | 旗舰模型 | xhigh/max | 挖掘计划漏洞，提升计划质量 |
 | developer | 经济的 flash 类模型 | xhigh/max | 按计划执行 |
 | frontend-developer | 经济的 flash 类多模态模型 | xhigh/max | 按计划执行，兼顾视觉理解 |
-| ui-designer | 经济的 flash 类多模态模型 | xhigh/max | 本地设计产出与视觉理解 |
 | checker | 旗舰模型 | xhigh/max | 实现质量与应用场景设计 |
 
-两类角色用旗舰模型，judger 要找出计划里的漏洞，checker 要判断实现质量和场景设计，都需要较强的推理。其余角色用 flash 类模型即可，把速度优势留给探索和执行，前端实现要读设计稿或界面，所以指定多模态模型。
+三类角色用旗舰系列模型：ui-designer 要产出并核对视觉设计，judger 要找出计划里的漏洞，checker 要判断实现质量和场景设计，都需要较强的推理或视觉理解。其余角色用经济的 flash 类模型即可，把速度优势留给探索和执行；前端实现要读设计稿或界面，所以指定多模态模型。
 
 ## 角色协作
 
@@ -141,10 +141,10 @@ workloom 针对这三点。
 
 ### 谁在什么时候出场
 
-- 需求阶段：主会话独自跟用户对齐。
+- 需求对齐（文字部分）：主会话独自跟用户提问收敛，结论写进 PRD 草案。
+- 设计环节（涉及 UI 时）：文字需求稳定后、PRD 确认前，ui-designer 出场，产出设计稿、清单与预览。
 - 调研阶段（可选）：researcher 出场。
 - 计划评审：judger 出场。
-- 需求对齐阶段（UI 需求稳定后）：ui-designer 出场，产出设计快照。
 - 实现阶段：developer 出场，涉及前端 UI 时，frontend-developer 一起出场，各管一部分文件。
 - 检查阶段：checker 出场。
 
@@ -157,14 +157,6 @@ workloom 针对这三点。
 - 检查项写在 `case.md`（v2 含 Design Baseline 与跨平台 runner）。
 
 主会话和角色之间只传这些文件的路径，不传全文。
-
-### 三个关键机制
-
-**检查角色的两段式工作。** checker 先用一段会话设计检查项，写完 `case.md`，主会话看完认可后，继续同一段会话执行检查，两段共用一个会话，检查项和执行上下文连在一起。
-
-**失败自动切换。** 某个模型暂时不可用时，系统会自动换下一个模型重试一次，这个切换链可以按角色在配置里指定。
-
-**提交权集中。** 只有主会话能提交代码，执行角色只改工作区文件，不碰 git 提交，分派默认在后台进行，主会话不等待，继续做别的事。
 
 ### 自定义角色提示词
 
@@ -185,6 +177,7 @@ workloom 针对这三点。
 | 文件名 | 注入目标 |
 | --- | --- |
 | `main.md` | 主会话 |
+| `ui-designer.md` | UI 设计角色 |
 | `researcher.md` | 调研角色 |
 | `judger.md` | 计划评审角色 |
 | `developer.md` | 实现角色 |
@@ -204,8 +197,12 @@ workloom 针对这三点。
 
 ```mermaid
 graph LR
-    A(["需求对齐"]) --> B["编写 PRD"]
-    B --> C{"用户确认?"}
+    A(["需求对齐"]) --> B["编写 PRD 草案"]
+    B --> U{"需要新设计稿?"}
+    U -->|"是"| V["派发 ui-designer"]
+    V --> W["产出设计稿、清单与预览"]
+    U -->|"否"| C{"确认 PRD 与设计?"}
+    W --> C
     C -->|"否"| B
     C -->|"是"| D{"需要调研?"}
     D -->|"是"| E["启动 researcher"]
@@ -238,15 +235,15 @@ graph LR
     classDef action fill:#eef2ff,stroke:#818cf8,stroke-width:1px
     classDef decision fill:#fef9c3,stroke:#eab308,stroke-width:1px
     class A,P terminal
-    class B,E,F,G,I,J,K,L,N,Q action
-    class C,D,H,M,O decision
+    class B,E,F,G,I,J,K,L,N,Q,V,W action
+    class C,D,H,M,O,U decision
 ```
 
 ### 第一阶段：计划
 
 1.0 建任务，你描述想做的事，主会话判断是否值得建任务，改动很小、风险很低、几步就能完成时，主会话建议直接改，不建任务，建任务前一定先问你。
 
-1.1 需求对齐，主会话用一棵设计树逐轮提问，覆盖目标、范围、约束、验收、UI 和测试优先级、关键决定、边界情况，每轮把所有待定问题一次列全，结论写进 `prd.md`。对需要新视觉方案的任务，这一阶段显式确认 required、existing 或 none，不乱猜。UI 需求稳定后才派发 ui-designer；PRD 正文和关键设计预览在同一次确认里一起确认，确认次数不变。需求没有灰色地带后，主会话请你确认 PRD 内容，这是第一道确认，也是实现前的硬门槛。
+1.1 需求对齐，主会话用一棵设计树逐轮提问，覆盖目标、范围、约束、验收、UI 和测试优先级、关键决定、边界情况，每轮把所有待定问题一次列全，结论写进 `prd.md`。对需要新视觉方案的任务，先显式确认 required、existing 或 none，不乱猜。文字需求对齐收敛后，才派发 ui-designer 产出设计稿；这一步在 PRD 确认之前，属于 1.1 内部的设计环节，不是独立阶段。需求没有灰色地带后，主会话请你一次确认 PRD 正文与关键设计预览，这是第一道确认，也是实现前的硬门槛。
 
 1.2 调研，可选，需要查代码或技术资料时，researcher 出场，结果写进 `research/`。
 
@@ -324,16 +321,11 @@ autonomy 三档决定这两道确认要不要自动记录，manual 档全部由�
 
 有一件事要说明，检查项设计、任务续接、计划迁移这些动作走的是工作流契约，没有单独的 skill。
 
-### 设计产物、CASE v2 与人工验收
+### 设计产物
 
-UI Designer 只写任务的 `design/authoring/` 输入（Design JSX、designNotes、本地资源）。`workloom_design` 先把完整快照写进 `design/versions/<revision>/`，再原子替换唯一的 `design/manifest.json` 指针，最后从快照物化 `design/ui.fig`、`design.md`、`previews/`、`tokens/`、`assets/` 等稳定视图。用户在桌面应用里带外修改 `.fig` 后，由主会话通过 `adopt` 接收为新版本，执行角色不能直接读带外改动。
+workloom 使用 OpenPencil 在本地生成设计稿。设计文件保存在任务目录的 `design/` 下，包含可编辑的 `.fig`、设计清单、说明文档、预览图和设计变量，不依赖云端服务或第三方账户。
 
-插件升级到 CASE v2 后，存量项目的模板副本还是 v1。Checker 首次派发会被挡下并提示运行 `workloom init`；init 按内容比对刷新副本后再派发，系统不做隐式迁移。
-
-人工验收项不会由机器测试标绿：
-
-- AC4：用户桌面编辑后，由主会话 `adopt` 接收修改，记录编辑截图与 SDK 读回结果。
-- AC11：任务归档后，在桌面应用打开归档的 `design/ui.fig`，记录能打开且清单引用可解析的证据。
+人工验收时，可以用 OpenPencil 官方桌面端打开 `design/ui.fig` 查看设计稿。用户在桌面端修改并保存后，由主会话通过 `adopt` 接收为新版本。任务归档后，归档目录里的设计稿同样可以用桌面端打开查看。
 
 ## 配置文件
 

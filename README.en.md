@@ -103,11 +103,11 @@ This keeps the doers and the manager apart, so the process stays traceable.
 
 | Role | Responsibility |
 | --- | --- |
+| ui-designer | UI design. Produces design drafts. |
 | researcher | Technical research. Writes findings to files and reports only paths plus a one-line summary. |
 | judger | Plan review. Audits the plan against the requirements and the real code. |
 | developer | Implementation. Writes code and changes files. |
 | frontend-developer | Frontend implementation. Touches only frontend UI files. Uses annotated placeholders when a backend interface is not ready. |
-| ui-designer | UI design. In Phase 1.1 it produces an editable local design snapshot, manifest, and previews through the OpenPencil SDK, writing only design/authoring/ inputs. |
 | checker | Checking. Designs checks first, then runs them item by item and records evidence. |
 
 There are three reasons for this split.
@@ -126,14 +126,14 @@ Roles differ in what they do, so their models and effort tiers should differ too
 
 | Role | Recommended model | Recommended effort | Focus |
 | --- | --- | --- | --- |
+| ui-designer | A flagship multimodal model | xhigh/max | Local design production and visual understanding |
 | researcher | An economical flash-class model | medium/high | Exploration and speed |
 | judger | A flagship model | xhigh/max | Finding plan flaws and raising plan quality |
 | developer | An economical flash-class model | xhigh/max | Executing the plan |
 | frontend-developer | An economical flash-class multimodal model | xhigh/max | Executing the plan and understanding visuals |
-| ui-designer | An economical flash-class multimodal model | xhigh/max | Local design production and visual understanding |
 | checker | A flagship model | xhigh/max | Implementation quality and scenario design |
 
-Two roles use flagship models. The judger finds flaws in the plan, and the checker judges implementation quality and scenario design; both need stronger reasoning. The other roles use flash-class models, keeping their speed for exploration and execution. Frontend work reads mockups or interfaces, so it calls for a multimodal model.
+Three roles use flagship-class models. The ui-designer produces and reviews visual designs, the judger finds flaws in the plan, and the checker judges implementation quality and scenario design; all need stronger reasoning or visual understanding. The other roles use economical flash-class models, keeping their speed for exploration and execution. Frontend work reads mockups or interfaces, so it calls for a multimodal model.
 
 ## Role collaboration
 
@@ -141,10 +141,10 @@ Roles do not talk to each other directly. The main session coordinates, and arti
 
 ### Who appears when
 
-- Requirements phase: the main session works with the user alone.
+- Requirements alignment (text only): the main session converges with the user and writes conclusions into the PRD draft.
+- Design step (when UI is involved): after text requirements are stable and before PRD confirmation, the ui-designer appears and produces the design draft, manifest, and previews.
 - Research phase (optional): the researcher appears.
 - Plan review: the judger appears.
-- Requirements alignment (once UI needs are stable): the ui-designer appears and produces the design snapshot.
 - Implementation: the developer appears. For frontend UI work, the frontend-developer joins, each handling its own set of files.
 - Checking: the checker appears.
 
@@ -157,14 +157,6 @@ Roles do not talk to each other directly. The main session coordinates, and arti
 - Check items go to v2 `case.md`, with a Design Baseline and a cross-platform runner.
 
 The main session and roles pass only the paths to these files, not the full text.
-
-### Three key mechanisms
-
-**The checker works in two phases.** It first designs the checks in one session and writes `case.md`. Once the main session approves, the same session continues to run the checks. Both phases share one session, so the check items and execution context stay connected.
-
-**Automatic failover.** When a model is temporarily unavailable, the system switches to the next model and retries once. The failover chain can be set per role in the configuration.
-
-**Commit authority stays centralized.** Only the main session commits code. Executor roles change working-tree files but never touch git commits. Dispatches run in the background by default, so the main session keeps working without waiting.
 
 ### Customizing role prompts
 
@@ -185,6 +177,7 @@ Each directory holds Markdown files. The file name decides which role receives t
 | File name | Target |
 | --- | --- |
 | `main.md` | The main session |
+| `ui-designer.md` | The UI Designer role |
 | `researcher.md` | The researcher role |
 | `judger.md` | The judger role |
 | `developer.md` | The developer role |
@@ -204,8 +197,12 @@ A complete task goes through ten phases. Implementation and checking run in para
 
 ```mermaid
 graph LR
-    A(["Align requirements"]) --> B["Write PRD"]
-    B --> C{"User confirms?"}
+    A(["Align requirements"]) --> B["Write PRD draft"]
+    B --> U{"New design needed?"}
+    U -->|"Yes"| V["Dispatch ui-designer"]
+    V --> W["Produce design draft, manifest, previews"]
+    U -->|"No"| C{"Confirm PRD and design?"}
+    W --> C
     C -->|"No"| B
     C -->|"Yes"| D{"Research needed?"}
     D -->|"Yes"| E["Dispatch researcher"]
@@ -238,15 +235,15 @@ graph LR
     classDef action fill:#eef2ff,stroke:#818cf8,stroke-width:1px
     classDef decision fill:#fef9c3,stroke:#eab308,stroke-width:1px
     class A,P terminal
-    class B,E,F,G,I,J,K,L,N,Q action
-    class C,D,H,M,O decision
+    class B,E,F,G,I,J,K,L,N,Q,V,W action
+    class C,D,H,M,O,U decision
 ```
 
 ### Phase one: planning
 
 1.0 Create task. You describe what you want. The main session decides whether it warrants a task. When the change is small, low-risk, and settled, it recommends fixing it directly instead. It always asks you before creating a task.
 
-1.1 Align requirements. The main session asks in rounds along a design tree, covering goal, scope, constraints, acceptance, UI and test-first applicability, key decisions, and edge cases. It lists all open questions each round. Conclusions go into `prd.md`. For tasks that need a new visual solution, the mode is confirmed explicitly as required, existing, or none; it is never inferred from the title. The ui-designer is dispatched only once the UI needs are stable, and the PRD content and key design preview are confirmed in the same round. Once no grey area remains, the main session presents the PRD for your confirmation. This is the first confirmation and a hard gate before implementation.
+1.1 Align requirements. The main session asks in rounds along a design tree, covering goal, scope, constraints, acceptance, UI and test-first applicability, key decisions, and edge cases. It lists all open questions each round. Conclusions go into `prd.md`. For tasks that need a new visual solution, the mode is confirmed explicitly as required, existing, or none; it is never inferred from the title. Once the text requirements are stable, the ui-designer is dispatched to produce the design. This happens before PRD confirmation, inside Phase 1.1, and is not a separate phase. Once no grey area remains, the main session presents the PRD content and key design preview together for your confirmation. This is the first confirmation and a hard gate before implementation.
 
 1.2 Research, optional. When code or technical investigation is needed, the researcher appears and writes findings to `research/`.
 
@@ -323,16 +320,11 @@ Invoking is simple. Say the trigger phrase, such as "scan packages", "configure 
 
 One note. CASE design, task continuation, and plan migration run through the workflow contract. They have no separate skill.
 
-### Design artifacts, CASE v2, and manual evidence
+### Design artifacts
 
-The UI Designer writes only `design/authoring/` inputs (Design JSX, designNotes, local assets). `workloom_design` first writes a complete snapshot into `design/versions/<revision>/`, then atomically replaces the single `design/manifest.json` pointer, and finally materializes stable views (`design/ui.fig`, `design.md`, `previews/`, `tokens/`, `assets/`) from that snapshot. When a user edits `.fig` out of band in the desktop app, the main session adopts the change as a new revision; executor roles never read the out-of-band change directly.
+workloom uses OpenPencil to generate design drafts locally. The files live under the task's `design/` directory: an editable `.fig`, a manifest, notes, previews, and design tokens. No cloud service or third-party account is involved.
 
-After upgrading to CASE v2, an existing project still holds v1 template copies. The first Checker dispatch is refused with a hint to run `workloom init`. Init refreshes the copies by content comparison before dispatch; there is no implicit migration.
-
-Manual evidence is never marked passed by machine tests:
-
-- AC4: after the user edits in the desktop app, the main session adopts the change and records the edited screenshot plus the SDK read-back result.
-- AC11: after archiving, open the archived `design/ui.fig` in the desktop app and record that it opens with resolvable manifest references.
+For manual acceptance, open `design/ui.fig` in the official OpenPencil desktop app. After a user edits and saves in the desktop app, the main session adopts the change as a new revision. Once the task is archived, the archived design draft can still be opened in the desktop app.
 
 ## Configuration
 
