@@ -27,7 +27,7 @@ import {
 } from './case-structure.ts'
 import { DEFAULT_THRESHOLD } from '../workspace/config-defaults.ts'
 import { loadConfig } from '../workspace/config-load.ts'
-import { listCaseChangedFiles, listCaseChangedLines, taskDirectory, worktreeDirectory } from './case-scope.ts'
+import { listCaseChangedFiles, listCaseChangedLines, readStoredChangedLines, taskDirectory, worktreeDirectory } from './case-scope.ts'
 import {
   buildFormatHints,
   computeDiffCoverage,
@@ -423,6 +423,11 @@ export function evaluateCaseOutcomeGate(
   const threshold = coverageConfig?.coverage.threshold ?? DEFAULT_THRESHOLD
   let changedLines = options.changedLines ?? null
   let linesErr: Error | null = null
+  // 优先读取 CASE 执行时已存快照：归档在合并之后，git 差集基准已变化，
+  // 已存快照是真实改动行的稳定来源；缺失或损坏再回退现场重算。
+  if (changedLines === null) {
+    changedLines = readStoredChangedLines(taskDir)
+  }
   if (changedLines === null) {
     const extracted = listCaseChangedLines(root, task)
     linesErr = extracted[0]

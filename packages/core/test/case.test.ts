@@ -14,7 +14,7 @@ import {
   evaluateCaseExecutionGate,
   evaluateCaseOutcomeGate,
 } from '../src/task/case-gates.ts'
-import { listCaseChangedLines } from '../src/task/case-scope.ts'
+import { listCaseChangedLines, readStoredChangedLines } from '../src/task/case-scope.ts'
 import { inspectPlanDoc } from '../src/task/prd-structure.ts'
 import { archiveTask, checkTask } from '../src/task/task-ops.ts'
 import { evaluateGuard, readTaskView, toTaskView } from '../src/task/state/index.ts'
@@ -347,6 +347,62 @@ test('listCaseChangedLines 三点口径、无分支回退与无效 ref（.worklo
     })
     assert.ok(refErr)
     assert.equal(refChanged, null)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('readStoredChangedLines 读取已存快照并过滤 .workloom，缺失/损坏/格式错/空对象按约定回退', () => {
+  const root = mkdtempSync(join(tmpdir(), 'workloom-stored-lines-'))
+  const taskDir = join(root, '.workloom', REL)
+  mkdirSync(join(taskDir, 'coverage'), { recursive: true })
+  const file = join(taskDir, 'coverage', 'changed-lines.json')
+  try {
+    // 文件缺失 → null（回退现场重算）
+    assert.equal(readStoredChangedLines(taskDir), null)
+    // 合法：转 Map 且与 listCaseChangedLines 一致过滤 .workloom/
+    writeFileSync(
+      file,
+      JSON.stringify({
+        'src/a.js': [{ start: 1, end: 2 }],
+        '.workloom/tasks/x/prd.md': [{ start: 1, end: 1 }],
+      }),
+    )
+    const stored = readStoredChangedLines(taskDir)
+    assert.deepEqual(stored.get('src/a.js'), [{ start: 1, end: 2 }])
+    assert.equal(stored.has('.workloom/tasks/x/prd.md'), false)
+    // 空对象 → 空 Map（CASE 阶段无改动行）
+    writeFileSync(file, '{}\n')
+    const empty = readStoredChangedLines(taskDir)
+    assert.ok(empty !== null && empty.size === 0)
+    // 损坏 JSON → null
+    writeFileSync(file, '{ not json')
+    assert.equal(readStoredChangedLines(taskDir), null)
+    // 格式错（值非数组）→ null
+    writeFileSync(file, JSON.stringify({ 'src/a.js': 'nope' }))
+    assert.equal(readStoredChangedLines(taskDir), null)
+    // range 非数字 → null
+    writeFileSync(file, JSON.stringify({ 'src/a.js': [{ start: '1', end: 2 }] }))
+    assert.equal(readStoredChangedLines(taskDir), null)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('RESULT 核验在已合并场景读取已存 changed-lines 快照而非现场重算', () => {
+  const { root, taskDir } = makeRoot()
+  try {
+    // 已存快照：src/a.js 第 1-20 行（与 lcov/RESULT 对齐）。root 非 git 仓库，
+    // 现场重算会报 git 错误——修复前出现 git_changed_lines，修复后读快照通过。
+    writeFileSync(
+      join(taskDir, 'coverage', 'changed-lines.json'),
+      JSON.stringify({ 'src/a.js': [{ start: 1, end: 20 }] }),
+    )
+    writeArtifacts(taskDir, validCase(), validResult(validCase()))
+    const task = makeTask()
+    // 不传 changedLines，强制走「读已存快照」路径。
+    const options = { changedFiles: ['src/a.js', 'docs/guide.md'] }
+    assert.deepEqual(evaluateCaseOutcomeGate(root, REL, task, options), [])
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

@@ -27,3 +27,14 @@ export declare function listCaseChangedFiles(root: string, task: TaskRecord): [E
  * @returns {[Error | null, Map<string, ChangedLineRange[]> | null]} git 错误或变更行
  */
 export declare function listCaseChangedLines(root: string, task: TaskRecord): [Error | null, Map<string, ChangedLineRange[]> | null];
+/**
+ * 读取 CASE 执行时已存入 coverage/changed-lines.json 的改动行快照。
+ *
+ * 设计意图：归档发生在任务分支合并之后，rebase 模式下 base 与 HEAD 已一致，
+ * 按 git 差集现场重算会得到空集合；已存快照是 CASE 通过时的真实改动行，
+ * 是归档核验唯一稳定的来源。文件缺失、损坏或格式不符返回 null（调用方回退
+ * 现场重算），空对象返回空 Map（表示 CASE 阶段无改动行）。
+ * @param taskDir 任务目录绝对路径
+ * @returns 改动行 Map（过滤 .workloom/，与 listCaseChangedLines 一致），或 null
+ */
+export declare function readStoredChangedLines(taskDir: string): Map<string, ChangedLineRange[]> | null;

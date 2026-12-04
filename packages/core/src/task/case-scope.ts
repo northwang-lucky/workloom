@@ -6,7 +6,8 @@
  *   「代码改动的实际范围」——worktree 优先目录与 gitChangedFilesSync 封装；
  * - 无变更时由结果校验回退到 SR 声明范围（消费方决定）。
  */
-import { resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 
 import { gitChangedFilesSync, gitDiffChangedLines } from '../workspace/git-query.ts'
 import { insideWorkloom } from '../workspace/locate.js'
@@ -66,6 +67,48 @@ export function listCaseChangedLines(
     filtered.set(file, ranges)
   }
   return [null, filtered]
+}
+
+/** 已存改动行快照相对任务目录的路径（CASE 执行时写入，归档核验读取）。 */
+const STORED_CHANGED_LINES_REL = join('coverage', 'changed-lines.json')
+
+/**
+ * 读取 CASE 执行时已存入 coverage/changed-lines.json 的改动行快照。
+ *
+ * 设计意图：归档发生在任务分支合并之后，rebase 模式下 base 与 HEAD 已一致，
+ * 按 git 差集现场重算会得到空集合；已存快照是 CASE 通过时的真实改动行，
+ * 是归档核验唯一稳定的来源。文件缺失、损坏或格式不符返回 null（调用方回退
+ * 现场重算），空对象返回空 Map（表示 CASE 阶段无改动行）。
+ * @param taskDir 任务目录绝对路径
+ * @returns 改动行 Map（过滤 .workloom/，与 listCaseChangedLines 一致），或 null
+ */
+export function readStoredChangedLines(taskDir: string): Map<string, ChangedLineRange[]> | null {
+  let raw: string
+  try {
+    raw = readFileSync(join(taskDir, STORED_CHANGED_LINES_REL), 'utf8')
+  } catch {
+    return null
+  }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return null
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+  const out = new Map<string, ChangedLineRange[]>()
+  for (const [file, ranges] of Object.entries(parsed as Record<string, unknown>)) {
+    if (!Array.isArray(ranges)) return null
+    for (const range of ranges) {
+      if (range === null || typeof range !== 'object') return null
+      const r = range as Record<string, unknown>
+      if (typeof r.start !== 'number' || typeof r.end !== 'number') return null
+    }
+    // .workloom/ 元数据不属源码分母，与 listCaseChangedLines 同口径过滤。
+    if (file.startsWith('.workloom/')) continue
+    out.set(file, ranges as ChangedLineRange[])
+  }
+  return out
 }
 
 
