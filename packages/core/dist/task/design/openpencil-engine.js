@@ -132,8 +132,12 @@ export async function createOpenPencilEngine() {
                     ...(node.componentId !== undefined ? { componentId: String(node.componentId) } : {}),
                     ...(node.width !== undefined ? { width: Number(node.width) } : {}),
                     ...(node.height !== undefined ? { height: Number(node.height) } : {}),
-                    ...(node.characters !== undefined
-                        ? { characters: String(node.characters) }
+                    // JSX 与 .fig 来源的 TEXT 文本都在 node.text；characters 仅作旧来源兜底。
+                    ...((node.text ?? node.characters) !== undefined
+                        ? {
+                            characters: String(node.text ??
+                                node.characters),
+                        }
                         : {}),
                 };
             }

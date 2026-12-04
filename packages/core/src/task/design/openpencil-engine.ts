@@ -300,8 +300,14 @@ export async function createOpenPencilEngine(): Promise<OpenPencilEngine> {
           ...(node.componentId !== undefined ? { componentId: String(node.componentId) } : {}),
           ...(node.width !== undefined ? { width: Number(node.width) } : {}),
           ...(node.height !== undefined ? { height: Number(node.height) } : {}),
-          ...((node as { characters?: unknown }).characters !== undefined
-            ? { characters: String((node as { characters?: unknown }).characters) }
+          // JSX 与 .fig 来源的 TEXT 文本都在 node.text；characters 仅作旧来源兜底。
+          ...(((node as { text?: unknown }).text ?? (node as { characters?: unknown }).characters) !== undefined
+            ? {
+                characters: String(
+                  (node as { text?: unknown }).text ??
+                    (node as { characters?: unknown }).characters,
+                ),
+              }
             : {}),
         }
       } catch (error) {

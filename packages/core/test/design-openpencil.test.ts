@@ -242,3 +242,31 @@ test('AC10 无 CLI：PATH 中不存在 openpencil', () => {
   assert.notEqual(probe.status, 0, 'openpencil CLI must not be on PATH')
   assertNoNetwork()
 })
+
+test('inspect getNode 读回 TEXT 文本（含中文），.fig 往返后仍可读', async () => {
+  const engine = await offlineEngine()
+  const out = mkdtempSync(join(tmpdir(), 'workloom-op-text-'))
+  try {
+    const graph = engine.createGraph('dark')
+    const page = engine.addPage(graph, 'Text Probe')
+    const rendered = await engine.renderJSX(
+      graph,
+      `return <Text name="Title" size={24} font="${FIXTURE_FONT_FAMILY}">中文标题 English</Text>`,
+      page.id,
+    )
+    engine.applyLayout(graph)
+    const root = rendered[0]
+    assert.ok(root)
+    const before = engine.getNode(graph, root.id)
+    assert.equal(before.characters, '中文标题 English')
+
+    const figPath = join(out, 'text.fig')
+    await engine.writeFig(graph, figPath)
+    const reopened = await engine.readFig(figPath)
+    const after = engine.getNode(reopened, root.id)
+    assert.equal(after.characters, '中文标题 English')
+    assertNoNetwork()
+  } finally {
+    rmSync(out, { recursive: true, force: true })
+  }
+})
