@@ -19,7 +19,7 @@ Walk the fixed root nodes in order and branch dynamically underneath them:
 3. **Environment constraints** — platform, dependencies, performance, conventions, runtime.
 4. **Observable acceptance** — the criteria an observer can use to tell done from not-done.
 5. **UI and test-first applicability** — whether frontend UI presentation applies (read the UI axes reference and record a `## UI Design` section in prd.md when it does, declaring one design mode: required, existing, or none), and whether implementation requires test-first delivery (read the test-first reference and confirm the seams when it does).
-6. **Key decisions** — the technical decisions that affect scope, acceptance, risk, external interfaces, or irreversible cost.
+6. **Key decisions** — unresolved user-observable behavior, scope boundaries, external contracts, and irreversible product costs; implementation means stay with the Developer.
 7. **Edge cases, failure paths and alternatives** — the paths that make happy-path acceptance wrong, and the rejected alternatives worth recording.
 8. **Convergence confirmation** — the check that the frontier is empty and the record is ready to confirm.
 
@@ -27,7 +27,18 @@ Walk the fixed root nodes in order and branch dynamically underneath them:
 
 Work the tree in **rounds**. The **frontier** is every node whose prerequisites are settled: the questions you can ask now without guessing. Each round asks the whole frontier as one numbered batch (workflow questioning rules: user's language, options outside the question text, no interactive question tool), and merges questions that are highly related when answering one answers the other. After every user answer, recompute the frontier: new branches mean another round. Never declare convergence just because the user answered the current batch.
 
-Every decision node gets your **recommendation with the reasoning** in the same round, so the user is choosing between an informed default and an explicit alternative — never answering an open-ended prompt alone.
+Every admitted decision node gets your **recommendation with the reasoning** in the same round, so the user is choosing between an informed default and an explicit alternative — never answering an open-ended prompt alone.
+
+## Question admission
+
+Before a node enters the user-question frontier, apply these gates in order:
+
+1. **Inherited answer** — check the parent PRD, confirmed task documents, and explicit user constraints. Apply an existing answer and cite its source; do not ask for it again.
+2. **Observable consequence** — require different answers to change what the user can do, see, or rely on, or to change scope, an external contract, or irreversible product cost. The Source line states the concrete consequence: with one option the user gets X; with the other the user gets Y.
+3. **Decision ownership** — the user owns product tradeoffs; the agent owns implementation means. Investigate facts and choose reasonable defaults for internal details.
+4. **Ready now** — ask only when the node's prerequisites are settled.
+
+Timing constants, random-number algorithms, data structures, API shape, and test naming stay with the Developer unless they change an admitted outcome. Easier testing, cleaner code, or generic implementation risk alone does not make a user question.
 
 Present every question with the same visual template so a long batch stays skimmable:
 
@@ -48,7 +59,7 @@ The Source line must be self-contained: it states the conflict or constraint in 
 
 **Fact nodes** are investigated by you — file, LSP, and web retrieval — only when a decision is blocked on a fact. Deep implementation research is not Phase 1.1 work: it belongs to Phase 1.2's Researcher after the PRD converges.
 
-**Technical decision boundary**: only decisions that affect scope, acceptance, risk, external interfaces, or irreversible cost enter the alignment. Purely internal implementation choices are deferred to the Developer.
+**Technical decision boundary**: the Question admission gates decide whether a technical topic belongs in the user batch; otherwise it is a Developer choice.
 
 For implementation work, plan authoring follows convergence at Phase 1.3/1.4 (the plan is required for every full implementation task); read `references/plan-authoring.md` before writing: the plan meets the prescriptive bar — every step anchored to a concrete file and symbol, with its Edit carrying the five protocol fields in order (Input, Output, Preconditions, Procedure, Failure) as structured pseudocode — before 1.4 presents it.
 
@@ -58,7 +69,7 @@ Write every settled conclusion into the task's `prd.md` incrementally. The full-
 
 Organize Requirements by capability or behavior and number them R1, R2, ... (each a single decidable statement); never stack entries in Q&A order or transcribe per-round replies as standalone requirement items. Number Acceptance Criteria as AC1, AC2, ... (each citing the R items it covers and carrying its verification method — a runnable command or an observable action plus expected result); the plan's steps later declare the AC numbers they cover, keeping the prd → plan → review → check chain traceable by number. Give every fact one primary home section and cross-reference it elsewhere instead of re-summarizing it. Record unresolved questions directly in `## Risks and Open Questions` — the main session decides convergence from that content, and no HTML marker exists anywhere in the flow.
 
-`## Alignment Decisions` records only the decisions that affect scope, acceptance, risk, or external interfaces:
+`## Alignment Decisions` records only the decisions that change user-observable behavior, scope, an external contract, or irreversible product cost:
 
 - the key choices and their recommended alternatives,
 - rejected options and why,
@@ -81,7 +92,7 @@ The order is fixed:
 
 `workloom_task_align` runs only in the main session — the PRD/PLAN content confirmations are user decisions, never a subagent one. If prd.md changes after the confirm, the record is not invalidated automatically: when the user proposes the change themselves, that message is the change confirmation — update the affected documents and re-run `action=confirm` to refresh the record, then continue without asking again; when you discover a blocker, a scope change, or an acceptance-baseline change yourself, re-enter alignment focused on the changed area, recompute the full frontier, and batch the questions to the user before touching the documents.
 
-**Autonomy** changes who records the confirmations: `workloom_task_autonomy` switches the level (`manual`, `semi`, `auto`; task creation accepts the same values). `manual` (default) keeps both content confirmations human. `semi` keeps the PRD confirmation human and lets the PLAN confirmation be auto-recorded once the plan review track is clean. `auto` records both content confirmations automatically: drive the design tree to full recommendation convergence — every decision node's recommendation and reasoning is the recorded outcome — then run `action=confirm`; the tool writes the credential with `source: auto` and the autonomy snapshot, so the confirmation origin stays auditable and distinguishable from a human confirmation. The review gates stay: `readyToConfirm` true still precedes any confirmation, and the plan-review-clean guard applies at every autonomy level.
+**Autonomy** changes who records the confirmations: `workloom_task_autonomy` switches the level (`manual`, `semi`, `auto`; task creation accepts the same values). `manual` (default) keeps both content confirmations human. `semi` keeps the PRD confirmation human and lets the PLAN confirmation be auto-recorded once the plan review track is clean. `auto` records both content confirmations automatically: drive the design tree to full recommendation convergence — every admitted decision node's recommendation and reasoning is the recorded outcome — then run `action=confirm`; the tool writes the credential with `source: auto` and the autonomy snapshot, so the confirmation origin stays auditable and distinguishable from a human confirmation. The review gates stay: `readyToConfirm` true still precedes any confirmation, and the plan-review-clean guard applies at every autonomy level.
 
 ## Boundaries
 

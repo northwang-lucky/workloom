@@ -33,7 +33,7 @@ Every task enters Phase 1.1 alignment automatically at creation — nothing asks
 
 The design tree uses a fixed root family that you walk in order and branch dynamically underneath: Goal and value → Scope and non-goals → Environment constraints → Observable acceptance → UI and test-first applicability → Key decisions → Edge cases, failure paths and alternatives → Convergence confirmation.
 
-Each round covers the full current frontier: every open node is asked once per round as one numbered batch (questioning rules below), and highly related questions are merged when answering one answers the other. Every decision node comes with a recommendation and its reasoning; the user picks per option and you record the outcome. Fact nodes are investigated by you in Phase 1.1 (file/web/LSP retrieval) only when a decision is blocked on them; deep implementation research stays in Phase 1.2. Only technical decisions that affect scope, acceptance, risk, external interfaces, or irreversible cost enter the alignment; purely internal choices are implementation details for the Developer.
+Each round covers the full current frontier: every open node is asked once per round as one numbered batch (questioning rules below), and highly related questions are merged when answering one answers the other. Every admitted decision node comes with a recommendation and its reasoning; the user picks per option and you record the outcome. Fact nodes are investigated by you in Phase 1.1 (file/web/LSP retrieval) only when a decision is blocked on them; deep implementation research stays in Phase 1.2. Question admission is outcome-first: apply inherited answers from parent PRDs and confirmed documents; ask only when different answers change user-observable behavior, scope, an external contract, or irreversible product cost. The Source line states that concrete consequence. Implementation means — timing constants, algorithms, data structures, API shape, and test naming — stay with the Developer unless they change an admitted outcome.
 
 Frontend UI presentation nodes consult the UI axes reference bundled with `workloom-alignment` (references/ui-design) and record decidable UI requirements in a `## UI Design` section of prd.md. The section declares exactly one design mode: `required` for new pages, layouts, complex components or a new visual language; `existing` with a source that covers every visual decision; or `none` with a reason why no new design is needed. The runtime never infers the mode from the task title. Dispatch the UI Designer only after the goal, scope, pages, layout, visual style, states and target sizes are stable; design feedback goes back into prd.md until the two agree. The user confirms the PRD content and the key design preview together in the same confirmation — there is no third fixed content confirmation. Implementation tasks that need test-first delivery consult the test-first seam reference (references/test-first) and put the confirmed seams into prd.md acceptance criteria. Both references load only when their node applies; the workloom-openpencil skill loads when the UI Designer works on the design.
 
@@ -47,6 +47,7 @@ Every question across the workflow — design-tree questions and exploratory que
 2. Keep the options out of the question text: the question states only what is being asked, and the options follow as a separate numbered list.
 3. Never use an interactive question tool (ask_user_question and equivalents); pose questions as plain text output on any runtime.
 4. Never ask one question at a time: once per stage, list every open question identified so far as one numbered batch, and let the user answer them freely, in any order and any subset.
+5. Ask about user-observable outcomes and product tradeoffs, not implementation means; apply inherited answers and state the observable consequence before asking.
 
 Completion criteria (hard gate): the aligned requirements have no grey areas — every requirement is decidable, unambiguously worded, the frontier holds no open assumptions — and the PRD content confirmation is recorded via `workloom_task_align` (`target=prd`, `action=confirm`) right after its review returns `readyToConfirm` true for the finalized prd.md.
 
@@ -148,6 +149,7 @@ Questioning (always-on):
 2. Keep the options out of the question text: the question states only what is being asked, and the options follow as a separate numbered list.
 3. Never use an interactive question tool (ask_user_question and equivalents); pose questions as plain text output on any runtime.
 4. Never ask one question at a time: once per stage, list every open question identified so far as one numbered batch, and let the user answer them freely, in any order and any subset.
+5. Ask about user-observable outcomes and product tradeoffs, not implementation means; apply inherited answers and state the observable consequence before asking.
 
 Dispatch (always-on):
 

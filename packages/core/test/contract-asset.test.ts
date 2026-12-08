@@ -203,14 +203,16 @@ test('契约 v20 1.1 含 design tree 固定根节点族、frontier 批次、推�
   assert.ok(alignBody.includes('deep implementation research stays in Phase 1.2'), '缺 1.2 边界')
 })
 
-test('契约 v25 1.1 含技术决策边界、固定小节、增量写入与收敛顺序（无开放节点标记）', () => {
+test('契约 v25 1.1 含结果优先的问题准入、固定小节、增量写入与收敛顺序（无开放节点标记）', () => {
   const [err, contract] = parseContract(readFileSync(assetPath, 'utf8'))
   assert.equal(err, null)
   const alignBody = contract.steps.find((step) => step.id === '1.1').body
   assert.ok(
-    alignBody.includes('affect scope, acceptance, risk, external interfaces, or irreversible cost'),
-    '缺技术决策进入 alignment 的边界（范围/验收/风险/外部接口/不可逆成本）',
+    alignBody.includes('user-observable behavior, scope, an external contract, or irreversible product cost'),
+    '缺问题准入的结果边界（用户可观察行为/范围/外部承诺/不可逆产品成本）',
   )
+  assert.ok(alignBody.includes('apply inherited answers from parent PRDs and confirmed documents'), '缺继承已有决策规则')
+  assert.ok(alignBody.includes('The Source line states that concrete consequence'), '缺 Source 可观察结果规则')
   assert.ok(alignBody.includes('Alignment Decisions keep the key choices with their rationale'), '缺 Alignment Decisions 小节约定')
   // 固定小节集合：完整任务十一小节 + 适用时 UI Design，不适用显式 none/not applicable
   assert.ok(alignBody.includes('fixed section set'), '缺固定小节集合约定')
