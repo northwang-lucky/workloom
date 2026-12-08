@@ -3,8 +3,8 @@
  *
  * 设计意图：
  * - parseSkillFrontmatter：极简 front-matter 解析器（本地纯函数，不引 yaml），
- *   只认 name/description/whenToUse 三个键（未知键如 license/source 忽略，
- *   兼容 vendored skills），name/description 必填，缺任一返回 err；
+ *   只认 name/description/whenToUse/disable-model-invocation 四个键（未知键如
+ *   license/source 忽略，兼容 vendored skills），name/description 必填，缺任一返回 err；
  * - registerSkills：把 assets 包内 SKILL_ASSETS 清单列出的 SKILL.md 注册进
  *   ctx.skills（清单为计数单一来源；自有 workloom skills + vendored mattpocock
  *   skills）；任一 skill 缺失/解析失败/注册抛错都只 console.warn 跳过，
@@ -15,18 +15,20 @@
  *   运行时由宿主注入（plugin.ts 的 inject 已声明硬依赖）。
  */
 import type { Context } from '@deepseek-ai/cordis';
+import type { SkillInvocationPolicy } from '@deepseek-ai/dsh-skill';
 /** 解析出的 skill front-matter（body 为分隔符后正文，trim 后）。 */
 export interface ParsedSkillFrontmatter {
     name: string;
     description: string;
     whenToUse?: string;
+    invocation?: SkillInvocationPolicy;
     body: string;
 }
 /**
  * 解析 skill 文档的极简 front-matter（本地纯函数，不引 yaml 依赖）。
  * 文档必须以 --- 开头、第二个 --- 结束；逐行 key: value，只认
- * name/description/whenToUse（未知键忽略，兼容 vendored 的 license/source），
- * name/description 必填，缺任一返回 err。
+ * name/description/whenToUse/disable-model-invocation（未知键忽略，兼容 vendored 的
+ * license/source），name/description 必填，缺任一返回 err。
  * @param markdownText 文档全文
  * @returns [err, parsed]：坏文档返回 err，parsed 为 null
  */

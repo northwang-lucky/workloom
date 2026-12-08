@@ -88,6 +88,49 @@ Body.
   assert.equal(parsed.body, 'Body.')
 })
 
+test('disable-model-invocation: true 解析为仅用户可调用', () => {
+  const doc = `---
+name: handoff
+description: Compact the current conversation.
+disable-model-invocation: true
+---
+
+Body.
+`
+  const [err, parsed] = parseSkillFrontmatter(doc)
+  assert.equal(err, null)
+  assert.deepEqual(parsed.invocation, { modelInvocable: false, userInvocable: true })
+})
+
+test('disable-model-invocation: false 保持默认调用策略', () => {
+  const doc = `---
+name: demo-skill
+description: A demo skill.
+disable-model-invocation: false
+---
+
+Body.
+`
+  const [err, parsed] = parseSkillFrontmatter(doc)
+  assert.equal(err, null)
+  assert.equal(parsed.invocation, undefined)
+})
+
+test('disable-model-invocation 非布尔值报错', () => {
+  const doc = `---
+name: demo-skill
+description: A demo skill.
+disable-model-invocation: yes
+---
+
+Body.
+`
+  const [err, parsed] = parseSkillFrontmatter(doc)
+  assert.ok(err)
+  assert.match(err.message, /disable-model-invocation/)
+  assert.equal(parsed, null)
+})
+
 test('缺失 name 报错', () => {
   const [err, parsed] = parseSkillFrontmatter('---\ndescription: only description\n---\nbody')
   assert.ok(err)
@@ -142,17 +185,23 @@ test('workloom_step exec 缺失时视为深度 0：返回契约原文', async ()
   assert.ok(text.startsWith('## 1.1 '), 'missing exec.agent must fall back to depth 0')
 })
 
-/** 注册 skills（读真实 resources）并返回捕获的 skill 名单（自有效清单契约）。 */
-function setupSkills() {
+/** 注册 skills（读真实 resources）并返回捕获的 skill 定义（自有效清单契约）。 */
+function setupSkillDefinitions() {
   const registered = []
   const ctx = { skills: { register: (def) => { registered.push(def); return () => {} } } }
   registerSkills(ctx)
-  return registered.map((def) => def.name)
+  return registered
 }
 
-test('skill 清单契约：注册 finish/alignment/openpencil/update-spec/packages-scan/config-edit/migrate-to-sop + generic tdd/writing-for-agents，不含已退役五个 skill', () => {
+/** 注册 skills（读真实 resources）并返回捕获的 skill 名单。 */
+function setupSkills() {
+  return setupSkillDefinitions().map((def) => def.name)
+}
+
+test('skill 清单契约：注册 workloom skills + generic tdd/writing-for-agents/handoff，不含已退役 skill', () => {
   const names = setupSkills()
   assert.deepEqual(names.sort(), [
+    'handoff',
     'tdd',
     'workloom-alignment',
     'workloom-config-edit',
@@ -170,6 +219,22 @@ test('skill 清单契约：注册 finish/alignment/openpencil/update-spec/packag
   assert.ok(!names.includes('workloom-continue'), 'continue 退役')
   assert.ok(!names.includes('workloom-migrate-plan'), 'migrate-plan 退役')
   assert.ok(!names.includes('grilling'), 'grilling 退役')
+})
+
+test('handoff 资产可解析且注册时保留仅用户调用', () => {
+  const rel = 'third-party/mattpocock-skills/handoff/SKILL.md'
+  const text = readResourceText(rel)
+  assert.ok(text !== null, `${rel} must be a committed resource`)
+  const [err, parsed] = parseSkillFrontmatter(text)
+  assert.equal(err, null)
+  assert.equal(parsed.name, 'handoff')
+  assert.deepEqual(parsed.invocation, { modelInvocable: false, userInvocable: true })
+  assert.match(parsed.body, /temporary directory/)
+  assert.match(parsed.body, /suggested skills/)
+
+  const definition = setupSkillDefinitions().find((item) => item.name === 'handoff')
+  assert.ok(definition, 'handoff must be registered')
+  assert.deepEqual(definition.invocation, { modelInvocable: false, userInvocable: true })
 })
 
 test('workloom-finish 资产可解析：收尾五步 + taskPath 必填指引', () => {

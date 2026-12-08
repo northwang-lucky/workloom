@@ -1,0 +1,7 @@
+# workloom: agent metadata for Claude Code/Codex; DSH/Pi adapters do not consume it, kept as-is for upstream diff sync
+# source: https://github.com/mattpocock/skills (MIT, Copyright 2026 Matt Pocock)
+interface:
+  display_name: "Handoff"
+  short_description: "Compact a conversation into a handoff"
+policy:
+  allow_implicit_invocation: false

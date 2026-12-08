@@ -3,8 +3,8 @@
  *
  * 设计意图：
  * - parseSkillFrontmatter：极简 front-matter 解析器（本地纯函数，不引 yaml），
- *   只认 name/description/whenToUse 三个键（未知键如 license/source 忽略，
- *   兼容 vendored skills），name/description 必填，缺任一返回 err；
+ *   只认 name/description/whenToUse/disable-model-invocation 四个键（未知键如
+ *   license/source 忽略，兼容 vendored skills），name/description 必填，缺任一返回 err；
  * - registerSkills：把 assets 包内 SKILL_ASSETS 清单列出的 SKILL.md 注册进
  *   ctx.skills（清单为计数单一来源；自有 workloom skills + vendored mattpocock
  *   skills）；任一 skill 缺失/解析失败/注册抛错都只 console.warn 跳过，
@@ -16,6 +16,7 @@
  */
 
 import type { Context } from '@deepseek-ai/cordis'
+import type { SkillInvocationPolicy } from '@deepseek-ai/dsh-skill'
 import type { ToolRunContext } from '@deepseek-ai/dsh-tools'
 import { delegationDepthOf } from '@deepseek-ai/dsh-subagent'
 
@@ -40,7 +41,8 @@ const ERR_PREFIX = 'workloom skill'
 const FRONT_MATTER_DELIMITER = '---'
 
 /** 允许的 front-matter 键（其余键忽略，兼容 vendored skills 的 license/source）。 */
-const ALLOWED_KEYS = new Set(['name', 'description', 'whenToUse'])
+const DISABLE_MODEL_INVOCATION_KEY = 'disable-model-invocation'
+const ALLOWED_KEYS = new Set(['name', 'description', 'whenToUse', DISABLE_MODEL_INVOCATION_KEY])
 
 /** 必填键（缺失任一 → 解析失败）。 */
 const REQUIRED_KEYS = ['name', 'description'] as const
@@ -53,6 +55,7 @@ export interface ParsedSkillFrontmatter {
   name: string
   description: string
   whenToUse?: string
+  invocation?: SkillInvocationPolicy
   body: string
 }
 
@@ -76,8 +79,8 @@ function toError(value: unknown): Error {
 /**
  * 解析 skill 文档的极简 front-matter（本地纯函数，不引 yaml 依赖）。
  * 文档必须以 --- 开头、第二个 --- 结束；逐行 key: value，只认
- * name/description/whenToUse（未知键忽略，兼容 vendored 的 license/source），
- * name/description 必填，缺任一返回 err。
+ * name/description/whenToUse/disable-model-invocation（未知键忽略，兼容 vendored 的
+ * license/source），name/description 必填，缺任一返回 err。
  * @param markdownText 文档全文
  * @returns [err, parsed]：坏文档返回 err，parsed 为 null
  */
@@ -125,10 +128,23 @@ function parseSkillFrontmatterInternal(markdownText: string): ParsedSkillFrontma
     }
   }
   const whenToUse = record['whenToUse']
+  const disableModelInvocation = record[DISABLE_MODEL_INVOCATION_KEY]
+  if (
+    disableModelInvocation !== undefined &&
+    disableModelInvocation !== 'true' &&
+    disableModelInvocation !== 'false'
+  ) {
+    throw new Error(`${ERR_PREFIX}: ${DISABLE_MODEL_INVOCATION_KEY} must be true or false`)
+  }
+  const invocation: SkillInvocationPolicy | undefined =
+    disableModelInvocation === 'true'
+      ? { modelInvocable: false, userInvocable: true }
+      : undefined
   return {
     name: record['name'] ?? '',
     description: record['description'] ?? '',
     ...(whenToUse !== undefined && whenToUse !== '' ? { whenToUse } : {}),
+    ...(invocation !== undefined ? { invocation } : {}),
     body: lines
       .slice(endIndex + 1)
       .join('\n')
@@ -161,6 +177,7 @@ export function registerSkills(ctx: Context): void {
         name: parsed.name,
         description: parsed.description,
         ...(parsed.whenToUse !== undefined ? { whenToUse: parsed.whenToUse } : {}),
+        ...(parsed.invocation !== undefined ? { invocation: parsed.invocation } : {}),
         content: parsed.body,
         source: 'runtime',
         resourceBase: { kind: 'directory', path: resourceDirOf(rel) },

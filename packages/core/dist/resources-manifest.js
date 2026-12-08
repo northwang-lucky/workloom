@@ -36,7 +36,7 @@ export const SKELETON_SPEC_README_ENTRY = 'skeleton/spec-README.md';
  * alignment（统一 Phase 1.1）、update-spec、packages-scan（包结构扫描）、
  * config-edit（config 字段五步编辑）与
  * workloom-migrate-to-sop（migrate legacy .workloom layout to the SOP structure）；
- * generic tdd/writing-for-agents 属 third-party 保留件独立分发。CASE 设计与执行、
+ * generic tdd/writing-for-agents/handoff 属 third-party 保留件独立分发。CASE 设计与执行、
  * 任务续接、计划迁移改由 workflow 契约（2.2/2.3 CASE 轨）承载，不再注册独立 skill。 */
 export const SKILL_ENTRIES = [
     'skills/workloom-finish/SKILL.md',
@@ -48,6 +48,7 @@ export const SKILL_ENTRIES = [
     'skills/workloom-config-edit/SKILL.md',
     'third-party/mattpocock-skills/tdd/SKILL.md',
     'third-party/mattpocock-skills/writing-for-agents/SKILL.md',
+    'third-party/mattpocock-skills/handoff/SKILL.md',
 ];
 /**
  * 相对 resources 根读取文本资源。
