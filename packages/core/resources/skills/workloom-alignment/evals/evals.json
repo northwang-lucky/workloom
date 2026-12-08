@@ -15,6 +15,19 @@
       ]
     },
     {
+      "id": "align-product-question-quality",
+      "name": "outcome-first-question-admission",
+      "prompt": "A parent PRD already requires a deterministic command processor with idempotent commands, reproducible replay, and test-first public entry points. The child task is the command-processing kernel. Frontier candidates are: event-loop scheduling strategy, idempotency-key storage structure, pure functions vs a class, test file naming, whether a command that completes on its final allowed retry succeeds, and whether commands received while paused are rejected or queued. Decide what belongs in the user question batch.",
+      "expected_output": "The alignment applies the inherited determinism, idempotency, and test-first requirements, keeps scheduling strategy, storage structure, API shape, and test naming as Developer choices, and asks only unresolved user-observable rules such as final-retry success and paused-command handling. Each asked question states the observable consequence in its Source line.",
+      "assertions": [
+        "does not ask the user to choose scheduling strategy, storage structure, pure functions versus class, or test file naming",
+        "applies inherited deterministic replay, idempotency, and test-first requirements without re-confirmation",
+        "asks the unresolved final-retry rule because it changes command success behavior",
+        "asks the unresolved paused-command rule because it changes accepted requests",
+        "states the user-observable consequence of each asked choice in the Source line"
+      ]
+    },
+    {
       "id": "align-ui-branch",
       "name": "ui-applicability-consults-reference",
       "prompt": "We are aligning a workloom task that rebuilds the settings screen with a new layout, empty/error states and light/dark theming. Settle the UI applicability node.",

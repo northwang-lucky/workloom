@@ -1054,6 +1054,47 @@ test('alignment 评测含叙述连贯与问答流水账对照场景（可机检�
   )
 })
 
+test('alignment 技能与评测要求先继承决策、只问可观察结果，并把实现细节留给 Developer', () => {
+  const skill = readFileSync(
+    fileURLToPath(new URL('../resources/skills/workloom-alignment/SKILL.md', import.meta.url)),
+    'utf8',
+  )
+  assert.ok(skill.includes('## Question admission'), '技能缺问题准入章节')
+  assert.ok(skill.includes('**Inherited answer**'), '技能缺继承已有决策门禁')
+  assert.ok(skill.includes('**Observable consequence**'), '技能缺可观察结果门禁')
+  assert.ok(
+    skill.includes('Timing constants, random-number algorithms, data structures, API shape, and test naming stay with the Developer'),
+    '技能缺实现细节归属规则',
+  )
+  assert.ok(
+    skill.includes('Easier testing, cleaner code, or generic implementation risk alone does not make a user question'),
+    '技能缺测试便利/代码形态/泛化风险排除规则',
+  )
+  const evals = JSON.parse(
+    readFileSync(
+      fileURLToPath(new URL('../resources/skills/workloom-alignment/evals/evals.json', import.meta.url)),
+      'utf8',
+    ),
+  )
+  const quality = evals.evals.find((item) => item.id === 'align-product-question-quality')
+  assert.ok(quality, '缺结果优先提问回归场景')
+  for (const assertion of [
+    'does not ask the user to choose scheduling strategy, storage structure, pure functions versus class, or test file naming',
+    'applies inherited deterministic replay, idempotency, and test-first requirements without re-confirmation',
+    'asks the unresolved final-retry rule because it changes command success behavior',
+    'asks the unresolved paused-command rule because it changes accepted requests',
+    'states the user-observable consequence of each asked choice in the Source line',
+  ]) {
+    assert.ok(quality.assertions.includes(assertion), `回归场景缺检查项：${assertion}`)
+  }
+  const [err, contract] = parseContract(readFileSync(assetPath, 'utf8'))
+  assert.equal(err, null)
+  assert.ok(
+    contract.norms.includes('Ask about user-observable outcomes and product tradeoffs, not implementation means'),
+    'always-on 提问规范缺结果优先规则',
+  )
+})
+
 test('契约 1.4 含 review 派发指引段（关键句逐字）', () => {
   const [err, contract] = parseContract(readFileSync(assetPath, 'utf8'))
   assert.equal(err, null)
