@@ -2,6 +2,16 @@
 
 本文件记录 workloom 各版本的主要变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
 
+## [1.1.2] - 2026-12-08
+
+### Added
+
+- 新增 `handoff` 三方技能：把当前对话整理成交接文档并写入系统临时目录，供新会话、新模型或同事接续；保留上游仅允许用户主动调用的设置。
+
+### Changed
+
+- README 新增“任务交接”章节，说明上下文快满、更换模型等场景的使用步骤、交接文档内容，以及它与 workloom 任务产物的边界。
+
 ## [1.1.1] - 2026-12-08
 
 ### Added

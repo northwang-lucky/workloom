@@ -1,6 +1,6 @@
 {
   "name": "@workloom-ai/dsh-workloom",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "workloom 的 DeepSeek Harness adapter：profile bundle（命令/注入/skills/executor）",
   "icon": "./icon.svg",
   "license": "MIT",
