@@ -1,0 +1,1078 @@
+{
+  "CHANGELOG.md": [
+    {
+      "start": 5,
+      "end": 19
+    }
+  ],
+  "README.en.md": [
+    {
+      "start": 246,
+      "end": 246
+    },
+    {
+      "start": 270,
+      "end": 270
+    },
+    {
+      "start": 272,
+      "end": 272
+    },
+    {
+      "start": 274,
+      "end": 274
+    }
+  ],
+  "README.md": [
+    {
+      "start": 247,
+      "end": 247
+    },
+    {
+      "start": 271,
+      "end": 271
+    },
+    {
+      "start": 273,
+      "end": 273
+    },
+    {
+      "start": 275,
+      "end": 275
+    }
+  ],
+  "packages/core/dist/injection/surface.d.ts": [
+    {
+      "start": 47,
+      "end": 47
+    },
+    {
+      "start": 53,
+      "end": 53
+    },
+    {
+      "start": 69,
+      "end": 69
+    },
+    {
+      "start": 100,
+      "end": 100
+    },
+    {
+      "start": 107,
+      "end": 112
+    }
+  ],
+  "packages/core/dist/injection/surface.js": [
+    {
+      "start": 47,
+      "end": 47
+    },
+    {
+      "start": 53,
+      "end": 53
+    },
+    {
+      "start": 69,
+      "end": 69
+    },
+    {
+      "start": 100,
+      "end": 100
+    },
+    {
+      "start": 107,
+      "end": 112
+    }
+  ],
+  "packages/core/dist/injection/surface.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/doc-review.d.ts": [
+    {
+      "start": 21,
+      "end": 24
+    },
+    {
+      "start": 51,
+      "end": 52
+    },
+    {
+      "start": 61,
+      "end": 61
+    },
+    {
+      "start": 70,
+      "end": 70
+    },
+    {
+      "start": 72,
+      "end": 73
+    }
+  ],
+  "packages/core/dist/task/doc-review.js": [
+    {
+      "start": 29,
+      "end": 32
+    },
+    {
+      "start": 130,
+      "end": 130
+    },
+    {
+      "start": 134,
+      "end": 143
+    },
+    {
+      "start": 154,
+      "end": 171
+    },
+    {
+      "start": 193,
+      "end": 193
+    },
+    {
+      "start": 211,
+      "end": 213
+    },
+    {
+      "start": 227,
+      "end": 227
+    },
+    {
+      "start": 262,
+      "end": 262
+    },
+    {
+      "start": 285,
+      "end": 286
+    }
+  ],
+  "packages/core/dist/task/doc-review.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/state/confirm.d.ts": [
+    {
+      "start": 2,
+      "end": 2
+    },
+    {
+      "start": 5,
+      "end": 11
+    },
+    {
+      "start": 27,
+      "end": 27
+    },
+    {
+      "start": 51,
+      "end": 61
+    }
+  ],
+  "packages/core/dist/task/state/confirm.js": [
+    {
+      "start": 2,
+      "end": 2
+    },
+    {
+      "start": 5,
+      "end": 11
+    },
+    {
+      "start": 16,
+      "end": 19
+    },
+    {
+      "start": 40,
+      "end": 73
+    },
+    {
+      "start": 76,
+      "end": 76
+    },
+    {
+      "start": 95,
+      "end": 97
+    },
+    {
+      "start": 207,
+      "end": 250
+    }
+  ],
+  "packages/core/dist/task/state/confirm.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/state/guards.js": [
+    {
+      "start": 16,
+      "end": 17
+    },
+    {
+      "start": 24,
+      "end": 24
+    },
+    {
+      "start": 211,
+      "end": 213
+    },
+    {
+      "start": 225,
+      "end": 237
+    },
+    {
+      "start": 239,
+      "end": 240
+    },
+    {
+      "start": 242,
+      "end": 242
+    },
+    {
+      "start": 255,
+      "end": 258
+    },
+    {
+      "start": 263,
+      "end": 266
+    }
+  ],
+  "packages/core/dist/task/state/guards.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/state/index.d.ts": [
+    {
+      "start": 23,
+      "end": 23
+    }
+  ],
+  "packages/core/dist/task/state/index.js": [
+    {
+      "start": 23,
+      "end": 23
+    }
+  ],
+  "packages/core/dist/task/state/index.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/storage/create.js": [
+    {
+      "start": 73,
+      "end": 79
+    },
+    {
+      "start": 145,
+      "end": 146
+    },
+    {
+      "start": 150,
+      "end": 150
+    },
+    {
+      "start": 397,
+      "end": 398
+    }
+  ],
+  "packages/core/dist/task/storage/create.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/storage/index.d.ts": [
+    {
+      "start": 17,
+      "end": 17
+    }
+  ],
+  "packages/core/dist/task/storage/read-write.js": [
+    {
+      "start": 120,
+      "end": 121
+    }
+  ],
+  "packages/core/dist/task/storage/read-write.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/storage/records.d.ts": [
+    {
+      "start": 114,
+      "end": 130
+    },
+    {
+      "start": 230,
+      "end": 231
+    },
+    {
+      "start": 273,
+      "end": 273
+    }
+  ],
+  "packages/core/dist/task/storage/records.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/task-ops.d.ts": [
+    {
+      "start": 65,
+      "end": 65
+    }
+  ],
+  "packages/core/dist/task/task-ops.js": [
+    {
+      "start": 171,
+      "end": 173
+    },
+    {
+      "start": 179,
+      "end": 179
+    },
+    {
+      "start": 182,
+      "end": 182
+    }
+  ],
+  "packages/core/dist/task/task-ops.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/workspace/doctor-check-rules.d.ts": [
+    {
+      "start": 13,
+      "end": 14
+    }
+  ],
+  "packages/core/dist/workspace/doctor-check-rules.js": [
+    {
+      "start": 13,
+      "end": 14
+    },
+    {
+      "start": 29,
+      "end": 29
+    },
+    {
+      "start": 173,
+      "end": 174
+    }
+  ],
+  "packages/core/dist/workspace/doctor-check-rules.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/workspace/doctor-checks.js": [
+    {
+      "start": 15,
+      "end": 16
+    },
+    {
+      "start": 50,
+      "end": 50
+    }
+  ],
+  "packages/core/dist/workspace/doctor-checks.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/resources/skills/workloom-alignment/SKILL.md": [
+    {
+      "start": 9,
+      "end": 9
+    },
+    {
+      "start": 88,
+      "end": 91
+    },
+    {
+      "start": 93,
+      "end": 93
+    },
+    {
+      "start": 95,
+      "end": 95
+    },
+    {
+      "start": 97,
+      "end": 97
+    },
+    {
+      "start": 101,
+      "end": 101
+    },
+    {
+      "start": 107,
+      "end": 107
+    }
+  ],
+  "packages/core/resources/skills/workloom-alignment/evals/evals.json": [
+    {
+      "start": 3,
+      "end": 3
+    },
+    {
+      "start": 70,
+      "end": 70
+    },
+    {
+      "start": 74,
+      "end": 74
+    },
+    {
+      "start": 76,
+      "end": 89
+    }
+  ],
+  "packages/core/resources/skills/workloom-alignment/references/ui-design.md": [
+    {
+      "start": 23,
+      "end": 23
+    }
+  ],
+  "packages/core/resources/workflow/workflow.md": [
+    {
+      "start": 38,
+      "end": 38
+    },
+    {
+      "start": 44,
+      "end": 45
+    },
+    {
+      "start": 54,
+      "end": 54
+    },
+    {
+      "start": 68,
+      "end": 68
+    },
+    {
+      "start": 76,
+      "end": 77
+    },
+    {
+      "start": 136,
+      "end": 136
+    },
+    {
+      "start": 175,
+      "end": 175
+    },
+    {
+      "start": 177,
+      "end": 177
+    }
+  ],
+  "packages/core/src/injection/surface.ts": [
+    {
+      "start": 58,
+      "end": 58
+    },
+    {
+      "start": 68,
+      "end": 68
+    },
+    {
+      "start": 92,
+      "end": 92
+    },
+    {
+      "start": 137,
+      "end": 137
+    },
+    {
+      "start": 145,
+      "end": 145
+    },
+    {
+      "start": 147,
+      "end": 148
+    },
+    {
+      "start": 150,
+      "end": 151
+    },
+    {
+      "start": 153,
+      "end": 153
+    }
+  ],
+  "packages/core/src/task/doc-review.ts": [
+    {
+      "start": 32,
+      "end": 35
+    },
+    {
+      "start": 38,
+      "end": 38
+    },
+    {
+      "start": 41,
+      "end": 41
+    },
+    {
+      "start": 52,
+      "end": 53
+    },
+    {
+      "start": 83,
+      "end": 84
+    },
+    {
+      "start": 94,
+      "end": 94
+    },
+    {
+      "start": 104,
+      "end": 104
+    },
+    {
+      "start": 107,
+      "end": 108
+    },
+    {
+      "start": 280,
+      "end": 281
+    },
+    {
+      "start": 285,
+      "end": 294
+    },
+    {
+      "start": 311,
+      "end": 328
+    },
+    {
+      "start": 351,
+      "end": 351
+    },
+    {
+      "start": 377,
+      "end": 380
+    },
+    {
+      "start": 393,
+      "end": 393
+    },
+    {
+      "start": 435,
+      "end": 435
+    },
+    {
+      "start": 465,
+      "end": 466
+    }
+  ],
+  "packages/core/src/task/state/confirm.ts": [
+    {
+      "start": 2,
+      "end": 2
+    },
+    {
+      "start": 5,
+      "end": 11
+    },
+    {
+      "start": 17,
+      "end": 20
+    },
+    {
+      "start": 58,
+      "end": 93
+    },
+    {
+      "start": 96,
+      "end": 96
+    },
+    {
+      "start": 121,
+      "end": 123
+    },
+    {
+      "start": 242,
+      "end": 293
+    }
+  ],
+  "packages/core/src/task/state/guards.ts": [
+    {
+      "start": 18,
+      "end": 19
+    },
+    {
+      "start": 41,
+      "end": 41
+    },
+    {
+      "start": 43,
+      "end": 43
+    },
+    {
+      "start": 264,
+      "end": 266
+    },
+    {
+      "start": 277,
+      "end": 289
+    },
+    {
+      "start": 291,
+      "end": 293
+    },
+    {
+      "start": 305,
+      "end": 309
+    },
+    {
+      "start": 312,
+      "end": 316
+    }
+  ],
+  "packages/core/src/task/state/index.ts": [
+    {
+      "start": 43,
+      "end": 43
+    }
+  ],
+  "packages/core/src/task/storage/create.ts": [
+    {
+      "start": 119,
+      "end": 125
+    },
+    {
+      "start": 203,
+      "end": 204
+    },
+    {
+      "start": 208,
+      "end": 208
+    },
+    {
+      "start": 492,
+      "end": 493
+    }
+  ],
+  "packages/core/src/task/storage/index.ts": [
+    {
+      "start": 46,
+      "end": 46
+    }
+  ],
+  "packages/core/src/task/storage/read-write.ts": [
+    {
+      "start": 29,
+      "end": 29
+    },
+    {
+      "start": 145,
+      "end": 146
+    }
+  ],
+  "packages/core/src/task/storage/records.ts": [
+    {
+      "start": 153,
+      "end": 170
+    },
+    {
+      "start": 283,
+      "end": 284
+    },
+    {
+      "start": 328,
+      "end": 328
+    }
+  ],
+  "packages/core/src/task/task-ops.ts": [
+    {
+      "start": 167,
+      "end": 167
+    },
+    {
+      "start": 273,
+      "end": 275
+    },
+    {
+      "start": 280,
+      "end": 280
+    },
+    {
+      "start": 284,
+      "end": 284
+    }
+  ],
+  "packages/core/src/workspace/doctor-check-rules.ts": [
+    {
+      "start": 13,
+      "end": 14
+    },
+    {
+      "start": 200,
+      "end": 201
+    }
+  ],
+  "packages/core/src/workspace/doctor-checks.ts": [
+    {
+      "start": 30,
+      "end": 30
+    },
+    {
+      "start": 65,
+      "end": 65
+    }
+  ],
+  "packages/core/test/contract-asset.test.ts": [
+    {
+      "start": 951,
+      "end": 952
+    },
+    {
+      "start": 954,
+      "end": 1014
+    }
+  ],
+  "packages/core/test/design-lifecycle.test.ts": [
+    {
+      "start": 13,
+      "end": 13
+    },
+    {
+      "start": 62,
+      "end": 63
+    },
+    {
+      "start": 88,
+      "end": 107
+    },
+    {
+      "start": 139,
+      "end": 229
+    },
+    {
+      "start": 364,
+      "end": 365
+    },
+    {
+      "start": 437,
+      "end": 437
+    },
+    {
+      "start": 447,
+      "end": 583
+    }
+  ],
+  "packages/core/test/doctor.test.ts": [
+    {
+      "start": 389,
+      "end": 495
+    }
+  ],
+  "packages/core/test/state-machine.test.ts": [
+    {
+      "start": 632,
+      "end": 633
+    },
+    {
+      "start": 672,
+      "end": 673
+    },
+    {
+      "start": 692,
+      "end": 693
+    },
+    {
+      "start": 714,
+      "end": 714
+    },
+    {
+      "start": 717,
+      "end": 718
+    },
+    {
+      "start": 722,
+      "end": 722
+    },
+    {
+      "start": 727,
+      "end": 731
+    }
+  ],
+  "packages/core/test/surface.test.ts": [
+    {
+      "start": 299,
+      "end": 299
+    },
+    {
+      "start": 302,
+      "end": 302
+    },
+    {
+      "start": 316,
+      "end": 316
+    },
+    {
+      "start": 319,
+      "end": 319
+    },
+    {
+      "start": 321,
+      "end": 337
+    }
+  ],
+  "packages/core/test/task-ops.test.ts": [
+    {
+      "start": 104,
+      "end": 105
+    },
+    {
+      "start": 110,
+      "end": 119
+    },
+    {
+      "start": 135,
+      "end": 136
+    },
+    {
+      "start": 151,
+      "end": 151
+    },
+    {
+      "start": 155,
+      "end": 167
+    },
+    {
+      "start": 553,
+      "end": 556
+    },
+    {
+      "start": 730,
+      "end": 733
+    }
+  ],
+  "packages/core/test/task-store.test.ts": [
+    {
+      "start": 104,
+      "end": 105
+    },
+    {
+      "start": 124,
+      "end": 125
+    },
+    {
+      "start": 1806,
+      "end": 1807
+    },
+    {
+      "start": 1825,
+      "end": 1825
+    },
+    {
+      "start": 1835,
+      "end": 1836
+    },
+    {
+      "start": 1902,
+      "end": 1902
+    },
+    {
+      "start": 1926,
+      "end": 1926
+    },
+    {
+      "start": 1948,
+      "end": 1948
+    },
+    {
+      "start": 1977,
+      "end": 1977
+    },
+    {
+      "start": 2017,
+      "end": 2017
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/tasks.js": [
+    {
+      "start": 133,
+      "end": 133
+    },
+    {
+      "start": 368,
+      "end": 369
+    },
+    {
+      "start": 378,
+      "end": 378
+    },
+    {
+      "start": 384,
+      "end": 384
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/tasks.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/dsh-workloom/src/tooling/tasks.ts": [
+    {
+      "start": 166,
+      "end": 166
+    },
+    {
+      "start": 420,
+      "end": 421
+    },
+    {
+      "start": 431,
+      "end": 431
+    },
+    {
+      "start": 438,
+      "end": 439
+    }
+  ],
+  "packages/dsh-workloom/test/skills.test.ts": [
+    {
+      "start": 277,
+      "end": 278
+    },
+    {
+      "start": 295,
+      "end": 310
+    }
+  ],
+  "packages/dsh-workloom/test/tasks.test.ts": [
+    {
+      "start": 132,
+      "end": 132
+    },
+    {
+      "start": 145,
+      "end": 146
+    },
+    {
+      "start": 174,
+      "end": 179
+    },
+    {
+      "start": 283,
+      "end": 286
+    },
+    {
+      "start": 314,
+      "end": 314
+    },
+    {
+      "start": 325,
+      "end": 329
+    }
+  ],
+  "packages/core/coverage/lcov.info": [
+    {
+      "start": 1,
+      "end": 43097
+    }
+  ],
+  "packages/core/dist/task/design/align.d.ts": [
+    {
+      "start": 1,
+      "end": 66
+    }
+  ],
+  "packages/core/dist/task/design/align.js": [
+    {
+      "start": 1,
+      "end": 101
+    }
+  ],
+  "packages/core/dist/task/design/align.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/design/confirmation.d.ts": [
+    {
+      "start": 1,
+      "end": 31
+    }
+  ],
+  "packages/core/dist/task/design/confirmation.js": [
+    {
+      "start": 1,
+      "end": 50
+    }
+  ],
+  "packages/core/dist/task/design/confirmation.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/workspace/doctor-confirm-rules.d.ts": [
+    {
+      "start": 1,
+      "end": 26
+    }
+  ],
+  "packages/core/dist/workspace/doctor-confirm-rules.js": [
+    {
+      "start": 1,
+      "end": 134
+    }
+  ],
+  "packages/core/dist/workspace/doctor-confirm-rules.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/src/task/design/align.ts": [
+    {
+      "start": 1,
+      "end": 161
+    }
+  ],
+  "packages/core/src/task/design/confirmation.ts": [
+    {
+      "start": 1,
+      "end": 64
+    }
+  ],
+  "packages/core/src/workspace/doctor-confirm-rules.ts": [
+    {
+      "start": 1,
+      "end": 204
+    }
+  ],
+  "packages/dsh-workloom/coverage/lcov.info": [
+    {
+      "start": 1,
+      "end": 35784
+    }
+  ]
+}

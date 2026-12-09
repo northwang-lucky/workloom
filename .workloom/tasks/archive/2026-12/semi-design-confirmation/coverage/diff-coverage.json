@@ -1,0 +1,429 @@
+{
+  "files": [
+    {
+      "file": "packages/core/src/injection/surface.ts",
+      "covered": 10,
+      "total": 10,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 58,
+          "end": 58
+        },
+        {
+          "start": 68,
+          "end": 68
+        },
+        {
+          "start": 92,
+          "end": 92
+        },
+        {
+          "start": 137,
+          "end": 137
+        },
+        {
+          "start": 145,
+          "end": 145
+        },
+        {
+          "start": 147,
+          "end": 148
+        },
+        {
+          "start": 150,
+          "end": 151
+        },
+        {
+          "start": 153,
+          "end": 153
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/design/align.ts",
+      "covered": 148,
+      "total": 161,
+      "uncoveredRanges": [
+        {
+          "start": 88,
+          "end": 96
+        },
+        {
+          "start": 144,
+          "end": 145
+        },
+        {
+          "start": 151,
+          "end": 152
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 161
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/design/confirmation.ts",
+      "covered": 64,
+      "total": 64,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 64
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/doc-review.ts",
+      "covered": 53,
+      "total": 53,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 32,
+          "end": 35
+        },
+        {
+          "start": 38,
+          "end": 38
+        },
+        {
+          "start": 41,
+          "end": 41
+        },
+        {
+          "start": 52,
+          "end": 53
+        },
+        {
+          "start": 83,
+          "end": 84
+        },
+        {
+          "start": 94,
+          "end": 94
+        },
+        {
+          "start": 104,
+          "end": 104
+        },
+        {
+          "start": 107,
+          "end": 108
+        },
+        {
+          "start": 280,
+          "end": 281
+        },
+        {
+          "start": 285,
+          "end": 294
+        },
+        {
+          "start": 311,
+          "end": 328
+        },
+        {
+          "start": 351,
+          "end": 351
+        },
+        {
+          "start": 377,
+          "end": 380
+        },
+        {
+          "start": 393,
+          "end": 393
+        },
+        {
+          "start": 435,
+          "end": 435
+        },
+        {
+          "start": 465,
+          "end": 466
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/state/confirm.ts",
+      "covered": 95,
+      "total": 104,
+      "uncoveredRanges": [
+        {
+          "start": 74,
+          "end": 75
+        },
+        {
+          "start": 84,
+          "end": 85
+        },
+        {
+          "start": 263,
+          "end": 267
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 2,
+          "end": 2
+        },
+        {
+          "start": 5,
+          "end": 11
+        },
+        {
+          "start": 17,
+          "end": 20
+        },
+        {
+          "start": 58,
+          "end": 93
+        },
+        {
+          "start": 96,
+          "end": 96
+        },
+        {
+          "start": 121,
+          "end": 123
+        },
+        {
+          "start": 242,
+          "end": 293
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/state/guards.ts",
+      "covered": 33,
+      "total": 33,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 18,
+          "end": 19
+        },
+        {
+          "start": 41,
+          "end": 41
+        },
+        {
+          "start": 43,
+          "end": 43
+        },
+        {
+          "start": 264,
+          "end": 266
+        },
+        {
+          "start": 277,
+          "end": 289
+        },
+        {
+          "start": 291,
+          "end": 293
+        },
+        {
+          "start": 305,
+          "end": 309
+        },
+        {
+          "start": 312,
+          "end": 316
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/state/index.ts",
+      "covered": 1,
+      "total": 1,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 43,
+          "end": 43
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/storage/create.ts",
+      "covered": 12,
+      "total": 12,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 119,
+          "end": 125
+        },
+        {
+          "start": 203,
+          "end": 204
+        },
+        {
+          "start": 208,
+          "end": 208
+        },
+        {
+          "start": 492,
+          "end": 493
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/storage/index.ts",
+      "covered": 1,
+      "total": 1,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 46,
+          "end": 46
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/storage/read-write.ts",
+      "covered": 3,
+      "total": 3,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 29,
+          "end": 29
+        },
+        {
+          "start": 145,
+          "end": 146
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/storage/records.ts",
+      "covered": 21,
+      "total": 21,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 153,
+          "end": 170
+        },
+        {
+          "start": 283,
+          "end": 284
+        },
+        {
+          "start": 328,
+          "end": 328
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/task-ops.ts",
+      "covered": 6,
+      "total": 6,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 167,
+          "end": 167
+        },
+        {
+          "start": 273,
+          "end": 275
+        },
+        {
+          "start": 280,
+          "end": 280
+        },
+        {
+          "start": 284,
+          "end": 284
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/workspace/doctor-check-rules.ts",
+      "covered": 4,
+      "total": 4,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 13,
+          "end": 14
+        },
+        {
+          "start": 200,
+          "end": 201
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/workspace/doctor-checks.ts",
+      "covered": 2,
+      "total": 2,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 30,
+          "end": 30
+        },
+        {
+          "start": 65,
+          "end": 65
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/workspace/doctor-confirm-rules.ts",
+      "covered": 194,
+      "total": 204,
+      "uncoveredRanges": [
+        {
+          "start": 160,
+          "end": 169
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 204
+        }
+      ]
+    },
+    {
+      "file": "packages/dsh-workloom/src/tooling/tasks.ts",
+      "covered": 6,
+      "total": 6,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 166,
+          "end": 166
+        },
+        {
+          "start": 420,
+          "end": 421
+        },
+        {
+          "start": 431,
+          "end": 431
+        },
+        {
+          "start": 438,
+          "end": 439
+        }
+      ]
+    }
+  ],
+  "overall": {
+    "covered": 653,
+    "total": 685
+  },
+  "missingExecutableFiles": [],
+  "format": "lcov"
+}

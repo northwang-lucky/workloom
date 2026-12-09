@@ -1,0 +1,6 @@
+{"_example": "check event log: one JSON object per line; lines without a file field are skipped automatically"}
+{"file": ".workloom/spec/repo/code-style/index.md", "reason": "检查 lint、类型、测试和修改文件诊断要求"}
+{"file": ".workloom/spec/repo/domain-module/index.md", "reason": "核查新确认记录与历史任务读取边界"}
+{"file": ".workloom/spec/repo/deployment/index.md", "reason": "核查 src 与 dist 同步以及标准构建验证"}
+{"file": ".workloom/spec/repo/workflow/index.md", "reason": "核查工作流资源版本仅在结构变化时调整"}
+{"file": ".workloom/tasks/12-09-semi-design-confirmation/research/01-semi-design-confirmation-impact.md", "reason": "按消费者清单核查行为、文档和测试无遗漏"}

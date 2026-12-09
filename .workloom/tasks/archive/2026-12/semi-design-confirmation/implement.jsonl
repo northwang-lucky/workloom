@@ -1,0 +1,7 @@
+{"_example": "implement event log: one JSON object per line; lines without a file field are skipped automatically"}
+{"file": ".workloom/spec/repo/code-style/index.md", "reason": "状态机、存储和测试改动需遵守编码与验证规范"}
+{"file": ".workloom/spec/repo/domain-module/index.md", "reason": "新增设计确认字段需保持旧任务数据可读且不得复用旧字段驱动新门禁"}
+{"file": ".workloom/spec/repo/architecture/index.md", "reason": "核心行为留在 core，插件仅投影工具描述"}
+{"file": ".workloom/spec/repo/language/index.md", "reason": "运行资源使用英文，任务文档和源码注释使用中文"}
+{"file": ".workloom/spec/repo/deployment/index.md", "reason": "源码修改后需同步重建并提交 core 与插件 dist"}
+{"file": ".workloom/tasks/12-09-semi-design-confirmation/research/01-semi-design-confirmation-impact.md", "reason": "提供确认链路、版本守卫、工具文案与测试消费者的完整影响面"}
