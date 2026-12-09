@@ -4,7 +4,7 @@
  * 设计意图：
  * - 存储层只承载 task.json 的物理读写：记录类型与常量（records）、读取与写入
  *   序列化（read-write）、slug 与创建校验（create）、hooks 与列举归档
- *   （list-archive）四个分文件；
+ *   （list-archive）、目录物理删除（delete）五个分文件；
  * - 值域解释与兼容读归 task/state 的 readTaskView 单点；生命周期迁移判断归
  *   状态机与编排层（task-ops）；派发记录与 override 留痕归 dispatch-records；
  * - 本入口只做重导出、承载零实现：task/ 外代码与 task/ 内同级文件一律经本入口
@@ -22,6 +22,7 @@ export {
 } from './read-write.ts'
 export { createTask, formatYearMonth, slugify } from './create.ts'
 export { batchItemError, createTasks } from './create-batch.ts'
+export { removeTaskDirectory } from './delete.ts'
 export type { BatchCreateFailure, BatchCreateTasksResult } from './create-batch.ts'
 export {
   archiveRelPathOf,

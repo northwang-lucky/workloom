@@ -81,3 +81,11 @@ test('契约原文 1.4 拆分后可选逐个或批量创建，且保留 parent �
   assert.match(raw, /Every subtask runs the full lifecycle/, '子任务仍须走完整流程')
   assert.match(raw, /`parent` set to the main task/, '子任务仍须挂在主任务下')
 })
+
+test('契约原文含子任务不可单独归档且 force 不可绕过，并登记删除工具', () => {
+  const raw = readRawWorkflow()
+  assert.match(raw, /A task with a `parent` cannot be archived on its own/, '子任务不得单独归档')
+  assert.match(raw, /`force` cannot bypass the hard guard/, 'force 不得绕过归档硬守卫')
+  assert.match(raw, /workloom_task_batch_delete/, '契约须登记批量删除工具')
+  assert.match(raw, /no recycle bin and no recovery/, '删除须明确不可恢复')
+})

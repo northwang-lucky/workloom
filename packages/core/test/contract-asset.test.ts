@@ -173,6 +173,23 @@ test('契约 v17 锁定「推荐 → 用户确认 → 才创建」与 H1 门禁�
   assert.ok(reviewBody.includes('prd.md has no H1 title'), '1.4 正文缺 H1 门禁措辞')
 })
 
+test('契约 1.4/3.1/norms 说明永久删除与子任务归档硬守卫', () => {
+  const [err, contract] = parseContract(readFileSync(assetPath, 'utf8'))
+  assert.equal(err, null)
+  const body14 = contract.steps.find((step) => step.id === '1.4').body
+  assert.ok(body14.includes('workloom_task_delete'), '1.4 缺单删工具')
+  assert.ok(body14.includes('workloom_task_batch_delete'), '1.4 缺批量删除工具')
+  assert.ok(body14.includes('no recycle bin and no recovery'), '1.4 缺不可恢复说明')
+  assert.ok(body14.includes('`force` is not supported'), '1.4 缺无 force 说明')
+  assert.ok(body14.includes('cannot be archived on its own'), '1.4 缺子任务不可单独归档')
+  const body31 = contract.steps.find((step) => step.id === '3.1').body
+  assert.ok(body31.includes('cannot be archived directly'), '3.1 缺子任务归档拒绝')
+  assert.ok(body31.includes('`force` cannot bypass this hard guard'), '3.1 缺 force 不可绕过')
+  assert.ok(body31.includes('no recycle bin and no recovery'), '3.1 缺删除不可恢复说明')
+  assert.ok(contract.norms.includes('workloom_task_batch_delete'), 'norms 缺批量删除工具')
+  assert.ok(contract.norms.includes('`force` cannot bypass the hard guard'), 'norms 缺硬守卫说明')
+})
+
 test('契约 v20 1.1 含 design tree 固定根节点族、frontier 批次、推荐答案与事实调查规则', () => {
   const [err, contract] = parseContract(readFileSync(assetPath, 'utf8'))
   assert.equal(err, null)

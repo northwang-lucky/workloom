@@ -5,7 +5,8 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -456,13 +457,15 @@ test('batch_create 工具创建两个顶层任务，活跃任务不变且附下�
   }
 })
 
-test('batch_update 工具追加在末尾，schema 只列 taskPath 与六个资料字段', () => {
+test('batch_update 工具在删除工具之前，schema 只列 taskPath 与六个资料字段', () => {
   const { ctx, registered } = makeCtx()
   registerTaskTools(ctx)
   assert.equal(registered[0].name, 'workloom_task_create', 'create 必须仍是首个注册工具')
   const def = registered.find((entry) => entry.name === TOOL_NAMES.taskBatchUpdate)
   assert.ok(def, 'batch update tool must be registered')
-  assert.equal(registered[registered.length - 1].name, TOOL_NAMES.taskBatchUpdate)
+  assert.equal(registered[registered.length - 3].name, TOOL_NAMES.taskBatchUpdate)
+  assert.equal(registered[registered.length - 2].name, TOOL_NAMES.taskDelete)
+  assert.equal(registered[registered.length - 1].name, TOOL_NAMES.taskBatchDelete)
   assert.equal(def.description, TOOL_DESCRIPTIONS.taskBatchUpdate)
   assert.match(def.description, /six allowed fields/)
   assert.match(def.description, /read-only archive/)
@@ -616,6 +619,135 @@ test('batch_create 工具不吞额外字段：core 拒绝并返回 tasks[index] 
     )
     assert.equal(existsSync(join(root, '.workloom', 'tasks')), false)
   } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+/** 删除工具专用根：关闭 worktree 并初始化 git（core 预校验会查询 worktree 列表）。 */
+function makeDeleteRoot() {
+  const root = mkdtempSync(join(tmpdir(), 'workloom-dsh-delete-'))
+  mkdirSync(join(root, '.workloom'))
+  writeFileSync(
+    join(root, '.workloom', 'config.local.json'),
+    JSON.stringify({ worktree: { enabled: false } }),
+  )
+  execFileSync('git', ['init', '-q'], { cwd: root, stdio: 'pipe' })
+  execFileSync('git', ['config', 'user.email', 't@example.com'], { cwd: root, stdio: 'pipe' })
+  execFileSync('git', ['config', 'user.name', 't'], { cwd: root, stdio: 'pipe' })
+  execFileSync('git', ['commit', '--allow-empty', '-q', '-m', 'init'], { cwd: root, stdio: 'pipe' })
+  return root
+}
+
+/** 写入一份可直接读取的 planning 任务记录。 */
+function writePlanningTask(root, taskRelPath, overrides = {}) {
+  const name = taskRelPath.split('/').pop()
+  const record = {
+    id: name,
+    name,
+    title: name,
+    description: '',
+    status: 'planning',
+    priority: 'P2',
+    creator: '',
+    assignee: '',
+    package: null,
+    branch: '',
+    base_branch: '',
+    createdAt: new Date().toISOString(),
+    completedAt: null,
+    parent: null,
+    children: [],
+    scope: '',
+    commit: '',
+    pr_url: '',
+    worktree_path: '',
+    relatedFiles: [],
+    notes: '',
+    meta: {},
+    check: null,
+    case: null,
+    alignment: null,
+    planConfirmation: null,
+    designConfirmation: null,
+    overrides: [],
+    stage: 'planning',
+    dispatches: [],
+    hooks: { after_create: [], after_start: [], after_finish: [], after_archive: [] },
+    ...overrides,
+  }
+  const dir = join(root, '.workloom', taskRelPath)
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(join(dir, 'task.json'), `${JSON.stringify(record, null, 2)}\n`)
+}
+
+test('delete/batch_delete 工具 schema：必填路径、无 force/reason、根 additionalProperties=false', () => {
+  const { ctx, registered } = makeCtx()
+  registerTaskTools(ctx)
+  assert.equal(registered[0].name, 'workloom_task_create')
+  const single = registered.find((entry) => entry.name === TOOL_NAMES.taskDelete)
+  assert.ok(single, 'delete tool must be registered')
+  assert.equal(single.parameters.properties.taskPath.description, PARAM_DESCRIPTIONS.taskPathRequired)
+  assert.deepEqual(single.parameters.required, ['taskPath'])
+  assert.equal(single.parameters.additionalProperties, false)
+  assert.ok(!('force' in single.parameters.properties))
+  assert.ok(!('reason' in single.parameters.properties))
+  const batch = registered.find((entry) => entry.name === TOOL_NAMES.taskBatchDelete)
+  assert.ok(batch, 'batch_delete tool must be registered')
+  assert.equal(batch.parameters.properties.taskPaths.type, 'array')
+  assert.equal(batch.parameters.properties.taskPaths.items.type, 'string')
+  assert.equal(batch.parameters.properties.taskPaths.description, PARAM_DESCRIPTIONS.taskPaths)
+  assert.deepEqual(batch.parameters.required, ['taskPaths'])
+  assert.equal(batch.parameters.additionalProperties, false)
+  assert.ok(!('minItems' in batch.parameters.properties.taskPaths))
+  assert.ok(!('force' in batch.parameters.properties))
+  assert.ok(!('reason' in batch.parameters.properties))
+})
+
+test('delete 工具执行：合法任务返回 core 同形 deleted/failures，非法路径异常透传', async () => {
+  const root = makeDeleteRoot()
+  try {
+    const taskPath = 'tasks/12-09-gone'
+    writePlanningTask(root, taskPath)
+    const { ctx, registered } = makeCtx()
+    registerTaskTools(ctx)
+    const def = registered.find((entry) => entry.name === TOOL_NAMES.taskDelete)
+    const exec = { agent: makeAgent(root), signal: new AbortController().signal }
+    const result = await def.execute({ taskPath }, exec)
+    assert.deepEqual(result, { deleted: [{ index: 0, taskPath }], failures: [] })
+    assert.equal(existsSync(join(root, '.workloom', taskPath)), false)
+    await assert.rejects(
+      () => def.execute({ taskPath: 'tasks/archive/2026-12/old' }, exec),
+      /archive tasks cannot be deleted/,
+    )
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('batch_delete 工具执行：运行时部分失败回执与 core 同形', async () => {
+  const root = makeDeleteRoot()
+  const parentPath = 'tasks/12-09-p'
+  const child = 'tasks/12-09-p/subtasks/12-09-c'
+  const other = 'tasks/12-09-other'
+  writePlanningTask(root, parentPath, { children: [child] })
+  writePlanningTask(root, child, { parent: parentPath })
+  writePlanningTask(root, other)
+  // 父目录只读：子目录可删、父 task.json 写回失败，后续项 not attempted。
+  chmodSync(join(root, '.workloom', parentPath), 0o500)
+  try {
+    const { ctx, registered } = makeCtx()
+    registerTaskTools(ctx)
+    const def = registered.find((entry) => entry.name === TOOL_NAMES.taskBatchDelete)
+    const exec = { agent: makeAgent(root), signal: new AbortController().signal }
+    const result = await def.execute({ taskPaths: [child, other] }, exec)
+    assert.deepEqual(result.deleted, [])
+    assert.equal(result.failures.length, 2)
+    assert.equal(result.failures[0].directoryDeleted, true)
+    assert.equal(result.failures[1].reason, 'not attempted')
+    assert.equal(existsSync(join(root, '.workloom', child)), false)
+    assert.equal(existsSync(join(root, '.workloom', other)), true)
+  } finally {
+    chmodSync(join(root, '.workloom', parentPath), 0o700)
     rmSync(root, { recursive: true, force: true })
   }
 })

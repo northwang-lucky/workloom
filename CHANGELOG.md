@@ -6,6 +6,8 @@
 
 ### Added
 
+- 新增 `workloom_task_delete` 与 `workloom_task_batch_delete` 删除工具：只永久删除未开始（status=planning 且 stage 为 aligning/planning）、无子任务、无关联 worktree 的 planning 任务；删除不进回收站、不可恢复，不提供 `force`。删除成功后清理所有指向该任务的会话指针，删除带 `parent` 的子任务时同步移除父 children 中的路径。批量整批预校验，重复路径、批内父子冲突、非法路径或状态在写入前拒绝并返回带 `taskPaths[index]` 的错误；运行时失败按 deleted/failures 如实回执，不承诺跨目录回滚。归档区与其他越界路径一律拒绝。
+- 归档新增 `parent-archive-forbidden` 硬守卫：`parent` 非空的任何阶段任务都不能直接归档，`force` 不可绕过，只能通过父任务级联归档；父级联不调用子任务归档入口，顶层任务与普通父容器仍按既有规则归档。
 - 新增 `workloom_task_batch_update` 批量资料维护工具：仅开放 title、description、priority、assignee、notes、scope 六个资料字段，生命周期、关系、hooks 与确认字段禁止写入；整批预校验后才写入，任一项失败整批零写入并返回带 `updates[index]` 的错误；归档区只读，title 只改任务记录、不同步 prd.md 的 H1。
 - 新增 `workloom_task_batch_create` 批量创建工具：用一组单任务参数一次创建多个 planning 任务；写入前校验整批，任一项非法都整批零写入并返回带 `tasks[index]` 的错误；`parent` 必须已存在，成功后保持当前活跃任务不变。
 - 新增 `task.json.designConfirmation` 设计确认凭据，记录人工确认设计稿的时间、摘要、来源、自治度快照与设计版本；历史任务缺字段时读作 null，不迁移、不从旧 PRD 凭据反推。

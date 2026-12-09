@@ -53,6 +53,8 @@ export type { ExecutePlanReviewMarkParams, ExecutePlanReviewMarkResult, ExecuteT
 export { requireWorkloomCwd, resolveTaskRelPath, executeCreateTask, executeStartTask, executeCheckTask, executeCompleteTask, executeMergeTask, executeFinishTask, executeArchiveTask, executeListTasks, executeSetAutonomy, setAutonomy, } from './task/task-ops.ts';
 export { executeBatchCreateTasks } from './task/batch-create.ts';
 export { executeBatchUpdateTasks } from './task/batch-update.ts';
+export { executeDeleteTask, executeBatchDeleteTasks } from './task/delete.ts';
+export type { ExecuteDeleteTaskParams, ExecuteBatchDeleteTaskParams, ExecuteBatchDeleteTasksResult, } from './task/delete.ts';
 export { lookupWorkflowStep } from './injection/step-lookup.ts';
 export { runDoctor, buildDoctorRelayText } from './workspace/doctor.ts';
 export { ensureSpecTemplates } from './workspace/spec-templates.ts';

@@ -3,7 +3,7 @@
  * 暴露为模型可调工具；参数一律标准 JSON Schema（宿主原样转发 API）。
  *
  * 设计意图：
- * - 十四个工具的编排（cwd 校验、taskPath 解析、core 调用、兜底报错）已下沉
+ * - 十六个工具的编排（cwd 校验、taskPath 解析、core 调用、兜底报错）已下沉
  *   core task-ops，本文件只做宿主投影：从执行上下文提取 cwd/agentId 组装
  *   contextKey，把工具返回投影为 plain object；批量工具只投影参数数组与结果；
  * - 工具名/描述/参数描述/错误前缀改引 core surface 常量，与 core 逐字一致。
@@ -24,6 +24,8 @@ import {
   executeCreateTask,
   executeBatchCreateTasks,
   executeBatchUpdateTasks,
+  executeBatchDeleteTasks,
+  executeDeleteTask,
   executeFinishTask,
   executeListTasks,
   executePlanReviewMark,
@@ -41,8 +43,9 @@ import {
 import { CONTEXT_KEY_PREFIX } from '../constants.ts'
 
 /**
- * 注册十四个任务管理工具（create/start/check/complete/merge/align/case/
- * planreview/finish/archive/list/autonomy/batch_create/batch_update）；批量注册追加在现有工具之后。
+ * 注册十六个任务管理工具（create/start/check/complete/merge/align/case/
+ * planreview/finish/archive/list/autonomy/batch_create/batch_update/delete/batch_delete）；
+ * 新工具追加在现有注册之后，保持 registered[0]=create 的既有消费者不变。
  * @param ctx 插件作用域上下文
  */
 export function registerTaskTools(ctx: Context): void {
@@ -364,6 +367,45 @@ export function registerTaskTools(ctx: Context): void {
     output: { schema: { type: 'object', additionalProperties: true }, render: renderTask },
     isConcurrencySafe: () => true,
     execute: (args, exec) => batchUpdateTaskTool(args, exec),
+  })
+
+  // 永久删除追加在最后：保持 create 为首个、批量工具紧随既有注册之后。
+  // 不提供 force/reason：只有未开始任务可删，状态门禁不可绕过。
+  tools.register({
+    name: TOOL_NAMES.taskDelete,
+    description: TOOL_DESCRIPTIONS.taskDelete,
+    parameters: {
+      type: 'object',
+      properties: {
+        taskPath: { type: 'string', description: PARAM_DESCRIPTIONS.taskPathRequired },
+      },
+      required: ['taskPath'],
+      additionalProperties: false,
+    },
+    output: { schema: { type: 'object', additionalProperties: true }, render: renderTask },
+    isConcurrencySafe: () => true,
+    execute: (args, exec) => deleteTaskTool(args, exec),
+  })
+
+  // 宿主 schema 子集不含 minItems：非空与项类型由 core 显式校验并报 taskPaths[index]。
+  tools.register({
+    name: TOOL_NAMES.taskBatchDelete,
+    description: TOOL_DESCRIPTIONS.taskBatchDelete,
+    parameters: {
+      type: 'object',
+      properties: {
+        taskPaths: {
+          type: 'array',
+          description: PARAM_DESCRIPTIONS.taskPaths,
+          items: { type: 'string', description: PARAM_DESCRIPTIONS.taskPathRequired },
+        },
+      },
+      required: ['taskPaths'],
+      additionalProperties: false,
+    },
+    output: { schema: { type: 'object', additionalProperties: true }, render: renderTask },
+    isConcurrencySafe: () => true,
+    execute: (args, exec) => batchDeleteTaskTool(args, exec),
   })
 }
 
@@ -692,5 +734,36 @@ async function batchUpdateTaskTool(args: unknown, exec: ToolRunContext): Promise
     throw err ?? new Error(`${ERR_PREFIX.taskTool}: batch update returned no result`)
   }
   return { updated: result.updated, failures: result.failures }
+}
+
+/**
+ * delete 工具：永久删除未开始任务（taskPath 必填）。结果 deleted/failures 原样投影，
+ * err 非空即抛错交宿主通道；路径与状态门禁全部由 core 重新校验。
+ */
+async function deleteTaskTool(args: unknown, exec: ToolRunContext): Promise<unknown> {
+  const typed = args as Record<string, unknown>
+  const cwd = cwdOf(exec)
+  const [err, result] = await executeDeleteTask(cwd, {
+    taskPath: taskPathOf(typed) ?? '',
+  })
+  if (err !== null || result === null) {
+    throw err ?? new Error(`${ERR_PREFIX.taskTool}: delete returned no result`)
+  }
+  return result
+}
+
+/**
+ * batch_delete 工具：原始 taskPaths 数组透传 core（额外项由 core 拒绝，不静默吞掉），
+ * 整批预校验与运行时回执同 core，err 非空即抛错交宿主通道。
+ */
+async function batchDeleteTaskTool(args: unknown, exec: ToolRunContext): Promise<unknown> {
+  const typed = args as Record<string, unknown>
+  const cwd = cwdOf(exec)
+  const taskPaths = (Array.isArray(typed.taskPaths) ? typed.taskPaths : []) as string[]
+  const [err, result] = await executeBatchDeleteTasks(cwd, { taskPaths })
+  if (err !== null || result === null) {
+    throw err ?? new Error(`${ERR_PREFIX.taskTool}: batch delete returned no result`)
+  }
+  return result
 }
 

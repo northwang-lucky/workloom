@@ -315,6 +315,14 @@ export { executeBatchCreateTasks } from './task/batch-create.ts'
 // 批量资料维护编排（六字段白名单、整批预校验、归档只读）。
 export { executeBatchUpdateTasks } from './task/batch-update.ts'
 
+// 任务永久删除编排（单删/批量共用计划与结果形状；只允许未开始任务）。
+export { executeDeleteTask, executeBatchDeleteTasks } from './task/delete.ts'
+export type {
+  ExecuteDeleteTaskParams,
+  ExecuteBatchDeleteTaskParams,
+  ExecuteBatchDeleteTasksResult,
+} from './task/delete.ts'
+
 export { lookupWorkflowStep } from './injection/step-lookup.ts'
 
 export { runDoctor, buildDoctorRelayText } from './workspace/doctor.ts'

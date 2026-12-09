@@ -85,6 +85,38 @@ test('workloom_task_batch_update 登记在 TOOL_NAMES/描述/snippet/参数描�
   }
 })
 
+test('workloom_task_delete 登记在名字/描述/snippet：永久删除、无恢复、无 force', () => {
+  assert.equal(TOOL_NAMES.taskDelete, 'workloom_task_delete')
+  const description = TOOL_DESCRIPTIONS.taskDelete
+  assert.match(description, /Permanently delete/)
+  assert.match(description, /no recycle bin and no recovery/)
+  assert.match(description, /no children and no worktree/)
+  assert.match(description, /force is not supported/)
+  assert.match(TOOL_SNIPPETS.taskDelete, /workloom_task_delete\(taskPath\)/)
+  assert.ok(!TOOL_SNIPPETS.taskDelete.includes('force?'), 'delete snippet must not offer a force argument')
+})
+
+test('workloom_task_batch_delete 四表对齐：名字/描述/snippet/taskPaths 参数', () => {
+  assert.equal(TOOL_NAMES.taskBatchDelete, 'workloom_task_batch_delete')
+  const description = TOOL_DESCRIPTIONS.taskBatchDelete
+  assert.match(description, /non-empty taskPaths array/)
+  assert.match(description, /pre-validated/i)
+  assert.match(description, /no recycle bin, no recovery and no force/)
+  assert.match(TOOL_SNIPPETS.taskBatchDelete, /workloom_task_batch_delete\(taskPaths\)/)
+  const paths = PARAM_DESCRIPTIONS.taskPaths
+  assert.ok(typeof paths === 'string' && paths !== '', 'taskPaths description must be registered')
+  assert.match(paths, /tasks\/archive\//, 'taskPaths must exclude the archive area')
+  assert.match(paths, /core/, 'taskPaths must say core enforces non-empty')
+})
+
+test('taskArchive 描述与 snippet 明确子任务只能随父级联且 force 不可绕过', () => {
+  assert.match(TOOL_DESCRIPTIONS.taskArchive, /cannot be archived directly/)
+  assert.match(TOOL_DESCRIPTIONS.taskArchive, /force cannot bypass/)
+  assert.match(TOOL_DESCRIPTIONS.taskArchive, /archive the parent task/)
+  assert.match(TOOL_SNIPPETS.taskArchive, /force cannot bypass/)
+  assert.match(TOOL_SNIPPETS.taskArchive, /archive the parent to cascade/)
+})
+
 test('buildErrorRelayText 含命令名与原始错误消息，并要求按用户语言转述', () => {
   const text = buildErrorRelayText(COMMAND_NAMES.doctor, 'workloom command: no active task')
   assert.ok(text.includes(COMMAND_NAMES.doctor), 'relay text must name the command')

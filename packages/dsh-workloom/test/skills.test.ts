@@ -254,6 +254,18 @@ test('workloom-finish 资产可解析：收尾五步 + taskPath 必填指引', (
   assert.match(parsed.body, /bookkeeping commit/)
 })
 
+test('workloom-finish 归档步骤含子任务硬守卫与父级联说明', () => {
+  const doc = readFileSync(
+    new URL('../../core/resources/skills/workloom-finish/SKILL.md', import.meta.url),
+    'utf8',
+  )
+  const [err, parsed] = parseSkillFrontmatter(doc)
+  assert.equal(err, null, 'workloom-finish SKILL.md must parse')
+  assert.match(parsed.body, /non-null `parent` cannot be archived directly/)
+  assert.match(parsed.body, /`force` cannot bypass that hard guard/)
+  assert.match(parsed.body, /archive the parent instead/)
+})
+
 test('workloom-alignment 资产可解析：name/description/whenToUse + 固定小节叙述规则与 references 就位', () => {
   const doc = readFileSync(
     new URL('../../core/resources/skills/workloom-alignment/SKILL.md', import.meta.url),

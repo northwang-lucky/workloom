@@ -19,6 +19,11 @@ import { join } from 'node:path'
 import { markTaskLegacy } from './fixtures/task-artifacts.js'
 
 import { archiveTask } from '../src/task/task-ops.ts'
+import {
+  archiveRelPathOf,
+  moveTaskToArchive,
+  writeTaskRecordToDir,
+} from '../src/task/storage/index.ts'
 import { resolveActiveTask, setActiveTask } from '../src/task/state/index.ts'
 import {
   executeAlignTask,
@@ -1291,8 +1296,17 @@ test('父任务归档级联：子 worktree 先清理、整树入档、子保持 
     })
     const childBRel = childB.taskRelPath
     seedCheckCredential(root, childBRel)
-    const [bArchErr] = await archiveTask(root, { taskRelPath: childBRel, autoCommit: false })
-    assert.equal(bArchErr, null, bArchErr?.message)
+    // 物理夹具：子任务“已单独归档”是守卫禁令前的历史既成事实，直接移动目录并写入
+    // 归档态，不再调用 parent-archive-forbidden 已禁止的子任务归档入口。
+    const childBRecord = readTaskJson(root, childBRel)
+    childBRecord.status = 'completed'
+    childBRecord.stage = 'archived'
+    if (childBRecord.completedAt === null) childBRecord.completedAt = new Date().toISOString()
+    const childBArchiveRel = archiveRelPathOf(childBRecord.name, new Date())
+    const [bMoveErr, childBArchiveDir] = moveTaskToArchive(root, childBRel, childBArchiveRel)
+    assert.equal(bMoveErr, null, bMoveErr?.message)
+    assert.ok(childBArchiveDir)
+    writeTaskRecordToDir(childBArchiveDir, childBRecord)
 
     // 子任务指针就位（级联后应被清理）；father 遗留指针同样应被清理。
     setActiveTask(root, 'dsh_cascade_a_ptr', childARel)

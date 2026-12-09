@@ -10,7 +10,7 @@
  */
 import type { TaskModeValue, TaskStageValue } from './values.ts';
 /** 守卫注册表键值域（守卫函数注册表在 guards.ts）。 */
-export declare const GUARD_KEYS: readonly ["prd-confirmed", "plan-confirmed", "plan-review-clean", "start-ready", "check-ready", "archive-ready", "light-dispatch", "ui-dispatch-ready", "case-approved", "case-execution-ready", "case-outcome-ready", "children-archived", "integration-case-passed", "design-version-ready"];
+export declare const GUARD_KEYS: readonly ["prd-confirmed", "plan-confirmed", "plan-review-clean", "start-ready", "check-ready", "archive-ready", "light-dispatch", "ui-dispatch-ready", "case-approved", "case-execution-ready", "case-outcome-ready", "children-archived", "integration-case-passed", "design-version-ready", "parent-archive-forbidden"];
 /** 守卫键类型。 */
 export type GuardKey = (typeof GUARD_KEYS)[number];
 /** 主线迁移表条目：{mode, from, to, guards}（冻结数组，唯一事实源）。 */
@@ -32,6 +32,8 @@ export interface TaskTransition {
  * 归档出口边（每模式归档前各阶段直达 archived）：保留旧 archiveTask 的逃生
  * 语义——任意在档阶段可归档（archive-ready 拦截无 check 凭据，force 豁免留痕；
  * case-outcome-ready 硬拦 RESULT 不成立），任务做大的出口是做完或归档重建。
+ * 全部归档边另挂 parent-archive-forbidden 硬守卫：带 parent 的子任务只能随父
+ * 级联归档，force 也不放行（父级联不调用子任务归档入口，不受影响）。
  * 轨道值不入本表；守卫实现在 GUARDS 注册表。
  */
 export declare const TRANSITIONS: readonly TaskTransition[];

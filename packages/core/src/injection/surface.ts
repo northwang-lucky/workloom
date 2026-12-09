@@ -24,7 +24,7 @@ export const COMMAND_DESCRIPTIONS = {
     'Run a structured workflow health check (results are handed to the model as JSON)',
 } as const
 
-/** 十七个工具名（十四个任务工具 + executor + 步骤详情 + 设计工具，模型可见）。 */
+/** 十九个工具名（十六个任务工具 + executor + 步骤详情 + 设计工具，模型可见）。 */
 export const TOOL_NAMES = {
   taskCreate: 'workloom_task_create',
   taskBatchCreate: 'workloom_task_batch_create',
@@ -35,6 +35,8 @@ export const TOOL_NAMES = {
   taskMerge: 'workloom_task_merge',
   taskFinish: 'workloom_task_finish',
   taskArchive: 'workloom_task_archive',
+  taskDelete: 'workloom_task_delete',
+  taskBatchDelete: 'workloom_task_batch_delete',
   taskList: 'workloom_task_list',
   taskAlign: 'workloom_task_align',
   taskCase: 'workloom_task_case',
@@ -68,7 +70,11 @@ export const TOOL_DESCRIPTIONS = {
     'Mark the plan review track phase (main-session only): revising enters a revision round after Judger findings (the round counter is recorded); clean records the review as converged with zero findings (required before the PLAN confirmation). The reviewing phase is not marked here — a judger dispatch with purpose plan-review sets it automatically',
   taskFinish: 'Clear the session task pointer for this session (status unchanged)',
   taskArchive:
-    'Archive the task (completed + moved to archive/, optional git auto-commit; requires a recorded check unless force is set)',
+    'Archive the task (completed + moved to archive/, optional git auto-commit; requires a recorded check unless force is set); a task with a parent cannot be archived directly and force cannot bypass this hard guard — archive the parent task instead to cascade all its children',
+  taskDelete:
+    'Permanently delete a not-started planning task (taskPath required, relative to .workloom, under tasks/): the task directory and every pointer to it are removed with no recycle bin and no recovery; the task must have no children and no worktree, and force is not supported; deleting a task with a parent also removes its path from the parent children in the same call',
+  taskBatchDelete:
+    'Permanently delete several not-started planning tasks in one call from a non-empty taskPaths array; every item uses the same rules as workloom_task_delete. The entire batch is pre-validated before any write: duplicate paths, intra-batch parent-child pairs, an invalid path or state, or a worktree fails the whole batch with a tasks[index] error and deletes nothing, leaving parent children and pointers unchanged. Runtime filesystem failures are reported per item in deleted/failures without cross-directory rollback. There is no recycle bin, no recovery and no force',
   taskList: 'List task summaries (optionally filtered by status)',
   taskAutonomy:
     'Set the task autonomy level (manual/semi/auto): manual keeps both PRD and PLAN content confirmations human; semi auto-records the PRD and PLAN confirmations (the PLAN once the plan review track is clean) and requires one human design confirmation for design tasks; auto auto-records both content confirmations and needs no human design confirmation. Auto-recorded confirmations carry an audit trail (source + autonomy snapshot). The switch only affects confirmations that have not happened yet and is logged with a timestamp',
@@ -106,7 +112,11 @@ export const TOOL_SNIPPETS = {
     'workloom_task_planreview(phase, taskPath?) — mark the plan review track revising/clean',
   taskFinish: 'workloom_task_finish(taskPath?) — clear the session task pointer',
   taskArchive:
-    'workloom_task_archive(taskPath, autoCommit?, force?, reason?) — archive the completed task',
+    'workloom_task_archive(taskPath, autoCommit?, force?, reason?) — archive the completed task; a task with a parent cannot be archived directly (force cannot bypass), archive the parent to cascade',
+  taskDelete:
+    'workloom_task_delete(taskPath) — permanently delete a not-started planning task (no recovery, no force)',
+  taskBatchDelete:
+    'workloom_task_batch_delete(taskPaths) — permanently delete several not-started planning tasks after validating the whole batch; no recovery, no force',
   taskList: 'workloom_task_list(status?) — list task summaries',
   taskAutonomy:
     'workloom_task_autonomy(taskPath?, autonomy) — switch the task autonomy level (manual/semi/auto)',
@@ -127,6 +137,11 @@ export const PARAM_DESCRIPTIONS = {
   /** executor 工具的 taskPath 参数（措辞多了 of this session）。 */
   taskPathExecutor:
     'Task directory relative to .workloom; defaults to the active task of this session',
+  /**
+   * batch_delete 的 taskPaths 数组参数（非空、逐项复用单删规则；宿主 schema 无 minItems）。
+   */
+  taskPaths:
+    'Non-empty array of task directory paths relative to .workloom (each starts with tasks/ and is not in tasks/archive/); every item is validated with the same rules as workloom_task_delete before any directory is removed, duplicates and intra-batch parent-child pairs are rejected, and the non-empty check is enforced by core with a tasks[index] error',
   title: 'Task title',
   /**
    * batch_create 的 tasks 数组参数（每项复用单任务字段；整批预校验后才写入，

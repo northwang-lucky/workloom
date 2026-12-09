@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -548,6 +548,73 @@ test('序列守卫：light 无 CASE 轨道，进 checking 被表拒绝，impleme
     assert.equal(okErr, null)
     assert.equal(result.view.stage, 'archived')
     assert.equal(result.view.status, 'completed')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('归档硬守卫：13 条归档边全部挂 parent-archive-forbidden，非归档边不受影响', () => {
+  const archiveEdges = TRANSITIONS.filter((entry) => entry.to === STAGES.ARCHIVED)
+  assert.equal(archiveEdges.length, 13)
+  for (const entry of archiveEdges) {
+    assert.ok(
+      entry.guards.includes('parent-archive-forbidden'),
+      `archive edge missing guard: ${entry.mode}:${entry.from}->${entry.to}`,
+    )
+  }
+  assert.ok(GUARD_KEYS.includes('parent-archive-forbidden'))
+  for (const entry of TRANSITIONS) {
+    if (entry.to === STAGES.ARCHIVED) continue
+    assert.equal(entry.guards.includes('parent-archive-forbidden'), false)
+  }
+})
+
+test('归档硬守卫：parent 非空全阶段拒绝，force 不绕过，目录不移动；顶层仍可归档', () => {
+  const root = makeRoot()
+  try {
+    for (const [status, stage] of [
+      ['planning', 'aligning'],
+      ['planning', 'planning'],
+      ['in_progress', 'implementing'],
+      ['completed', 'completed'],
+    ]) {
+      const rel = `tasks/11-01-child-${stage}`
+      writeTask(root, rel, baseRecord({
+        mode: 'light',
+        status,
+        stage,
+        parent: 'tasks/11-01-father',
+        check: { passedAt: new Date().toISOString(), summary: 'self-check' },
+      }))
+      const [err, result] = migrateTask(root, { taskRelPath: rel, to: 'archived' })
+      assert.ok(err, `expected rejection at ${stage}`)
+      assert.match(err.message, /parent-archive-forbidden/)
+      assert.match(err.message, /archive the parent task to cascade/)
+      assert.equal(result, null)
+      const [forceErr, forceResult] = migrateTask(root, {
+        taskRelPath: rel,
+        to: 'archived',
+        force: true,
+        reason: 'try to bypass parent guard',
+      })
+      assert.ok(forceErr, `force must not bypass at ${stage}`)
+      assert.match(forceErr.message, /hard guards cannot be bypassed/)
+      assert.equal(forceResult, null)
+      assert.equal(existsSync(join(root, '.workloom', rel, 'task.json')), true)
+    }
+    // 顶层无 parent：既有归档规则仍放行。
+    const topRel = 'tasks/11-01-top'
+    writeTask(root, topRel, baseRecord({
+      mode: 'light',
+      status: 'completed',
+      stage: 'completed',
+      parent: null,
+      check: { passedAt: new Date().toISOString(), summary: 'self-check' },
+    }))
+    const [topErr, topResult] = migrateTask(root, { taskRelPath: topRel, to: 'archived' })
+    assert.equal(topErr, null, topErr?.message)
+    assert.ok(topResult)
+    assert.equal(topResult.view.stage, 'archived')
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

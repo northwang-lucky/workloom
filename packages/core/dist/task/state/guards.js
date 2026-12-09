@@ -198,6 +198,15 @@ function isChildArchived(root, childRelPath) {
     return false;
 }
 /**
+ * 子任务禁止单独归档（硬守卫，不可 force）：parent 非空的任务必须随父任务
+ * 级联归档并完成最终验收；父任务级联自身不调用子任务归档入口，不受影响。
+ */
+function guardParentArchiveForbidden(view) {
+    if (view.parent === null)
+        return GUARD_PASS;
+    return guardReject(`task with parent cannot be archived directly (parent: ${view.parent}); archive the parent task to cascade`);
+}
+/**
  * 集成 CASE 通过（parent 归档守卫）：集成 CASE 即父任务自身 CASE——case-design
  * 轮写 case.md、主会话复核后续同会话 execution 轮执行，RESULT passed 即通过。
  * 子任务凭据由 children-archived 传递保证（各子任务自身 check 与 CASE 凭据已在
@@ -291,6 +300,7 @@ export const GUARDS = Object.freeze({
     'children-archived': guardChildrenArchived,
     'integration-case-passed': guardIntegrationCasePassed,
     'design-version-ready': guardDesignVersionReady,
+    'parent-archive-forbidden': guardParentArchiveForbidden,
 });
 /**
  * 可 force 豁免的守卫到 override 审计 gate 的映射（不在表内 = 硬守卫，

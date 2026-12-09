@@ -40,7 +40,7 @@ Completion criteria: `git status` shows no dirty files belonging to this task.
 
 #### 3.1 Archive and record
 
-Load the `workloom-finish` skill: check dirty files → archive the task (`workloom_task_archive`), which requires an explicit `taskPath`. The archive gate still requires a recorded check, which the self-check in 2.2 provides.
+Load the `workloom-finish` skill: check dirty files → archive the task (`workloom_task_archive`), which requires an explicit `taskPath`. The archive gate still requires a recorded check, which the self-check in 2.2 provides. A task with a `parent` cannot be archived directly and `force` cannot bypass the guard; archive its parent instead so the cascade moves the whole tree. Not-started planning tasks can be permanently removed with `workloom_task_delete` — no recycle bin, no recovery, no `force`, and only when the task has no children and no worktree.
 Completion criteria: the task is under `archive/` with `status` `completed`.
 
 [workflow-state:planning]

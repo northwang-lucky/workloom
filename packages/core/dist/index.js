@@ -60,6 +60,8 @@ export { requireWorkloomCwd, resolveTaskRelPath, executeCreateTask, executeStart
 export { executeBatchCreateTasks } from "./task/batch-create.js";
 // 批量资料维护编排（六字段白名单、整批预校验、归档只读）。
 export { executeBatchUpdateTasks } from "./task/batch-update.js";
+// 任务永久删除编排（单删/批量共用计划与结果形状；只允许未开始任务）。
+export { executeDeleteTask, executeBatchDeleteTasks } from "./task/delete.js";
 export { lookupWorkflowStep } from "./injection/step-lookup.js";
 export { runDoctor, buildDoctorRelayText } from "./workspace/doctor.js";
 export { ensureSpecTemplates } from "./workspace/spec-templates.js";

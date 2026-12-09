@@ -25,6 +25,7 @@ export const GUARD_KEYS = Object.freeze([
     'children-archived',
     'integration-case-passed',
     'design-version-ready',
+    'parent-archive-forbidden',
 ]);
 /** 迁移表守卫键列表的冻结辅助（表条目共用，保证 guards 数组不可变）。 */
 function guards(...keys) {
@@ -42,6 +43,8 @@ function guards(...keys) {
  * 归档出口边（每模式归档前各阶段直达 archived）：保留旧 archiveTask 的逃生
  * 语义——任意在档阶段可归档（archive-ready 拦截无 check 凭据，force 豁免留痕；
  * case-outcome-ready 硬拦 RESULT 不成立），任务做大的出口是做完或归档重建。
+ * 全部归档边另挂 parent-archive-forbidden 硬守卫：带 parent 的子任务只能随父
+ * 级联归档，force 也不放行（父级联不调用子任务归档入口，不受影响）。
  * 轨道值不入本表；守卫实现在 GUARDS 注册表。
  */
 export const TRANSITIONS = Object.freeze([
@@ -49,26 +52,26 @@ export const TRANSITIONS = Object.freeze([
     { mode: MODES.STANDARD, from: STAGES.PLANNING, to: STAGES.IMPLEMENTING, guards: guards('prd-confirmed', 'plan-confirmed', 'start-ready', 'design-version-ready') },
     { mode: MODES.STANDARD, from: STAGES.IMPLEMENTING, to: STAGES.CHECKING, guards: guards('case-approved', 'check-ready', 'ui-dispatch-ready', 'case-outcome-ready') },
     { mode: MODES.STANDARD, from: STAGES.CHECKING, to: STAGES.COMPLETED, guards: guards('archive-ready', 'case-outcome-ready') },
-    { mode: MODES.STANDARD, from: STAGES.CHECKING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready') },
-    { mode: MODES.STANDARD, from: STAGES.COMPLETED, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready') },
+    { mode: MODES.STANDARD, from: STAGES.CHECKING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready', 'parent-archive-forbidden') },
+    { mode: MODES.STANDARD, from: STAGES.COMPLETED, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready', 'parent-archive-forbidden') },
     { mode: MODES.STANDARD, from: STAGES.COMPLETED, to: STAGES.IMPLEMENTING, guards: guards() },
-    { mode: MODES.STANDARD, from: STAGES.ALIGNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready') },
-    { mode: MODES.STANDARD, from: STAGES.PLANNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready') },
-    { mode: MODES.STANDARD, from: STAGES.IMPLEMENTING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready') },
+    { mode: MODES.STANDARD, from: STAGES.ALIGNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready', 'parent-archive-forbidden') },
+    { mode: MODES.STANDARD, from: STAGES.PLANNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready', 'parent-archive-forbidden') },
+    { mode: MODES.STANDARD, from: STAGES.IMPLEMENTING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'design-version-ready', 'parent-archive-forbidden') },
     { mode: MODES.LIGHT, from: STAGES.ALIGNING, to: STAGES.PLANNING, guards: guards('prd-confirmed') },
     { mode: MODES.LIGHT, from: STAGES.PLANNING, to: STAGES.IMPLEMENTING, guards: guards('prd-confirmed', 'plan-confirmed', 'start-ready') },
     { mode: MODES.LIGHT, from: STAGES.IMPLEMENTING, to: STAGES.COMPLETED, guards: guards('archive-ready', 'case-outcome-ready') },
-    { mode: MODES.LIGHT, from: STAGES.IMPLEMENTING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready') },
-    { mode: MODES.LIGHT, from: STAGES.COMPLETED, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready') },
+    { mode: MODES.LIGHT, from: STAGES.IMPLEMENTING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'parent-archive-forbidden') },
+    { mode: MODES.LIGHT, from: STAGES.COMPLETED, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'parent-archive-forbidden') },
     { mode: MODES.LIGHT, from: STAGES.COMPLETED, to: STAGES.IMPLEMENTING, guards: guards() },
-    { mode: MODES.LIGHT, from: STAGES.ALIGNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready') },
-    { mode: MODES.LIGHT, from: STAGES.PLANNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready') },
+    { mode: MODES.LIGHT, from: STAGES.ALIGNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'parent-archive-forbidden') },
+    { mode: MODES.LIGHT, from: STAGES.PLANNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'parent-archive-forbidden') },
     { mode: MODES.PARENT, from: STAGES.ALIGNING, to: STAGES.PLANNING, guards: guards('prd-confirmed') },
     { mode: MODES.PARENT, from: STAGES.PLANNING, to: STAGES.ORCHESTRATING, guards: guards('prd-confirmed', 'plan-confirmed', 'start-ready') },
     { mode: MODES.PARENT, from: STAGES.ORCHESTRATING, to: STAGES.INTEGRATING, guards: guards('children-archived') },
-    { mode: MODES.PARENT, from: STAGES.INTEGRATING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'integration-case-passed') },
-    { mode: MODES.PARENT, from: STAGES.ALIGNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready') },
-    { mode: MODES.PARENT, from: STAGES.PLANNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready') },
-    { mode: MODES.PARENT, from: STAGES.ORCHESTRATING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready') },
+    { mode: MODES.PARENT, from: STAGES.INTEGRATING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'integration-case-passed', 'parent-archive-forbidden') },
+    { mode: MODES.PARENT, from: STAGES.ALIGNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'parent-archive-forbidden') },
+    { mode: MODES.PARENT, from: STAGES.PLANNING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'parent-archive-forbidden') },
+    { mode: MODES.PARENT, from: STAGES.ORCHESTRATING, to: STAGES.ARCHIVED, guards: guards('archive-ready', 'case-outcome-ready', 'parent-archive-forbidden') },
 ]);
 //# sourceMappingURL=transitions.js.map
