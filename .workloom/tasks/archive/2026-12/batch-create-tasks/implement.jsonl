@@ -1,0 +1,7 @@
+{"_example": "implement event log: one JSON object per line; lines without a file field are skipped automatically"}
+{"file": ".workloom/spec/repo/code-style/index.md", "reason": "批量预校验、参数封装、消费者红绿清单与验证要求"}
+{"file": ".workloom/spec/repo/architecture/index.md", "reason": "core 持有批量编排，插件仅投影 schema 和结果"}
+{"file": ".workloom/spec/repo/domain-module/index.md", "reason": "复用任务数据布局和现有创建字段默认值"}
+{"file": ".workloom/spec/repo/language/index.md", "reason": "运行资源使用英文，任务文档和注释使用中文"}
+{"file": ".workloom/spec/repo/deployment/index.md", "reason": "源码与双包 dist 同提交重建"}
+{"file": ".workloom/tasks/12-09-batch-create-tasks/research/01-batch-create-impact.md", "reason": "提供创建校验复用、批内冲突、hooks、schema 子集和测试消费者事实"}

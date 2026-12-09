@@ -1,0 +1,462 @@
+{
+  "CHANGELOG.md": [
+    {
+      "start": 9,
+      "end": 9
+    }
+  ],
+  "README.en.md": [
+    {
+      "start": 278,
+      "end": 278
+    }
+  ],
+  "README.md": [
+    {
+      "start": 279,
+      "end": 279
+    }
+  ],
+  "packages/core/dist/index.d.ts": [
+    {
+      "start": 54,
+      "end": 54
+    },
+    {
+      "start": 79,
+      "end": 79
+    }
+  ],
+  "packages/core/dist/index.js": [
+    {
+      "start": 59,
+      "end": 60
+    }
+  ],
+  "packages/core/dist/index.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/injection/surface.d.ts": [
+    {
+      "start": 22,
+      "end": 22
+    },
+    {
+      "start": 25,
+      "end": 25
+    },
+    {
+      "start": 44,
+      "end": 44
+    },
+    {
+      "start": 67,
+      "end": 67
+    },
+    {
+      "start": 92,
+      "end": 96
+    }
+  ],
+  "packages/core/dist/injection/surface.js": [
+    {
+      "start": 22,
+      "end": 22
+    },
+    {
+      "start": 25,
+      "end": 25
+    },
+    {
+      "start": 44,
+      "end": 44
+    },
+    {
+      "start": 67,
+      "end": 67
+    },
+    {
+      "start": 92,
+      "end": 96
+    }
+  ],
+  "packages/core/dist/injection/surface.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/storage/create.d.ts": [
+    {
+      "start": 7,
+      "end": 10
+    },
+    {
+      "start": 14,
+      "end": 14
+    },
+    {
+      "start": 24,
+      "end": 60
+    }
+  ],
+  "packages/core/dist/task/storage/create.js": [
+    {
+      "start": 7,
+      "end": 10
+    },
+    {
+      "start": 286,
+      "end": 288
+    },
+    {
+      "start": 290,
+      "end": 291
+    },
+    {
+      "start": 293,
+      "end": 294
+    },
+    {
+      "start": 297,
+      "end": 297
+    },
+    {
+      "start": 316,
+      "end": 323
+    },
+    {
+      "start": 361,
+      "end": 373
+    },
+    {
+      "start": 388,
+      "end": 407
+    }
+  ],
+  "packages/core/dist/task/storage/create.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/storage/index.d.ts": [
+    {
+      "start": 16,
+      "end": 17
+    }
+  ],
+  "packages/core/dist/task/storage/index.js": [
+    {
+      "start": 16,
+      "end": 16
+    }
+  ],
+  "packages/core/dist/task/storage/index.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/task-ops.d.ts": [
+    {
+      "start": 20,
+      "end": 20
+    },
+    {
+      "start": 82,
+      "end": 88
+    }
+  ],
+  "packages/core/dist/task/task-ops.js": [
+    {
+      "start": 104,
+      "end": 107
+    },
+    {
+      "start": 109,
+      "end": 111
+    },
+    {
+      "start": 118,
+      "end": 118
+    },
+    {
+      "start": 131,
+      "end": 143
+    },
+    {
+      "start": 162,
+      "end": 162
+    }
+  ],
+  "packages/core/dist/task/task-ops.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/resources/workflow/workflow.md": [
+    {
+      "start": 74,
+      "end": 74
+    }
+  ],
+  "packages/core/src/index.ts": [
+    {
+      "start": 312,
+      "end": 314
+    },
+    {
+      "start": 486,
+      "end": 491
+    }
+  ],
+  "packages/core/src/injection/surface.ts": [
+    {
+      "start": 27,
+      "end": 27
+    },
+    {
+      "start": 30,
+      "end": 30
+    },
+    {
+      "start": 50,
+      "end": 51
+    },
+    {
+      "start": 87,
+      "end": 88
+    },
+    {
+      "start": 126,
+      "end": 131
+    }
+  ],
+  "packages/core/src/task/storage/create.ts": [
+    {
+      "start": 7,
+      "end": 10
+    },
+    {
+      "start": 364,
+      "end": 365
+    },
+    {
+      "start": 367,
+      "end": 382
+    },
+    {
+      "start": 386,
+      "end": 391
+    },
+    {
+      "start": 393,
+      "end": 397
+    },
+    {
+      "start": 400,
+      "end": 400
+    },
+    {
+      "start": 422,
+      "end": 429
+    },
+    {
+      "start": 469,
+      "end": 484
+    },
+    {
+      "start": 504,
+      "end": 526
+    }
+  ],
+  "packages/core/src/task/storage/index.ts": [
+    {
+      "start": 24,
+      "end": 25
+    }
+  ],
+  "packages/core/src/task/task-ops.ts": [
+    {
+      "start": 74,
+      "end": 74
+    },
+    {
+      "start": 199,
+      "end": 202
+    },
+    {
+      "start": 204,
+      "end": 206
+    },
+    {
+      "start": 215,
+      "end": 215
+    },
+    {
+      "start": 228,
+      "end": 245
+    },
+    {
+      "start": 263,
+      "end": 263
+    }
+  ],
+  "packages/core/test/contract-asset.test.ts": [
+    {
+      "start": 1335,
+      "end": 1359
+    }
+  ],
+  "packages/core/test/subtask-contract.test.ts": [
+    {
+      "start": 72,
+      "end": 83
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/tasks.d.ts": [
+    {
+      "start": 6,
+      "end": 6
+    },
+    {
+      "start": 8,
+      "end": 8
+    },
+    {
+      "start": 13,
+      "end": 14
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/tasks.js": [
+    {
+      "start": 6,
+      "end": 6
+    },
+    {
+      "start": 8,
+      "end": 8
+    },
+    {
+      "start": 12,
+      "end": 12
+    },
+    {
+      "start": 15,
+      "end": 16
+    },
+    {
+      "start": 247,
+      "end": 289
+    },
+    {
+      "start": 345,
+      "end": 381
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/tasks.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/dsh-workloom/src/tooling/tasks.ts": [
+    {
+      "start": 6,
+      "end": 6
+    },
+    {
+      "start": 8,
+      "end": 8
+    },
+    {
+      "start": 25,
+      "end": 25
+    },
+    {
+      "start": 43,
+      "end": 44
+    },
+    {
+      "start": 287,
+      "end": 330
+    },
+    {
+      "start": 393,
+      "end": 429
+    }
+  ],
+  "packages/dsh-workloom/test/tasks.test.ts": [
+    {
+      "start": 8,
+      "end": 8
+    },
+    {
+      "start": 12,
+      "end": 21
+    },
+    {
+      "start": 384,
+      "end": 540
+    }
+  ],
+  "packages/core/dist/task/batch-create.d.ts": [
+    {
+      "start": 1,
+      "end": 24
+    }
+  ],
+  "packages/core/dist/task/batch-create.js": [
+    {
+      "start": 1,
+      "end": 75
+    }
+  ],
+  "packages/core/dist/task/batch-create.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/task/storage/create-batch.d.ts": [
+    {
+      "start": 1,
+      "end": 24
+    }
+  ],
+  "packages/core/dist/task/storage/create-batch.js": [
+    {
+      "start": 1,
+      "end": 51
+    }
+  ],
+  "packages/core/dist/task/storage/create-batch.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/src/task/batch-create.ts": [
+    {
+      "start": 1,
+      "end": 98
+    }
+  ],
+  "packages/core/src/task/storage/create-batch.ts": [
+    {
+      "start": 1,
+      "end": 68
+    }
+  ],
+  "packages/core/test/batch-create.test.ts": [
+    {
+      "start": 1,
+      "end": 347
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{"_example": "check event log: one JSON object per line; lines without a file field are skipped automatically"}
+{"file": ".workloom/spec/repo/code-style/index.md", "reason": "检查预校验零写入、hooks、活跃指针和全量验证"}
+{"file": ".workloom/spec/repo/domain-module/index.md", "reason": "检查单任务与批量创建的数据布局一致"}
+{"file": ".workloom/spec/repo/deployment/index.md", "reason": "检查构建产物与源码同步"}
+{"file": ".workloom/tasks/12-09-batch-create-tasks/research/01-batch-create-impact.md", "reason": "按完整消费者清单核查批量创建行为与文档"}

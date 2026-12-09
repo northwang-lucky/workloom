@@ -1,0 +1,208 @@
+{
+  "files": [
+    {
+      "file": "packages/core/src/index.ts",
+      "covered": 9,
+      "total": 9,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 312,
+          "end": 314
+        },
+        {
+          "start": 486,
+          "end": 491
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/injection/surface.ts",
+      "covered": 12,
+      "total": 12,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 27,
+          "end": 27
+        },
+        {
+          "start": 30,
+          "end": 30
+        },
+        {
+          "start": 50,
+          "end": 51
+        },
+        {
+          "start": 87,
+          "end": 88
+        },
+        {
+          "start": 126,
+          "end": 131
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/batch-create.ts",
+      "covered": 96,
+      "total": 98,
+      "uncoveredRanges": [
+        {
+          "start": 83,
+          "end": 84
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 98
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/storage/create-batch.ts",
+      "covered": 68,
+      "total": 68,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 68
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/storage/create.ts",
+      "covered": 79,
+      "total": 81,
+      "uncoveredRanges": [
+        {
+          "start": 428,
+          "end": 429
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 7,
+          "end": 10
+        },
+        {
+          "start": 364,
+          "end": 365
+        },
+        {
+          "start": 367,
+          "end": 382
+        },
+        {
+          "start": 386,
+          "end": 391
+        },
+        {
+          "start": 393,
+          "end": 397
+        },
+        {
+          "start": 400,
+          "end": 400
+        },
+        {
+          "start": 422,
+          "end": 429
+        },
+        {
+          "start": 469,
+          "end": 484
+        },
+        {
+          "start": 504,
+          "end": 526
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/storage/index.ts",
+      "covered": 2,
+      "total": 2,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 24,
+          "end": 25
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/task-ops.ts",
+      "covered": 28,
+      "total": 28,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 74,
+          "end": 74
+        },
+        {
+          "start": 199,
+          "end": 202
+        },
+        {
+          "start": 204,
+          "end": 206
+        },
+        {
+          "start": 215,
+          "end": 215
+        },
+        {
+          "start": 228,
+          "end": 245
+        },
+        {
+          "start": 263,
+          "end": 263
+        }
+      ]
+    },
+    {
+      "file": "packages/dsh-workloom/src/tooling/tasks.ts",
+      "covered": 86,
+      "total": 86,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 6,
+          "end": 6
+        },
+        {
+          "start": 8,
+          "end": 8
+        },
+        {
+          "start": 25,
+          "end": 25
+        },
+        {
+          "start": 43,
+          "end": 44
+        },
+        {
+          "start": 287,
+          "end": 330
+        },
+        {
+          "start": 393,
+          "end": 429
+        }
+      ]
+    }
+  ],
+  "overall": {
+    "covered": 380,
+    "total": 384
+  },
+  "missingExecutableFiles": [],
+  "format": "lcov"
+}
