@@ -2,6 +2,21 @@
 
 本文件记录 workloom 各版本的主要变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
 
+## [Unreleased]
+
+### Added
+
+- 新增 `task.json.designConfirmation` 设计确认凭据，记录人工确认设计稿的时间、摘要、来源、自治度快照与设计版本；历史任务缺字段时读作 null，不迁移、不从旧 PRD 凭据反推。
+- `workloom_task_align` 新增 `target=design`（review/confirm）：semi 设计任务先人工确认设计稿，再单独调用 `target=prd` 自动记录 PRD。
+
+### Changed
+
+- 新建任务的默认自治度改为 `semi`；历史任务沿用原值，不迁移既有确认记录与 autonomyLog。
+- semi 档的 PRD 与 PLAN 内容确认改为自动记录；manual 仍保留两道人工内容确认，auto 全自动。
+- semi 设计任务在 PRD 自动记录前必须已有同版人工设计确认；设计改版后旧确认失效，重新确认后才刷新 PRD，切到 auto 也继续比对版本，force 不可绕过。
+- doctor 不再对 semi 任务报告缺失人工 PRD；新流程 semi 自动 PRD 缺设计确认、已有设计确认版本不一致时会给出诊断。
+- 工具说明、工作流契约、对齐技能、评测与 README 中英文同步更新三档自治度语义。
+
 ## [1.1.2] - 2026-12-08
 
 ### Added

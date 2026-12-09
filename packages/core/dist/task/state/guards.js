@@ -13,14 +13,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { EXECUTOR_ROLES } from "../../dispatch/executor-roles.js";
 import { insideWorkloom } from '../../workspace/locate.js';
+import { readDesignConfirmationState } from "../design/confirmation.js";
+import { DESIGN_MODES } from "../design/model.js";
 import { readManifest, readStableViewsPresent } from "../design/manifest.js";
-import { extractUiDesignSection, readDesignDraft } from "../design/prd.js";
 import { evaluateCaseExecutionGate, evaluateCaseOutcomeGate } from "../case-gates.js";
 import { parseJsonlEntries } from "../jsonl.js";
 import { PRD_MISSING, PRD_STRUCTURE_CODES, inspectPlanDoc, inspectPrdStructure, splitSectionBodies, } from "../prd-structure.js";
 import { FILE_NAMES, findArchivedTaskPath, readTaskFileOrNull, readTaskRecord } from "../storage/index.js";
 import { ALIGNMENT_MISSING, FRONTEND_DISPATCH_MISSING, LIGHT_DISPATCH_REJECT_TEXT, LIGHT_START_SECTION, OVERRIDE_GATES, PLAN_CONFIRM_MISSING_TEXT, UI_DESIGN_SECTION, UI_NOT_APPLICABLE_PREFIXES, } from "./audit.js";
-import { CASE_PHASES, MODES, PLAN_REVIEW_PHASES } from "./values.js";
+import { AUTONOMY, CASE_PHASES, MODES, PLAN_REVIEW_PHASES } from "./values.js";
 /** 守卫通过（共享常量）。 */
 const GUARD_PASS = [null, null];
 /**
@@ -207,8 +208,9 @@ function guardIntegrationCasePassed(view, ctx) {
 }
 /**
  * 设计版本硬守卫（不可 force）：设计任务（manifest 存在）要求 stable views 已物化、
- * ownerSession 规则成立，且 PRD/PLAN 的 typed designRevision 与当前 manifest 一致；
- * 已有 check 凭据时也必须与之一致。非设计任务零变化。
+ * ownerSession 规则成立，PRD/PLAN 的 typed designRevision 与当前 manifest 一致；
+ * 当前 semi 设计任务还要求人工设计确认存在；已有非空设计确认在任何自治度下都
+ * 继续比对其版本（semi 确认后切 auto 仍受改版保护）。非设计任务零变化。
  */
 function guardDesignVersionReady(view, ctx) {
     let taskDir;
@@ -220,21 +222,24 @@ function guardDesignVersionReady(view, ctx) {
     catch {
         return GUARD_PASS;
     }
+    // 设计态统一由共享读取口投影；prd 不可读时沿用既有 fail-open 行为。
+    let state = null;
+    try {
+        const prd = readFileSync(join(taskDir, 'prd.md'), 'utf8');
+        state = readDesignConfirmationState(prd, taskDir);
+    }
+    catch {
+        // 无草稿判定依据：继续既有 manifest/凭据比对。
+    }
+    const draft = state?.draft;
+    const designTask = draft !== null &&
+        draft !== undefined &&
+        (draft.mode === DESIGN_MODES.REQUIRED || draft.mode === DESIGN_MODES.EXISTING);
     if (manifest === null) {
-        // 没有 manifest 也可能是尚无设计产物的 required/existing 任务：读 PRD 草稿判定。
-        let prd;
-        try {
-            prd = readFileSync(join(taskDir, 'prd.md'), 'utf8');
-        }
-        catch {
+        // 没有 manifest 也可能是尚无设计产物的 required/existing 任务：按草稿判定。
+        if (!designTask)
             return GUARD_PASS;
-        }
-        if (extractUiDesignSection(prd) === null)
-            return GUARD_PASS;
-        const draft = readDesignDraft(prd).draft;
-        if (draft === null || (draft.mode !== 'required' && draft.mode !== 'existing'))
-            return GUARD_PASS;
-        return guardReject(`design manifest is missing for design mode "${draft.mode}"`);
+        return guardReject(`design manifest is missing for design mode "${draft?.mode}"`);
     }
     if (!readStableViewsPresent(taskDir, manifest) || manifest.paths.snapshot === '') {
         return guardReject('design stable views or immutable snapshot are incomplete');
@@ -247,10 +252,18 @@ function guardDesignVersionReady(view, ctx) {
     else if (manifest.ownerSession !== null) {
         return guardReject('reference design snapshot must not carry an ownerSession');
     }
+    // 当前 semi 设计任务缺设计确认：拒绝且 force 无效（本守卫不在可豁免表内）。
+    if (designTask && view.autonomy === AUTONOMY.SEMI && view.designConfirmation === null) {
+        return guardReject('design confirmation is missing for the semi design task');
+    }
     const credentials = [
         ['PRD', view.alignment?.designRevision],
         ['PLAN', view.planConfirmation?.designRevision],
     ];
+    if (view.designConfirmation !== null) {
+        // 设计确认一旦存在，无论自治度切到哪一档都与当前 manifest 比对版本。
+        credentials.push(['design', view.designConfirmation.designRevision]);
+    }
     for (const [label, revision] of credentials) {
         if (revision !== manifest.revision) {
             return guardReject(`${label} design revision ${String(revision)} does not match manifest revision ${manifest.revision}`);

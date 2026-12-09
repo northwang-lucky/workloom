@@ -296,8 +296,10 @@ test('taskAlign 工具：名称/描述/snippet/参数描述齐全且指向内容
   assert.match(TOOL_DESCRIPTIONS.taskAlign, /action=review/)
   assert.match(TOOL_DESCRIPTIONS.taskAlign, /action=confirm/)
   assert.match(TOOL_DESCRIPTIONS.taskAlign, /target=plan/)
+  assert.match(TOOL_DESCRIPTIONS.taskAlign, /target=design/)
   assert.match(TOOL_SNIPPETS.taskAlign, /workloom_task_align\(action/)
   assert.match(TOOL_SNIPPETS.taskAlign, /target\?/)
+  assert.match(TOOL_SNIPPETS.taskAlign, /PRD\/PLAN\/design/)
   for (const key of ['action', 'target', 'alignmentSummary']) {
     assert.ok(
       typeof PARAM_DESCRIPTIONS[key] === 'string' && PARAM_DESCRIPTIONS[key] !== '',
@@ -311,9 +313,28 @@ test('taskAlign 工具：名称/描述/snippet/参数描述齐全且指向内容
     'expectedPrdHash description must be removed with the hash mechanism',
   )
   assert.match(PARAM_DESCRIPTIONS.action, /confirm records the content confirmation/)
+  assert.match(PARAM_DESCRIPTIONS.action, /PRD\/PLAN\/design/)
   assert.match(PARAM_DESCRIPTIONS.target, /prd \(default\)/)
   assert.match(PARAM_DESCRIPTIONS.target, /requires the PRD confirmation/)
+  assert.match(PARAM_DESCRIPTIONS.target, /design confirms the design preview/)
   assert.match(PARAM_DESCRIPTIONS.alignmentSummary, /content confirmation summary/i)
+  assert.match(PARAM_DESCRIPTIONS.alignmentSummary, /required for manual content confirmations/)
+  assert.match(TOOL_DESCRIPTIONS.taskAutonomy, /human design confirmation/)
+  assert.match(PARAM_DESCRIPTIONS.autonomy, /target=design/)
+})
+
+test('自治度文案：新建默认 semi，缺席 "manual" (default; 旧完整结构', () => {
+  const raw = JSON.stringify([
+    TOOL_DESCRIPTIONS.taskAutonomy,
+    PARAM_DESCRIPTIONS.autonomy,
+    TOOL_SNIPPETS.taskAutonomy,
+    PARAM_DESCRIPTIONS.action,
+    PARAM_DESCRIPTIONS.target,
+    PARAM_DESCRIPTIONS.alignmentSummary,
+  ])
+  // 完整结构缺席断言：历史兼容读的 manual 说明不作豁免。
+  assert.ok(!raw.includes('"manual" (default;'), 'autonomy 文案仍把 manual 写成创建缺省')
+  assert.match(PARAM_DESCRIPTIONS.autonomy, /new tasks default to "semi"/)
 })
 
 test('TASK_CREATE_NOTE 含统一 alignment 行动指引（自动进入、design tree 收敛后确认，不再问 grilling）', () => {

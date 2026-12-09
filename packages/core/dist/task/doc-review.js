@@ -26,8 +26,10 @@ import { findWorkloomRoot, insideWorkloom } from '../workspace/locate.js';
 import { findArchivedTaskPath } from "./storage/index.js";
 import { AUTONOMY, confirmPlan, confirmPrd, readTaskView, recordPlanReview } from "./state/index.js";
 import { ERR_PREFIX } from "../injection/surface.js";
-import { readManifest, readStableViewsPresent } from "./design/manifest.js";
-import { collectConfirmationIssues, extractUiDesignSection, readDesignDraft, } from "./design/prd.js";
+import { confirmDesignAlignment, reviewDesignAlignment } from "./design/align.js";
+import { readDesignConfirmationState } from "./design/confirmation.js";
+import { readManifest } from "./design/manifest.js";
+import { extractUiDesignSection } from "./design/prd.js";
 import { requireWorkloomCwd, resolveTaskRelPath } from "./task-ops.js";
 /** task 目录内 prd/plan 文件名（与 task-storage 数据布局一致）。 */
 const PRD_FILE = 'prd.md';
@@ -125,9 +127,19 @@ function executeAlignInternal(cwd, contextKey, params) {
         throw taskErr ?? new Error(`${ERR_PREFIX.taskTool}: read returned no task: ${taskRelPath}`);
     }
     // target 缺省 prd（兼容旧调用）；非法取值按缺省处理与参数描述口径一致。
-    const target = params.target === 'plan' ? 'plan' : 'prd';
+    const target = params.target === 'plan' ? 'plan' : params.target === 'design' ? 'design' : 'prd';
     if (params.action === 'review') {
         return reviewAlign(root, taskRelPath, task, target);
+    }
+    if (target === 'design') {
+        // design confirm 只走设计确认编排；PRD 由主会话随后独立调用 target=prd 自动记录。
+        return confirmDesignAlignment({
+            root,
+            taskRelPath,
+            view: task,
+            prd: readTaskDocument(root, taskRelPath, PRD_FILE),
+            summary: params.summary,
+        });
     }
     return target === 'plan'
         ? confirmPlanAlign(root, taskRelPath, params, task)
@@ -139,6 +151,24 @@ function executeAlignInternal(cwd, contextKey, params) {
  */
 function reviewAlign(root, taskRelPath, task, target) {
     const prd = readTaskDocument(root, taskRelPath, PRD_FILE);
+    if (target === 'design') {
+        // design review 复用设计态共享读取：结构问题即目标合法性诊断（零写盘）。
+        const snapshot = reviewDesignAlignment({ root, taskRelPath, view: task, prd });
+        return {
+            action: 'review',
+            target,
+            taskRelPath,
+            status: task.status,
+            prd: snapshot.prd,
+            plan: null,
+            structureIssues: snapshot.issues,
+            confirmBlockers: snapshot.confirmBlockers,
+            readyToConfirm: snapshot.readyToConfirm,
+            alignment: task.alignment,
+            planConfirmation: task.planConfirmation,
+            designConfirmation: task.designConfirmation,
+        };
+    }
     const plan = target === 'plan' ? readTaskDocument(root, taskRelPath, PLAN_FILE) : null;
     // PLAN 结构校验以 prd 的 AC 清单为基准：prd 缺失时直接复用 PRD 分类器报缺失。
     const structureIssues = target === 'plan'
@@ -160,6 +190,7 @@ function reviewAlign(root, taskRelPath, task, target) {
         readyToConfirm: structureIssues.length === 0,
         alignment: task.alignment,
         planConfirmation: task.planConfirmation,
+        designConfirmation: task.designConfirmation,
     };
 }
 /**
@@ -177,9 +208,9 @@ function confirmPrdAlign(root, taskRelPath, params, view) {
         throw new Error(`${ERR_PREFIX.taskTool}: confirm rejected: ${PRD_BLOCKERS_PREFIX}\n` +
             blockers.map((blocker) => `- ${blocker}`).join('\n'));
     }
-    // autonomy=auto 自动记录（summary 由状态机注明自动来源）；manual/semi 的 PRD
-    // 确认保持人工，summary 必填非空。
-    const entry = view.autonomy === AUTONOMY.AUTO ? {} : { summary: requireConfirmSummary(params) };
+    // semi/auto 自动记录（summary 由状态机注明自动来源）；manual 保持人工，
+    // summary 必填非空。semi 设计任务的人工设计确认门禁在 confirmPrd 内独立校验。
+    const entry = view.autonomy === AUTONOMY.MANUAL ? { summary: requireConfirmSummary(params) } : {};
     const designRevision = readManifest(insideWorkloom(root, taskRelPath))?.revision;
     if (designRevision !== undefined)
         entry.designRevision = designRevision;
@@ -193,6 +224,7 @@ function confirmPrdAlign(root, taskRelPath, params, view) {
         taskRelPath,
         alignment: saved.alignment,
         planConfirmation: null,
+        designConfirmation: saved.designConfirmation,
     };
 }
 /**
@@ -227,6 +259,7 @@ function confirmPlanAlign(root, taskRelPath, params, view) {
         taskRelPath,
         alignment: null,
         planConfirmation: saved.planConfirmation,
+        designConfirmation: saved.designConfirmation,
     };
 }
 /**
@@ -249,16 +282,8 @@ function requireConfirmSummary(params) {
 function collectDesignConfirmationBlockers(root, taskRelPath, prd) {
     if (extractUiDesignSection(prd) === null)
         return [];
-    const parsed = readDesignDraft(prd);
-    if (parsed.draft === null) {
-        return parsed.issues.map((item) => ({ code: item.code, message: item.message }));
-    }
-    if (parsed.draft.mode !== 'required' && parsed.draft.mode !== 'existing')
-        return [];
-    const taskDir = insideWorkloom(root, taskRelPath);
-    const manifest = readManifest(taskDir);
-    const present = manifest === null ? false : readStableViewsPresent(taskDir, manifest);
-    return collectConfirmationIssues(prd, manifest, present).map((item) => ({
+    // 设计态统一由共享读取口投影，避免此处与 align/守卫各自解析出不同口径。
+    return readDesignConfirmationState(prd, insideWorkloom(root, taskRelPath)).issues.map((item) => ({
         code: item.code,
         message: item.message,
     }));

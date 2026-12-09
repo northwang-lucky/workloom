@@ -1,17 +1,22 @@
 /**
- * state/confirm：PRD 与 PLAN 内容确认迁移（autonomy 决定人工或自动记录）。
+ * state/confirm：PRD、PLAN 与设计确认迁移（autonomy 决定人工或自动记录）。
  *
  * 设计意图：
- * - confirmPrd/confirmPlan 是 workloom_task_align confirm 的窄写口：只落确认
- *   凭据（passedAt/summary/source/autonomy 快照），PRD/PLAN 结构等前置校验归
- *   服务层（doc-review）；校验失败零写入；
- * - autonomy=auto（PLAN 含 semi）自动记录，summary 注明自动来源与人工可区分；
- *   manual 维持人工确认（summary 必填非空，source=user）；
+ * - confirmPrd/confirmPlan/confirmDesign 是内容确认的窄写口：只落确认凭据
+ *   （passedAt/summary/source/autonomy 快照），结构与设计前置校验归服务层
+ *   （doc-review）；校验失败零写入；
+ * - semi/auto 的 PRD 与 PLAN 自动记录，summary 注明自动来源与人工可区分；
+ *   manual 维持人工确认（summary 必填非空，source=user）；设计确认只由 semi
+ *   设计任务的人工调用写入；
+ * - semi 设计任务自动记录 PRD 前必须已有同版人工设计确认（改版后旧确认失效）；
  * - confirmPrd 在 aligning 阶段经迁移表推进到 planning（prd-confirmed 守卫对
  *   已写凭据的内存视图求值）；confirmPlan 前置 PRD 已确认，并硬拦
  *   plan-review-clean 守卫（与 autonomy 无关，不可 force）。
  */
-import { requireProjectRoot, requireTaskRecord, writeTaskRecord } from "../storage/index.js";
+import { insideWorkloom } from '../../workspace/locate.js';
+import { readDesignConfirmationState } from "../design/confirmation.js";
+import { DESIGN_MODES } from "../design/model.js";
+import { readTaskFileOrNull, requireProjectRoot, requireTaskRecord, writeTaskRecord } from "../storage/index.js";
 import { evaluateGuard, GUARDS } from "./guards.js";
 import { findTransitionPath } from "./migrate.js";
 import { AUTONOMY, ERR_PREFIX, STAGES, toError } from "./values.js";
@@ -33,8 +38,42 @@ function buildAutoConfirmSummary(target, autonomy) {
         'no manual confirmation round under this autonomy setting');
 }
 /**
+ * semi 设计任务的 PRD 前置门禁：自动记录 PRD 前必须已有同版人工设计确认。
+ * 卫语句先放行非 semi 任务与非设计任务（mode=none/无 UI Design 小节），
+ * 仅对当前 semi 设计任务比对 manifest 版本、确认存在性与人工来源。
+ */
+function assertSemiDesignConfirmed(root, taskRelPath, view) {
+    if (view.autonomy !== AUTONOMY.SEMI)
+        return;
+    const prd = readTaskFileOrNull(root, taskRelPath, 'prd.md');
+    if (prd === null)
+        return;
+    const state = readDesignConfirmationState(prd, insideWorkloom(root, taskRelPath));
+    const draft = state.draft;
+    if (draft === null)
+        return;
+    if (draft.mode !== DESIGN_MODES.REQUIRED && draft.mode !== DESIGN_MODES.EXISTING)
+        return;
+    const manifest = state.manifest;
+    if (manifest === null) {
+        throw new Error(`${ERR_PREFIX}: semi design task requires a design manifest before PRD confirmation`);
+    }
+    const confirmation = view.designConfirmation;
+    if (confirmation === null) {
+        throw new Error(`${ERR_PREFIX}: semi design task requires a human design confirmation before PRD confirmation ` +
+            '(run workloom_task_align with target=design action=confirm first)');
+    }
+    if (confirmation.source !== 'user') {
+        throw new Error(`${ERR_PREFIX}: design confirmation must come from a human source`);
+    }
+    if (confirmation.designRevision !== manifest.revision) {
+        throw new Error(`${ERR_PREFIX}: design confirmation revision ${confirmation.designRevision} does not match ` +
+            `manifest revision ${manifest.revision}`);
+    }
+}
+/**
  * PRD 确认迁移（workloom_task_align target=prd confirm 的窄写口）：
- * - autonomy=auto 自动记录（summary 注明自动来源，source=auto）；manual/semi
+ * - autonomy=semi/auto 自动记录（summary 注明自动来源，source=auto）；manual
  *   维持人工确认（summary 必填非空，source=user）；记录均带 autonomy 快照；
  * - 任务处于 aligning 时经迁移表推进到 planning（prd-confirmed 守卫）；
  *   更晚阶段只刷新凭据不迁移（重复确认语义与旧记录口一致）；
@@ -53,7 +92,9 @@ export function confirmPrd(root, taskRelPath, entry) {
             throw new Error(`${ERR_PREFIX}: only planning/in_progress tasks can record an alignment credential ` +
                 `(current: ${view.status})`);
         }
-        const auto = view.autonomy === AUTONOMY.AUTO;
+        // 设计门禁在改动任何记录前求值，失败即零写入。
+        assertSemiDesignConfirmed(projectRoot, taskRelPath, view);
+        const auto = view.autonomy !== AUTONOMY.MANUAL;
         let summary;
         let source;
         if (auto) {
@@ -155,6 +196,50 @@ export function confirmPlan(root, taskRelPath, entry) {
             source,
             autonomy: view.autonomy,
             ...(entry.designRevision !== undefined ? { designRevision: entry.designRevision } : {}),
+        };
+        writeTaskRecord(projectRoot, taskRelPath, record);
+        return [null, toTaskView(record, taskRelPath)];
+    }
+    catch (error) {
+        return [toError(error), null];
+    }
+}
+/**
+ * 设计确认迁移（workloom_task_align target=design confirm 的窄写口）：
+ * 只写 semi 设计任务的人工设计确认凭据（source=user，带自治度快照与当前版本）。
+ * 状态机不读设计产物：草稿合法性与版本盖章由服务层（doc-review）前置完成，
+ * 校验失败零写入；设计改版的版本守卫在 PRD 写口与 design-version-ready 守卫内独立求值。
+ * @param root 项目根
+ * @param taskRelPath 任务目录相对 .workloom 的路径
+ * @param entry 确认入参（非空摘要 + 正整数设计版本）
+ * @returns [err, view]
+ */
+export function confirmDesign(root, taskRelPath, entry) {
+    try {
+        const projectRoot = requireProjectRoot(root);
+        const record = requireTaskRecord(projectRoot, taskRelPath);
+        const view = toTaskView(record, taskRelPath);
+        if (view.status === 'completed') {
+            throw new Error(`${ERR_PREFIX}: only planning/in_progress tasks can record a design confirmation ` +
+                `(current: ${view.status})`);
+        }
+        if (view.autonomy !== AUTONOMY.SEMI) {
+            throw new Error(`${ERR_PREFIX}: design confirmation requires autonomy=semi (current: ${view.autonomy})`);
+        }
+        const summary = typeof entry.summary === 'string' ? entry.summary.trim() : '';
+        if (summary === '') {
+            throw new Error(`${ERR_PREFIX}: design confirmation requires a non-empty summary`);
+        }
+        const revision = entry.designRevision;
+        if (typeof revision !== 'number' || !Number.isInteger(revision) || revision <= 0) {
+            throw new Error(`${ERR_PREFIX}: design confirmation requires a positive integer designRevision`);
+        }
+        record.designConfirmation = {
+            passedAt: new Date().toISOString(),
+            summary,
+            source: 'user',
+            autonomy: view.autonomy,
+            designRevision: revision,
         };
         writeTaskRecord(projectRoot, taskRelPath, record);
         return [null, toTaskView(record, taskRelPath)];

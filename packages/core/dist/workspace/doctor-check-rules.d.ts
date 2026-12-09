@@ -10,9 +10,8 @@
  * - 生命周期一致性以状态机为唯一事实源：readTaskView 的可判定错误、TRANSITIONS
  *   推导的模式合法阶段集、status 与 stage 双字段一致性；planReview 的 revising
  *   轮数只记录不判定（info 行输出）；
- * - 确认完整性对照 autonomy：manual/semi 过了对齐期必须有 PRD 确认记录，
- *   standard 非容器任务进入实现期必须有 PLAN 确认记录，自动记录必须携带
- *   autonomy 审计快照；
+ * - 确认完整性规则已迁至 doctor-confirm-rules.ts（manual 缺 PRD、设计确认
+ *   缺失与版本异常等判定均在该模块，本文件不再承载确认类规则）；
  * - CASE 一致性对照 case.phase 轨道与 dispatches/case-result.md 实况：
  *   light 无 CASE 轨道、designSession 须有 case-design 派发、approved 及之后
  *   须有执行派发、done 须有 RESULT 文档；
@@ -41,15 +40,6 @@ export interface LifecycleCheckResult {
  * @returns issues 与 info 行
  */
 export declare function checkLifecycleConsistency(nodes: DoctorTaskNode[]): LifecycleCheckResult;
-/**
- * 检查②确认记录完整性：manual/semi 任务过了对齐期必须有 PRD 确认记录；
- * standard 非容器任务进入实现期必须有 PLAN 确认记录；自动记录的确认必须携带
- * autonomy 审计快照；PLAN 已确认但评审轨道停在 reviewing/revising 属矛盾态。
- * 归档任务不追溯（历史快照）。
- * @param nodes 任务扫描节点
- * @returns issue 列表
- */
-export declare function checkConfirmCompleteness(nodes: DoctorTaskNode[]): DoctorIssue[];
 /**
  * 检查③CASE 记录一致性：case.phase 轨道与模式、dispatches 与 RESULT 文档实况
  * 对照——light 无 CASE 轨道；designSession 必须有对应 case-design 派发记录；

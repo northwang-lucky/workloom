@@ -15,8 +15,9 @@ import { join } from 'node:path'
 
 import { EXECUTOR_ROLES } from '../../dispatch/executor-roles.ts'
 import { insideWorkloom } from '../../workspace/locate.js'
+import { readDesignConfirmationState } from '../design/confirmation.ts'
+import { DESIGN_MODES } from '../design/model.ts'
 import { readManifest, readStableViewsPresent } from '../design/manifest.ts'
-import { extractUiDesignSection, readDesignDraft } from '../design/prd.ts'
 import { evaluateCaseExecutionGate, evaluateCaseOutcomeGate } from '../case-gates.ts'
 import { parseJsonlEntries } from '../jsonl.ts'
 import {
@@ -37,8 +38,9 @@ import {
   UI_DESIGN_SECTION,
   UI_NOT_APPLICABLE_PREFIXES,
 } from './audit.ts'
-import { CASE_PHASES, MODES, PLAN_REVIEW_PHASES } from './values.ts'
+import { AUTONOMY, CASE_PHASES, MODES, PLAN_REVIEW_PHASES } from './values.ts'
 
+import type { DesignConfirmationState } from '../design/confirmation.ts'
 import type { GateValue } from '../storage/index.ts'
 import type { GuardKey } from './transitions.ts'
 import type { CasePhaseValue } from './values.ts'
@@ -259,8 +261,9 @@ function guardIntegrationCasePassed(view: TaskView, ctx: GuardContext): GuardRes
 
 /**
  * 设计版本硬守卫（不可 force）：设计任务（manifest 存在）要求 stable views 已物化、
- * ownerSession 规则成立，且 PRD/PLAN 的 typed designRevision 与当前 manifest 一致；
- * 已有 check 凭据时也必须与之一致。非设计任务零变化。
+ * ownerSession 规则成立，PRD/PLAN 的 typed designRevision 与当前 manifest 一致；
+ * 当前 semi 设计任务还要求人工设计确认存在；已有非空设计确认在任何自治度下都
+ * 继续比对其版本（semi 确认后切 auto 仍受改版保护）。非设计任务零变化。
  */
 function guardDesignVersionReady(view: TaskView, ctx: GuardContext): GuardResult {
   let taskDir: string
@@ -271,18 +274,23 @@ function guardDesignVersionReady(view: TaskView, ctx: GuardContext): GuardResult
   } catch {
     return GUARD_PASS
   }
+  // 设计态统一由共享读取口投影；prd 不可读时沿用既有 fail-open 行为。
+  let state: DesignConfirmationState | null = null
+  try {
+    const prd = readFileSync(join(taskDir, 'prd.md'), 'utf8')
+    state = readDesignConfirmationState(prd, taskDir)
+  } catch {
+    // 无草稿判定依据：继续既有 manifest/凭据比对。
+  }
+  const draft = state?.draft
+  const designTask =
+    draft !== null &&
+    draft !== undefined &&
+    (draft.mode === DESIGN_MODES.REQUIRED || draft.mode === DESIGN_MODES.EXISTING)
   if (manifest === null) {
-    // 没有 manifest 也可能是尚无设计产物的 required/existing 任务：读 PRD 草稿判定。
-    let prd: string
-    try {
-      prd = readFileSync(join(taskDir, 'prd.md'), 'utf8')
-    } catch {
-      return GUARD_PASS
-    }
-    if (extractUiDesignSection(prd) === null) return GUARD_PASS
-    const draft = readDesignDraft(prd).draft
-    if (draft === null || (draft.mode !== 'required' && draft.mode !== 'existing')) return GUARD_PASS
-    return guardReject(`design manifest is missing for design mode "${draft.mode}"`)
+    // 没有 manifest 也可能是尚无设计产物的 required/existing 任务：按草稿判定。
+    if (!designTask) return GUARD_PASS
+    return guardReject(`design manifest is missing for design mode "${draft?.mode}"`)
   }
   if (!readStableViewsPresent(taskDir, manifest) || manifest.paths.snapshot === '') {
     return guardReject('design stable views or immutable snapshot are incomplete')
@@ -294,10 +302,18 @@ function guardDesignVersionReady(view: TaskView, ctx: GuardContext): GuardResult
   } else if (manifest.ownerSession !== null) {
     return guardReject('reference design snapshot must not carry an ownerSession')
   }
-  const credentials = [
+  // 当前 semi 设计任务缺设计确认：拒绝且 force 无效（本守卫不在可豁免表内）。
+  if (designTask && view.autonomy === AUTONOMY.SEMI && view.designConfirmation === null) {
+    return guardReject('design confirmation is missing for the semi design task')
+  }
+  const credentials: Array<[string, number | undefined]> = [
     ['PRD', view.alignment?.designRevision],
     ['PLAN', view.planConfirmation?.designRevision],
-  ] as const
+  ]
+  if (view.designConfirmation !== null) {
+    // 设计确认一旦存在，无论自治度切到哪一档都与当前 manifest 比对版本。
+    credentials.push(['design', view.designConfirmation.designRevision])
+  }
   for (const [label, revision] of credentials) {
     if (revision !== manifest.revision) {
       return guardReject(

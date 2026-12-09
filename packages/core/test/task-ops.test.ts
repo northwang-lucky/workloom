@@ -101,11 +101,22 @@ test('executeSetAutonomy：三值互切换带时间戳留痕，同值幂等，�
     const [createErr, createdTask] = await executeCreateTask(root, contextKey, {
       title: 'Autonomy Ops',
       package: 'repo',
+      // 本测试覆盖 manual → semi → auto → manual 三值切换，显式 manual 起步。
+      autonomy: 'manual',
     })
     assert.equal(createErr, null)
     const taskRelPath = createdTask.taskRelPath
-    // 创建缺省 manual。
     assert.equal(readTaskJson(root, taskRelPath).autonomy, 'manual')
+    // 预置设计确认凭据：自治度切换只写 autonomy 与 autonomyLog，不重写确认记录。
+    const seeded = readTaskJson(root, taskRelPath)
+    seeded.designConfirmation = {
+      passedAt: '2026-12-01T00:00:00Z',
+      summary: 'design preview confirmed',
+      source: 'user',
+      autonomy: 'semi',
+      designRevision: 3,
+    }
+    writeFileSync(join(root, '.workloom', taskRelPath, 'task.json'), JSON.stringify(seeded))
     // manual → semi：留痕带时间戳。
     const [err1, result1] = executeSetAutonomy(root, contextKey, { autonomy: 'semi' })
     assert.equal(err1, null)
@@ -121,6 +132,8 @@ test('executeSetAutonomy：三值互切换带时间戳留痕，同值幂等，�
     assert.equal(executeSetAutonomy(root, contextKey, { autonomy: 'auto' })[0], null)
     assert.equal(executeSetAutonomy(root, contextKey, { autonomy: 'manual', taskPath: taskRelPath })[0], null)
     assert.equal(readTaskJson(root, taskRelPath).autonomyLog.length, 3)
+    // 三值互切后设计确认记录逐字段原样保留（切换不驱动新门禁、不迁移旧记录）。
+    assert.deepEqual(readTaskJson(root, taskRelPath).designConfirmation, seeded.designConfirmation)
     // 同值切换幂等成功，不追加留痕。
     const [errSame] = executeSetAutonomy(root, contextKey, { autonomy: 'manual' })
     assert.equal(errSame, null)
@@ -135,10 +148,23 @@ test('executeSetAutonomy：三值互切换带时间戳留痕，同值幂等，�
   }
 })
 
-test('createTask 携带 autonomy 参数：指定值落盘，非法值拒绝且零写入', async () => {
+test('createTask 携带 autonomy 参数：缺省/空串 semi，指定值落盘，非法值拒绝且零写入', async () => {
   const root = makeRoot()
   try {
     const contextKey = 'dsh_create_autonomy'
+    // 缺省与空串都落 semi（新建默认值，与历史记录缺省读 manual 无关）。
+    const [, omitted] = await executeCreateTask(root, contextKey, {
+      title: 'Default Autonomy', package: 'repo',
+    })
+    assert.equal(omitted.task.autonomy, 'semi')
+    const [, blank] = await executeCreateTask(root, 'dsh_blank_autonomy', {
+      title: 'Blank Autonomy', package: 'repo', autonomy: '',
+    })
+    assert.equal(blank.task.autonomy, 'semi')
+    const [, manual] = await executeCreateTask(root, 'dsh_manual_autonomy', {
+      title: 'Manual Autonomy', package: 'repo', autonomy: 'manual',
+    })
+    assert.equal(manual.task.autonomy, 'manual')
     const [, created] = await executeCreateTask(root, contextKey, {
       title: 'Auto Created',
       package: 'repo',
@@ -524,7 +550,10 @@ None.
 
 /** 创建任务并写入指定 prd 内容，返回 prd.md 绝对路径（骨架 prd 由 create 生成）。 */
 async function makeAlignTask(root, contextKey, prdContent) {
-  const [, created] = await executeCreateTask(root, contextKey, { title: 'Align Ops', package: 'repo' })
+  // 人工确认语义夹具：显式 manual（新建默认已是 semi）。
+  const [, created] = await executeCreateTask(root, contextKey, {
+    title: 'Align Ops', package: 'repo', autonomy: 'manual',
+  })
   const prdPath = join(root, '.workloom', created.taskRelPath, 'prd.md')
   if (prdContent !== null) writeFileSync(prdPath, prdContent)
   return { taskRelPath: created.taskRelPath, prdPath }
@@ -698,7 +727,10 @@ test('align confirm：校验失败零写入、结构通过即落确认记录（�
   const root = makeRoot()
   try {
     const contextKey = 'dsh_align'
-    const [, created] = await executeCreateTask(root, contextKey, { title: 'Align Ops', package: 'repo' })
+    // 人工确认语义夹具：显式 manual（新建默认已是 semi）。
+  const [, created] = await executeCreateTask(root, contextKey, {
+    title: 'Align Ops', package: 'repo', autonomy: 'manual',
+  })
     const taskDir = join(root, '.workloom', created.taskRelPath)
     // 骨架 prd（占位符未填）→ confirm 拒绝且零写入（文案区分 missing 与 placeholder）
     const [rej1] = executeAlignTask(root, contextKey, {

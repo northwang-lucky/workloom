@@ -168,17 +168,18 @@ function resolveCreateMode(mode) {
     return mode;
 }
 /**
- * 解析 create 的 autonomy 入参（内部）：缺省/空串视为 manual；
- * manual/semi/auto 三值放行；其他取值 fail loud（schema 校验报可判定错误）。
+ * 解析 create 的 autonomy 入参（内部）：缺省/空串视为 semi（新建默认值，
+ * 与历史记录缺省读 manual 无关）；manual/semi/auto 三值放行；其他取值 fail
+ * loud（schema 校验报可判定错误）。
  * @param autonomy 工具入参原值
  * @returns 归一后的自治度
  */
 function resolveCreateAutonomy(autonomy) {
     if (autonomy === undefined || autonomy === '')
-        return AUTONOMY.MANUAL;
+        return AUTONOMY.SEMI;
     if (autonomy !== AUTONOMY.MANUAL && autonomy !== AUTONOMY.SEMI && autonomy !== AUTONOMY.AUTO) {
         throw new Error(`${ERR_PREFIX.taskTool}: invalid autonomy: ${JSON.stringify(autonomy)} ` +
-            '(must be one of manual/semi/auto; defaults to manual)');
+            '(must be one of manual/semi/auto; defaults to semi)');
     }
     return autonomy;
 }

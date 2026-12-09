@@ -43,6 +43,7 @@ export type {
   ListTasksParams,
   TaskAlignmentRecord,
   TaskCheckRecord,
+  TaskDesignConfirmationRecord,
   TaskHooks,
   TaskPlanConfirmationRecord,
   TaskPriorityKey,

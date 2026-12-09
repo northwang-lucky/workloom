@@ -101,6 +101,8 @@ test('createTask 创建完整布局与默认字段', async () => {
     assert.equal(task.title, 'Hello World!')
     assert.equal(task.description, '')
     assert.equal(task.status, TaskStatus.PLANNING)
+    // 新建任务缺省 semi（与历史记录缺省读 manual 明确分离）。
+    assert.equal(task.autonomy, 'semi')
     assert.equal(task.priority, 'P2')
     assert.equal(task.creator, '')
     assert.equal(task.assignee, '')
@@ -119,6 +121,8 @@ test('createTask 创建完整布局与默认字段', async () => {
     assert.equal(task.notes, '')
     assert.deepEqual(task.meta, {})
     assert.equal(task.check, null)
+    // 设计确认凭据（semi 设计任务人工盖章）：新建任务落 null。
+    assert.equal(task.designConfirmation, null)
     assert.deepEqual(task.overrides, [])
     assert.deepEqual(task.hooks, {
       after_create: [],
@@ -1799,6 +1803,8 @@ test('readTaskView 归一化：缺 alignment 的旧 task.json 补 null，旧 gri
     const [err, task] = readTaskView(root, rel)
     assert.equal(err, null)
     assert.equal(task.alignment, null)
+    // 新设计确认字段缺失的旧任务兼容读为 null，不迁移、不影响解析。
+    assert.equal(task.designConfirmation, null)
     // 旧 grilling 字段原样保留（不重解释、不参与新语义）
     assert.deepEqual(task.grilling, {
       required: true,
@@ -1816,6 +1822,7 @@ test('createTask 新建任务：alignment 默认 null 且不写 grilling 字段�
     const [, created] = await createTask(root, { title: 'New Model' })
     const saved = readTaskJson(root, created.taskRelPath)
     assert.equal(saved.alignment, null)
+    assert.equal(saved.designConfirmation, null)
     assert.equal('grilling' in saved, false)
   } finally {
     rmSync(root, { recursive: true, force: true })
@@ -1825,7 +1832,8 @@ test('createTask 新建任务：alignment 默认 null 且不写 grilling 字段�
 test('confirmPrd：planning 写入确认记录（passedAt/summary/source/autonomy，原子替换）', async () => {
   const root = makeRoot()
   try {
-    const [, created] = await createTask(root, { title: 'Align Record' })
+    // 人工确认分支夹具：显式 manual（新建默认已是 semi）。
+    const [, created] = await createTask(root, { title: 'Align Record', autonomy: 'manual' })
     const [err, task] = confirmPrd(root, created.taskRelPath, {
       summary: 'frontier empty',
     })
@@ -1891,7 +1899,7 @@ test('旧 CASE 字段在读取归一化与任务写回中原样保留', async ()
 test('confirmPrd：completed 拒绝；summary 校验失败零写入', async () => {
   const root = makeRoot()
   try {
-    const [, created] = await createTask(root, { title: 'Align Bad' })
+    const [, created] = await createTask(root, { title: 'Align Bad', autonomy: 'manual' })
     // summary 缺失 → 报错且不写
     const [err1] = confirmPrd(root, created.taskRelPath, { summary: '' })
     assert.ok(err1)
@@ -1915,7 +1923,7 @@ test('confirmPrd：completed 拒绝；summary 校验失败零写入', async () =
 test('confirmPrd：重复确认刷新 passedAt 与 summary（无幂等早退）', async () => {
   const root = makeRoot()
   try {
-    const [, created] = await createTask(root, { title: 'Align Refresh' })
+    const [, created] = await createTask(root, { title: 'Align Refresh', autonomy: 'manual' })
     const [err1, first] = confirmPrd(root, created.taskRelPath, {
       summary: 'first confirm',
     })
@@ -1937,7 +1945,7 @@ test('confirmPrd：重复确认刷新 passedAt 与 summary（无幂等早退）'
 test('confirmPlan：PRD 已确认且评审轨道 clean 后写入 PLAN 确认（passedAt/summary/source/autonomy）', async () => {
   const root = makeRoot()
   try {
-    const [, created] = await createTask(root, { title: 'Plan Record' })
+    const [, created] = await createTask(root, { title: 'Plan Record', autonomy: 'manual' })
     recordAlignment(root, created.taskRelPath)
     recordPlan(root, created.taskRelPath)
     const [err, task] = confirmPlan(root, created.taskRelPath, {
@@ -1966,7 +1974,7 @@ test('confirmPlan：PRD 已确认且评审轨道 clean 后写入 PLAN 确认（p
 test('confirmPlan：PRD 未确认拒绝并提示先确认 PRD；评审轨道非 clean 拒绝；completed 拒绝；summary 校验零写入', async () => {
   const root = makeRoot()
   try {
-    const [, created] = await createTask(root, { title: 'Plan Record Bad' })
+    const [, created] = await createTask(root, { title: 'Plan Record Bad', autonomy: 'manual' })
     // PRD 未确认 → 拒绝并指引先确认 PRD
     const [err1] = confirmPlan(root, created.taskRelPath, { summary: 's' })
     assert.ok(err1)
@@ -2006,7 +2014,7 @@ test('confirmPlan：PRD 未确认拒绝并提示先确认 PRD；评审轨道非 
 test('confirmPrd：旧 grilling 字段往返不丢（窄写口写回保留惰性数据）', async () => {
   const root = makeRoot()
   try {
-    const [, created] = await createTask(root, { title: 'Align Legacy' })
+    const [, created] = await createTask(root, { title: 'Align Legacy', autonomy: 'manual' })
     // 预置旧 grilling 字段（模拟存量任务；写入绕过新 build 语义）
     const rel = created.taskRelPath
     const raw = readTaskJson(root, rel)

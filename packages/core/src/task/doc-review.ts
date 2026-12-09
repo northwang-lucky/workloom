@@ -29,16 +29,16 @@ import { findWorkloomRoot, insideWorkloom } from '../workspace/locate.js'
 import { findArchivedTaskPath } from './storage/index.ts'
 import { AUTONOMY, confirmPlan, confirmPrd, readTaskView, recordPlanReview } from './state/index.ts'
 import { ERR_PREFIX } from '../injection/surface.ts'
-import { readManifest, readStableViewsPresent } from './design/manifest.ts'
-import {
-  collectConfirmationIssues,
-  extractUiDesignSection,
-  readDesignDraft,
-} from './design/prd.ts'
+import { confirmDesignAlignment, reviewDesignAlignment } from './design/align.ts'
+import { readDesignConfirmationState } from './design/confirmation.ts'
+import { readManifest } from './design/manifest.ts'
+import { extractUiDesignSection } from './design/prd.ts'
 import { requireWorkloomCwd, resolveTaskRelPath } from './task-ops.ts'
 
+import type { DesignConfirmResult } from './design/align.ts'
 import type {
   TaskAlignmentRecord,
+  TaskDesignConfirmationRecord,
   TaskPlanConfirmationRecord,
   TaskStatusValue,
 } from './storage/index.ts'
@@ -49,8 +49,8 @@ import type { ConfirmEntryInput } from './state/confirm.ts'
 const PRD_FILE = 'prd.md'
 const PLAN_FILE = 'plan.md'
 
-/** 确认对象：prd（缺省，兼容旧调用）或 plan。 */
-export type AlignTarget = 'prd' | 'plan'
+/** 确认对象：prd（缺省，兼容旧调用）、plan 或 design（semi 设计确认）。 */
+export type AlignTarget = 'prd' | 'plan' | 'design'
 
 /** 结构诊断的公共形态（PRD 与 PLAN 结构分类器产物形状一致，section 字段可选）。 */
 export type ConfirmStructureIssue = { code: string; message: string }
@@ -80,6 +80,8 @@ export interface AlignReviewResult {
   readyToConfirm: boolean
   alignment: TaskAlignmentRecord | null
   planConfirmation: TaskPlanConfirmationRecord | null
+  /** 当前设计确认（semi 设计任务人工盖章；target=design 即本次写入的凭据）。 */
+  designConfirmation: TaskDesignConfirmationRecord | null
 }
 
 /** PRD confirm 成功结果：写入后的 PRD 确认记录。 */
@@ -89,6 +91,7 @@ export interface PrdConfirmResult {
   taskRelPath: string
   alignment: TaskAlignmentRecord
   planConfirmation: null
+  designConfirmation: TaskDesignConfirmationRecord | null
 }
 
 /** PLAN confirm 成功结果：写入后的 PLAN 确认记录。 */
@@ -98,10 +101,11 @@ export interface PlanConfirmResult {
   taskRelPath: string
   alignment: null
   planConfirmation: TaskPlanConfirmationRecord
+  designConfirmation: TaskDesignConfirmationRecord | null
 }
 
-/** confirm 成功结果（target 二态）。 */
-export type AlignConfirmResult = PrdConfirmResult | PlanConfirmResult
+/** confirm 成功结果（target 三态）。 */
+export type AlignConfirmResult = PrdConfirmResult | PlanConfirmResult | DesignConfirmResult
 
 /** executeAlignTask 入参（taskPath 缺省取活跃任务）。 */
 export interface ExecuteAlignTaskParams {
@@ -273,9 +277,20 @@ function executeAlignInternal(
     throw taskErr ?? new Error(`${ERR_PREFIX.taskTool}: read returned no task: ${taskRelPath}`)
   }
   // target 缺省 prd（兼容旧调用）；非法取值按缺省处理与参数描述口径一致。
-  const target: AlignTarget = params.target === 'plan' ? 'plan' : 'prd'
+  const target: AlignTarget =
+    params.target === 'plan' ? 'plan' : params.target === 'design' ? 'design' : 'prd'
   if (params.action === 'review') {
     return reviewAlign(root, taskRelPath, task, target)
+  }
+  if (target === 'design') {
+    // design confirm 只走设计确认编排；PRD 由主会话随后独立调用 target=prd 自动记录。
+    return confirmDesignAlignment({
+      root,
+      taskRelPath,
+      view: task,
+      prd: readTaskDocument(root, taskRelPath, PRD_FILE),
+      summary: params.summary,
+    })
   }
   return target === 'plan'
     ? confirmPlanAlign(root, taskRelPath, params, task)
@@ -293,6 +308,24 @@ function reviewAlign(
   target: AlignTarget,
 ): AlignReviewResult {
   const prd = readTaskDocument(root, taskRelPath, PRD_FILE)
+  if (target === 'design') {
+    // design review 复用设计态共享读取：结构问题即目标合法性诊断（零写盘）。
+    const snapshot = reviewDesignAlignment({ root, taskRelPath, view: task, prd })
+    return {
+      action: 'review',
+      target,
+      taskRelPath,
+      status: task.status,
+      prd: snapshot.prd,
+      plan: null,
+      structureIssues: snapshot.issues,
+      confirmBlockers: snapshot.confirmBlockers,
+      readyToConfirm: snapshot.readyToConfirm,
+      alignment: task.alignment,
+      planConfirmation: task.planConfirmation,
+      designConfirmation: task.designConfirmation,
+    }
+  }
   const plan = target === 'plan' ? readTaskDocument(root, taskRelPath, PLAN_FILE) : null
   // PLAN 结构校验以 prd 的 AC 清单为基准：prd 缺失时直接复用 PRD 分类器报缺失。
   const structureIssues: ConfirmStructureIssue[] =
@@ -315,6 +348,7 @@ function reviewAlign(
     readyToConfirm: structureIssues.length === 0,
     alignment: task.alignment,
     planConfirmation: task.planConfirmation,
+    designConfirmation: task.designConfirmation,
   }
 }
 
@@ -340,9 +374,10 @@ function confirmPrdAlign(
         blockers.map((blocker) => `- ${blocker}`).join('\n'),
     )
   }
-  // autonomy=auto 自动记录（summary 由状态机注明自动来源）；manual/semi 的 PRD
-  // 确认保持人工，summary 必填非空。
-  const entry: ConfirmEntryInput = view.autonomy === AUTONOMY.AUTO ? {} : { summary: requireConfirmSummary(params) }
+  // semi/auto 自动记录（summary 由状态机注明自动来源）；manual 保持人工，
+  // summary 必填非空。semi 设计任务的人工设计确认门禁在 confirmPrd 内独立校验。
+  const entry: ConfirmEntryInput =
+    view.autonomy === AUTONOMY.MANUAL ? { summary: requireConfirmSummary(params) } : {}
   const designRevision = readManifest(insideWorkloom(root, taskRelPath))?.revision
   if (designRevision !== undefined) entry.designRevision = designRevision
   const [err, saved] = confirmPrd(root, taskRelPath, entry)
@@ -355,6 +390,7 @@ function confirmPrdAlign(
     taskRelPath,
     alignment: saved.alignment as TaskAlignmentRecord,
     planConfirmation: null,
+    designConfirmation: saved.designConfirmation,
   }
 }
 
@@ -396,6 +432,7 @@ function confirmPlanAlign(
     taskRelPath,
     alignment: null,
     planConfirmation: saved.planConfirmation as TaskPlanConfirmationRecord,
+    designConfirmation: saved.designConfirmation,
   }
 }
 
@@ -425,15 +462,8 @@ function collectDesignConfirmationBlockers(
   prd: string,
 ): ConfirmStructureIssue[] {
   if (extractUiDesignSection(prd) === null) return []
-  const parsed = readDesignDraft(prd)
-  if (parsed.draft === null) {
-    return parsed.issues.map((item) => ({ code: item.code, message: item.message }))
-  }
-  if (parsed.draft.mode !== 'required' && parsed.draft.mode !== 'existing') return []
-  const taskDir = insideWorkloom(root, taskRelPath)
-  const manifest = readManifest(taskDir)
-  const present = manifest === null ? false : readStableViewsPresent(taskDir, manifest)
-  return collectConfirmationIssues(prd, manifest, present).map((item) => ({
+  // 设计态统一由共享读取口投影，避免此处与 align/守卫各自解析出不同口径。
+  return readDesignConfirmationState(prd, insideWorkloom(root, taskRelPath)).issues.map((item) => ({
     code: item.code,
     message: item.message,
   }))

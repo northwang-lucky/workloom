@@ -12,7 +12,8 @@
  */
 import { findWorkloomRoot } from './locate.js';
 import { CHECK_META } from "./doctor-types.js";
-import { checkCaseConsistency, checkCaseTemplates, checkConfig, checkConfirmCompleteness, checkLifecycleConsistency, checkWorktree, loadTaskNodes, } from "./doctor-check-rules.js";
+import { checkCaseConsistency, checkCaseTemplates, checkConfig, checkLifecycleConsistency, checkWorktree, loadTaskNodes, } from "./doctor-check-rules.js";
+import { checkConfirmCompleteness } from "./doctor-confirm-rules.js";
 import { allIssues, makeIssue, pushIssues } from "./doctor-tasks.js";
 /** 收集全部检查：无 .workloom 时只出 config issue，其余检查为空。 */
 export function collectChecks(root) {
@@ -46,7 +47,7 @@ export function collectChecks(root) {
     const lifecycle = checkLifecycleConsistency(nodes);
     pushIssues(issueMap, 'lifecycle-consistency', lifecycle.issues);
     infoMap.get('lifecycle-consistency')?.push(...lifecycle.info);
-    pushIssues(issueMap, 'confirm-completeness', checkConfirmCompleteness(nodes));
+    pushIssues(issueMap, 'confirm-completeness', checkConfirmCompleteness(projectRoot, nodes));
     pushIssues(issueMap, 'case-consistency', checkCaseConsistency(projectRoot, nodes));
     pushIssues(issueMap, 'worktree', checkWorktree(projectRoot));
     pushIssues(issueMap, 'config', checkConfig(projectRoot));

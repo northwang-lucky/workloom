@@ -111,6 +111,23 @@ export interface TaskPlanConfirmationRecord {
     /** 盖章时的设计 revision（设计任务必填；旧记录缺字段保持原语义）。 */
     designRevision?: number;
 }
+/**
+ * 设计确认记录（semi 设计任务由主会话人工确认设计稿后写入 task.json.designConfirmation）。
+ * 独立于 PRD/PLAN 凭据：只承载「设计稿已人工确认」这一事实与当时的版本盖章；
+ * 旧任务缺该字段时兼容读为 null，不从 alignment 反推或迁移。
+ */
+export interface TaskDesignConfirmationRecord {
+    /** 用户确认设计稿的时间。 */
+    passedAt: string;
+    /** 人工确认摘要（覆盖范围、关键决策与确认结果）。 */
+    summary: string;
+    /** 确认来源：设计确认恒为人工（user）。 */
+    source: 'user' | 'auto';
+    /** 记录时的自治度快照（semi）。 */
+    autonomy: string;
+    /** 盖章时的设计 revision（正整数，与 manifest 当前版本一致）。 */
+    designRevision: number;
+}
 /** force 豁免留痕（task.json.overrides 元素）。 */
 export interface GateOverride {
     gate: GateValue;
@@ -210,6 +227,8 @@ export interface TaskRecord {
     alignment: TaskAlignmentRecord | null;
     /** PLAN 内容确认（PLAN 复核通过后、start 之前写入；旧任务读 null）。 */
     planConfirmation: TaskPlanConfirmationRecord | null;
+    /** 设计确认（semi 设计任务人工确认设计稿后写入；旧任务读 null）。 */
+    designConfirmation: TaskDesignConfirmationRecord | null;
     overrides: GateOverride[];
     /** 存储原值：新枚举值或旧值 implement/check，或缺省（兼容读映射）。 */
     stage?: string;
@@ -251,7 +270,7 @@ export interface CreateTaskParams {
     title: string;
     /** 任务模式（缺省 standard）；light 标记轻量任务，parent 标记容器任务。 */
     mode?: TaskModeValue;
-    /** 任务自治度（缺省 manual）：manual/semi/auto，非法值 fail loud。 */
+    /** 任务自治度（新建缺省 semi，历史记录缺省读 manual）：manual/semi/auto，非法值 fail loud。 */
     autonomy?: AutonomyValue;
     /**
      * package 归属（config.packages 的键；可选——直调面不下沉必填，成员校验在

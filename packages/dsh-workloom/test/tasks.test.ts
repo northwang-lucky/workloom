@@ -129,7 +129,7 @@ test('check 工具透传 coverageWaiver 到 core：无指纹 RESULT 以 codeFing
   }
 })
 
-test('align 工具 schema：action 必填枚举 review/confirm；target 可选枚举 prd/plan；无哈希参数', () => {
+test('align 工具 schema：action 必填枚举 review/confirm；target 可选枚举 prd/plan/design；无哈希参数', () => {
   const { ctx, registered } = makeCtx()
   registerTaskTools(ctx)
   const def = registered.find((entry) => entry.name === 'workloom_task_align')
@@ -142,8 +142,8 @@ test('align 工具 schema：action 必填枚举 review/confirm；target 可选�
   assert.match(props.action.description, /structural issues/)
   assert.match(props.action.description, /readyToConfirm/)
   assert.match(props.action.description, /confirm records the content confirmation/)
-  // target 参数：可选枚举 prd/plan，描述引用 core 常量
-  assert.deepEqual(props.target.enum, ['prd', 'plan'])
+  // target 参数：可选枚举 prd/plan/design，描述引用 core 常量
+  assert.deepEqual(props.target.enum, ['prd', 'plan', 'design'])
   assert.ok(!def.parameters.required.includes('target'), 'target must be optional')
   assert.equal(props.target.description, PARAM_DESCRIPTIONS.target)
   assert.equal(props.summary.description, PARAM_DESCRIPTIONS.alignmentSummary)
@@ -171,7 +171,12 @@ test('align 工具主会话限制：子代理（delegationDepth>0）调用被拒
   }
   await assert.rejects(
     () => def.execute({ action: 'review' }, exec),
-    /only be called from the main session/,
+    (error) => {
+      assert.match(error.message, /only be called from the main session/)
+      // 限制文案覆盖三个目标：PRD/PLAN/design 均由用户决定。
+      assert.match(error.message, /PRD\/PLAN\/design confirmations are user decisions/)
+      return true
+    },
   )
 })
 
@@ -275,7 +280,10 @@ test('workloom_task_autonomy 工具：schema 必填 autonomy 枚举三值；exec
     assert.equal(props.taskPath.description, PARAM_DESCRIPTIONS.taskPath)
     const exec = { agent: makeAgent(root), signal: new AbortController().signal }
     const createDef = registered[0]
-    const created = await createDef.execute({ title: 'Autonomy Demo', package: 'repo' }, exec)
+    // 三值切换夹具显式 manual 起步（新建默认已是 semi）。
+    const created = await createDef.execute(
+      { title: 'Autonomy Demo', package: 'repo', autonomy: 'manual' }, exec,
+    )
     assert.equal(readTaskJson(root, created.taskRelPath).autonomy, 'manual')
     // 三值互切均允许，切换记录带时间戳（taskPath 缺省回退活跃任务）。
     const result = await def.execute({ autonomy: 'semi' }, exec)
@@ -303,7 +311,7 @@ test('workloom_task_autonomy 工具：schema 必填 autonomy 枚举三值；exec
   }
 })
 
-test('createTaskTool 透传 autonomy：落 task.json 默认 manual，指定值直落', async () => {
+test('createTaskTool 透传 autonomy：缺省/空串落 semi，指定值直落', async () => {
   const root = mkdtempSync(join(tmpdir(), 'workloom-dsh-create-autonomy-'))
   mkdirSync(join(root, '.workloom'))
   writeFileSync(
@@ -314,7 +322,11 @@ test('createTaskTool 透传 autonomy：落 task.json 默认 manual，指定值�
     const def = setupCreateTool()
     const exec = { agent: makeAgent(root), signal: new AbortController().signal }
     const std = await def.execute({ title: 'Std Autonomy', package: 'repo' }, exec)
-    assert.equal(readTaskJson(root, std.taskRelPath).autonomy, 'manual')
+    assert.equal(readTaskJson(root, std.taskRelPath).autonomy, 'semi')
+    const blank = await def.execute({ title: 'Blank Autonomy', package: 'repo', autonomy: '' }, exec)
+    assert.equal(readTaskJson(root, blank.taskRelPath).autonomy, 'semi')
+    const manual = await def.execute({ title: 'Manual Task', package: 'repo', autonomy: 'manual' }, exec)
+    assert.equal(readTaskJson(root, manual.taskRelPath).autonomy, 'manual')
     const auto = await def.execute({ title: 'Auto Task', package: 'repo', autonomy: 'auto' }, exec)
     assert.equal(readTaskJson(root, auto.taskRelPath).autonomy, 'auto')
     await assert.rejects(

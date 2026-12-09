@@ -386,6 +386,113 @@ test('确认完整性：自动记录缺 autonomy 快照、PLAN 已确认但评�
   }
 })
 
+test('确认完整性：semi 新流程缺设计确认告警、旧格式零新增告警、版本不一致告警', () => {
+  const root = makeRoot()
+  initWorkloom(root)
+  try {
+    const passedAt = '2026-12-01T00:00:00Z'
+    const writeDesign = (rel: string, revision: number) => {
+      const dir = join(root, WORKLOOM_DIR, rel)
+      mkdirSync(join(dir, 'design', 'versions', String(revision)), { recursive: true })
+      writeFileSync(join(dir, 'prd.md'), '# T\n\n## UI Design\n\n- Mode: required\n- Revision: 1\n')
+      writeFileSync(join(dir, 'design', 'design.md'), 'design doc')
+      writeFileSync(join(dir, 'design', 'ui.fig'), 'FIG')
+      const manifest = {
+        revision,
+        provider: 'openpencil',
+        kind: 'editable',
+        ownerSession: 'owner-1',
+        paths: { snapshot: `design/versions/${revision}`, fig: 'design/ui.fig', designDoc: 'design/design.md' },
+        screens: [],
+        warnings: [],
+        updatedAt: '',
+      }
+      writeFileSync(join(dir, 'design', 'manifest.json'), JSON.stringify(manifest))
+      writeFileSync(
+        join(dir, 'design', 'versions', String(revision), 'manifest.json'),
+        JSON.stringify(manifest),
+      )
+    }
+    const autoSemi = { passedAt, summary: 'auto', source: 'auto', autonomy: 'semi' }
+    // 新流程：semi 自动 PRD 已记录但缺设计确认 → 告警。
+    const newFlowRel = writeSampleTask(
+      root,
+      '12-01-semi-no-design',
+      baseRecord({
+        name: '12-01-semi-no-design',
+        status: 'in_progress',
+        stage: 'implementing',
+        mode: 'standard',
+        autonomy: 'semi',
+        alignment: autoSemi,
+        planConfirmation: autoSemi,
+      }),
+    )
+    writeDesign(newFlowRel, 1)
+    // 旧格式：确认记录无 source/autonomy 快照、no designConfirmation → 零新增告警。
+    const legacyRel = writeSampleTask(
+      root,
+      '12-01-legacy-design',
+      baseRecord({
+        name: '12-01-legacy-design',
+        status: 'in_progress',
+        stage: 'implementing',
+        mode: 'standard',
+        alignment: { passedAt, summary: 'old' },
+        planConfirmation: { passedAt, summary: 'old' },
+      }),
+    )
+    writeDesign(legacyRel, 1)
+    // 已有设计确认但版本过期（manual 档也必须报告）。
+    const staleRel = writeSampleTask(
+      root,
+      '12-01-stale-design',
+      baseRecord({
+        name: '12-01-stale-design',
+        status: 'in_progress',
+        stage: 'implementing',
+        mode: 'standard',
+        alignment: { passedAt, summary: 's', source: 'user', autonomy: 'manual' },
+        planConfirmation: { passedAt, summary: 'p', source: 'user', autonomy: 'manual' },
+        designConfirmation: { passedAt, summary: 'd', source: 'user', autonomy: 'semi', designRevision: 1 },
+      }),
+    )
+    writeDesign(staleRel, 2)
+    // semi 非设计任务自动 PRD 无 UI Design 小节 → 零设计告警。
+    const plainRel = writeSampleTask(
+      root,
+      '12-01-semi-plain',
+      baseRecord({
+        name: '12-01-semi-plain',
+        status: 'in_progress',
+        stage: 'implementing',
+        mode: 'standard',
+        autonomy: 'semi',
+        alignment: autoSemi,
+        planConfirmation: autoSemi,
+      }),
+    )
+    writeFileSync(join(root, WORKLOOM_DIR, plainRel, 'prd.md'), '# T\n\n## Context\n\ntext\n')
+
+    const [, report] = runDoctor(root)
+    const confirm = checkOf(report, 'confirm-completeness')
+    assert.ok(
+      confirm.issues.some((item) => item.task === newFlowRel && item.title === 'Missing design confirmation'),
+      'semi auto PRD without design confirmation must be reported',
+    )
+    assert.equal(confirm.issues.filter((item) => item.task === legacyRel && /design/i.test(item.title)).length, 0)
+    assert.ok(
+      confirm.issues.some(
+        (item) => item.task === staleRel && item.title === 'Design confirmation revision mismatch',
+      ),
+      'stale design confirmation must be reported under any autonomy',
+    )
+    assert.equal(confirm.issues.filter((item) => item.task === plainRel && /design/i.test(item.title)).length, 0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('CASE 一致性：light 携带轨道值、designSession 无派发、done 无 RESULT 分别报 issue', () => {
   const root = makeRoot()
   initWorkloom(root)

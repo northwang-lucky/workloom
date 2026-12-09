@@ -20,7 +20,7 @@ export { GATE_TOOL_NAMES, LIGHT_DISPATCH_REJECT_TEXT, OVERRIDE_GATES, PLAN_CONFI
 export { GUARDS, evaluateGuard } from './guards.ts';
 export { evaluateTransition, findTransitionPath, migrateTask } from './migrate.ts';
 export { CASE_PHASE_EDGES, PLAN_REVIEW_EDGES, isLegalCasePhaseEdge, isLegalPlanReviewEdge, recordCasePhase, recordPlanReview, } from './tracks.ts';
-export { confirmPlan, confirmPrd } from './confirm.ts';
+export { confirmDesign, confirmPlan, confirmPrd } from './confirm.ts';
 export { clearActiveTask, clearPointersToTask, listPointers, resolveActiveTask, setActiveTask, } from './pointers.ts';
 export type { AutonomyValue, CasePhaseValue, PlanReviewPhaseValue, TaskModeValue, TaskStageValue, } from './values.ts';
 export type { TaskView } from './view.ts';

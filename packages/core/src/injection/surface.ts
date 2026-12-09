@@ -55,7 +55,7 @@ export const TOOL_DESCRIPTIONS = {
   taskMerge:
     'Merge the task branch into the base branch in the main checkout per the worktree.cleanup config mode (merge-* true merge, rebase-* rebase + fast-forward; 2.4 step, main session only, requires a recorded check; refuses keep-branch/manual modes and when the branch content is already merged)',
   taskAlign:
-    'Content confirmation for the PRD and the PLAN: target=prd (default) or target=plan; action=review returns the current content snapshot with structural issues and the readyToConfirm flag without writing; action=confirm records the content confirmation (time + summary, no hashes; atomic, main-session only; the PLAN confirmation requires the PRD confirmation first)',
+    'Content confirmation for the PRD, the PLAN and the design: target=prd (default), target=plan or target=design (semi design tasks only); action=review returns the current content snapshot with structural issues and the readyToConfirm flag without writing; action=confirm records the confirmation (time + summary, no hashes; atomic, main-session only; the PLAN confirmation requires the PRD confirmation first, and a semi design task requires target=design confirmation before the PRD is auto-recorded)',
   taskCase:
     'CASE review: action=review returns the current case.md snapshot, structural issues, blockers, the readyForExecution flag and the current designSession without writing; the main session reviews the CASE against the PRD, the PLAN and the actual code, then continues the same design session for execution (main-session only, no user approval and no confirmation record)',
   taskPlanReview:
@@ -65,7 +65,7 @@ export const TOOL_DESCRIPTIONS = {
     'Archive the task (completed + moved to archive/, optional git auto-commit; requires a recorded check unless force is set)',
   taskList: 'List task summaries (optionally filtered by status)',
   taskAutonomy:
-    'Set the task autonomy level (manual/semi/auto): manual keeps every content confirmation human; semi auto-records the PLAN confirmation once the plan review track is clean; auto auto-records both the PRD and PLAN confirmations. Auto-recorded confirmations carry an audit trail (source + autonomy snapshot). The switch only affects confirmations that have not happened yet and is logged with a timestamp',
+    'Set the task autonomy level (manual/semi/auto): manual keeps both PRD and PLAN content confirmations human; semi auto-records the PRD and PLAN confirmations (the PLAN once the plan review track is clean) and requires one human design confirmation for design tasks; auto auto-records both content confirmations and needs no human design confirmation. Auto-recorded confirmations carry an audit trail (source + autonomy snapshot). The switch only affects confirmations that have not happened yet and is logged with a timestamp',
   executor:
     'Dispatch a workloom executor subagent (researcher/developer/frontend-developer/checker/judger/ui-designer) with the task context inlined; the child session stays continuable, so pass continue_executor to follow up in the same session (same role only)',
   step: 'Show the body of one workloom workflow step (e.g. 1.1) from the workflow contract',
@@ -89,7 +89,7 @@ export const TOOL_SNIPPETS = {
   taskMerge:
     'workloom_task_merge(taskPath?) — merge the task branch into the base branch (2.4, per worktree.cleanup mode)',
   taskAlign:
-    'workloom_task_align(action, taskPath?, target?, summary?) — review or confirm the PRD/PLAN content',
+    'workloom_task_align(action, taskPath?, target?, summary?) — review or confirm the PRD/PLAN/design',
   taskCase:
     'workloom_task_case(action, taskPath?) — review the task CASE before continuing the design session',
   taskPlanReview:
@@ -134,7 +134,7 @@ export const PARAM_DESCRIPTIONS = {
     'Optional task mode: "light" for a lightweight task that the main session implements, self-checks, and commits itself (no executor dispatch, relaxed start/check gates); "standard" (default) for the full workflow with executor dispatch and the CASE track; "parent" for a container task that orchestrates child tasks',
   /** 自治度参数（create 与 workloom_task_autonomy 共用；三值互切，只影响未发生的确认）。 */
   autonomy:
-    'Task autonomy level: "manual" (default; every content confirmation is human), "semi" (the PRD confirmation stays human, the PLAN confirmation is auto-recorded once the plan review track is clean), or "auto" (both confirmations are auto-recorded with an audit trail); switching only affects confirmations that have not happened yet',
+    'Task autonomy level (new tasks default to "semi"): "manual" (both PRD and PLAN content confirmations are human), "semi" (PRD and PLAN confirmations are auto-recorded with an audit trail; design tasks additionally require one human design confirmation via workloom_task_align target=design), or "auto" (all content confirmations are auto-recorded and no human design confirmation is needed); switching only affects confirmations that have not happened yet',
   autoCommit: 'Override the config archive_auto_commit for this archive',
   status: 'Filter: planning/in_progress/completed',
   /** check 工具的 summary 参数（2.2 通过摘要）。 */
@@ -142,15 +142,15 @@ export const PARAM_DESCRIPTIONS = {
   /** check 工具的覆盖率不达标豁免参数（原因必填，指纹由服务端从 RESULT 读取）。 */
   coverageWaiver:
     'Optional approved below-threshold coverage waiver: an object with a required non-empty reason; the code fingerprint is bound to the RESULT automatically and the waiver is recorded with the check credential',
-  /** align 工具的参数：动作（review 只读诊断 / confirm 写入内容确认记录）。 */
+  /** align 工具的参数：动作（review 只读诊断 / confirm 写入确认记录）。 */
   action:
-    'Alignment action: review returns the current PRD/PLAN content snapshot, structural issues and the readyToConfirm flag without writing; confirm records the content confirmation for the reviewed document',
-  /** align 工具的 target 参数（确认对象：PRD 缺省；PLAN 须在 PRD 确认之后）。 */
+    'Alignment action: review returns the current PRD/PLAN/design snapshot, structural issues and the readyToConfirm flag without writing; confirm records the content confirmation for the reviewed document',
+  /** align 工具的 target 参数（确认对象：PRD 缺省；PLAN 须在 PRD 之后；design 仅 semi 设计任务）。 */
   target:
-    'Confirmation target: prd (default) confirms the PRD content; plan confirms the PLAN content and requires the PRD confirmation to be recorded first',
-  /** align 工具 confirm 的内容确认摘要参数（记录覆盖范围/关键决策/确认结果）。 */
+    'Confirmation target: prd (default) confirms the PRD content; plan confirms the PLAN content and requires the PRD confirmation to be recorded first; design confirms the design preview of a semi design task and must precede the auto-recorded PRD',
+  /** align 工具 confirm 的摘要参数（manual 内容确认与 semi 设计确认必填，其余自动路径忽略）。 */
   alignmentSummary:
-    'Content confirmation summary of the reviewed PRD or PLAN (coverage, key decisions, and the confirmation result); required by action=confirm',
+    'Content confirmation summary of the reviewed PRD or PLAN (coverage, key decisions, and the confirmation result); required for manual content confirmations and for semi design confirmations, ignored on auto-recorded paths',
   /** case 工具的参数：动作（review 只读诊断；主会话复核后直接执行，无确认动作）。 */
   caseAction:
     'CASE action: review returns the current case.md snapshot, structural issues, blockers, readyForExecution and the current designSession without writing; there is no confirm action — the main session reviews the CASE and then continues the design session for execution',

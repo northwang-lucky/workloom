@@ -629,7 +629,8 @@ test('序列守卫：跳过确认进 implementing 被拒且带理由；force 豁
 test('planReview 守卫：非 clean 时 confirmPlan 失败，clean 后通过', async () => {
   const root = makeRoot()
   try {
-    const [, created] = await createTask(root, { title: 'Plan Review Gate' })
+    // 人工确认语义夹具：显式 manual（新建默认已是 semi）。
+    const [, created] = await createTask(root, { title: 'Plan Review Gate', autonomy: 'manual' })
     const rel = created.taskRelPath
     const [prdErr] = confirmPrd(root, rel, { summary: 'converged' })
     assert.equal(prdErr, null)
@@ -668,8 +669,8 @@ test('planReview 守卫：light 模式豁免（与 plan-confirmed 豁免对齐�
     const [, record] = requireTaskRecordOrThrow(root, rel)
     record.autonomy = 'semi'
     writeTaskRecord(root, rel, record)
-    // semi 的 PRD 确认仍人工；PLAN 走自动记录——轨道 none（未评审）也应放行。
-    const [prdErr] = confirmPrd(root, rel, { summary: 'converged' })
+    // semi 的 PRD 自动记录无需人工摘要；PLAN 同样自动记录——轨道 none 也应放行。
+    const [prdErr] = confirmPrd(root, rel, {})
     assert.equal(prdErr, null)
     const [err, view] = confirmPlan(root, rel, {})
     assert.equal(err, null, err?.message)
@@ -688,8 +689,8 @@ test('planReview 守卫：auto 与 semi 同样要求 clean（Judger 评审与 au
       const [, record] = requireTaskRecordOrThrow(root, rel)
       record.autonomy = autonomy
       writeTaskRecord(root, rel, record)
-      // semi 的 PRD 确认仍人工（summary 必填）；auto 的 PRD 确认自动记录。
-      const [prdErr] = confirmPrd(root, rel, autonomy === 'auto' ? {} : { summary: 'converged' })
+      // semi/auto 的 PRD 确认均自动记录，无需人工 summary。
+      const [prdErr] = confirmPrd(root, rel, {})
       assert.equal(prdErr, null)
       // 轨道非 clean：auto/semi 的自动记录同样被 plan-review-clean 硬拦。
       const [err] = confirmPlan(root, rel, {})
@@ -710,22 +711,24 @@ test('planReview 守卫：auto 与 semi 同样要求 clean（Judger 评审与 au
   }
 })
 
-test('确认迁移：auto 的 PRD 确认自动记录；manual/semi 的 PRD 确认要求人工 summary', async () => {
+test('确认迁移：semi/auto 的 PRD 确认自动记录；manual 要求人工 summary', async () => {
   const root = makeRoot()
   try {
-    // manual：缺 summary 拒绝（现状不变）。
-    const [, manual] = await createTask(root, { title: 'Manual Prd' })
+    // manual：缺 summary 拒绝（显式传 manual，新建默认已是 semi）。
+    const [, manual] = await createTask(root, { title: 'Manual Prd', autonomy: 'manual' })
     const [manualErr] = confirmPrd(root, manual.taskRelPath, {})
     assert.ok(manualErr)
     assert.match(manualErr.message, /non-empty summary/)
-    // semi：PRD 确认仍人工（Scope 6：semi 仅 PLAN 确认自动）。
+    // semi：非设计任务无设计门禁，PRD 自动记录（summary 注明 semi 与自动来源）。
     const [, semi] = await createTask(root, { title: 'Semi Prd' })
     const [, semiRecord] = requireTaskRecordOrThrow(root, semi.taskRelPath)
     semiRecord.autonomy = 'semi'
     writeTaskRecord(root, semi.taskRelPath, semiRecord)
-    const [semiErr] = confirmPrd(root, semi.taskRelPath, {})
-    assert.ok(semiErr)
-    assert.match(semiErr.message, /non-empty summary/)
+    const [semiErr, semiView] = confirmPrd(root, semi.taskRelPath, {})
+    assert.equal(semiErr, null)
+    assert.equal(semiView.alignment.source, 'auto')
+    assert.equal(semiView.alignment.autonomy, 'semi')
+    assert.match(semiView.alignment.summary, /autonomy: semi/)
     // auto：PRD 确认自动记录（summary 注明 autonomy 与自动来源）。
     const [, auto] = await createTask(root, { title: 'Auto Prd' })
     const [, autoRecord] = requireTaskRecordOrThrow(root, auto.taskRelPath)

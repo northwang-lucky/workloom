@@ -20,6 +20,6 @@ export { GATE_TOOL_NAMES, LIGHT_DISPATCH_REJECT_TEXT, OVERRIDE_GATES, PLAN_CONFI
 export { GUARDS, evaluateGuard } from "./guards.js";
 export { evaluateTransition, findTransitionPath, migrateTask } from "./migrate.js";
 export { CASE_PHASE_EDGES, PLAN_REVIEW_EDGES, isLegalCasePhaseEdge, isLegalPlanReviewEdge, recordCasePhase, recordPlanReview, } from "./tracks.js";
-export { confirmPlan, confirmPrd } from "./confirm.js";
+export { confirmDesign, confirmPlan, confirmPrd } from "./confirm.js";
 export { clearActiveTask, clearPointersToTask, listPointers, resolveActiveTask, setActiveTask, } from "./pointers.js";
 //# sourceMappingURL=index.js.map

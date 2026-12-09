@@ -18,9 +18,10 @@
  *   findWorkloomRoot），adapter 只负责投影返回与主会话限制。
  */
 import type { CaseStructureIssue } from './case-structure.ts';
-import type { TaskAlignmentRecord, TaskPlanConfirmationRecord, TaskStatusValue } from './storage/index.ts';
-/** 确认对象：prd（缺省，兼容旧调用）或 plan。 */
-export type AlignTarget = 'prd' | 'plan';
+import type { DesignConfirmResult } from './design/align.ts';
+import type { TaskAlignmentRecord, TaskDesignConfirmationRecord, TaskPlanConfirmationRecord, TaskStatusValue } from './storage/index.ts';
+/** 确认对象：prd（缺省，兼容旧调用）、plan 或 design（semi 设计确认）。 */
+export type AlignTarget = 'prd' | 'plan' | 'design';
 /** 结构诊断的公共形态（PRD 与 PLAN 结构分类器产物形状一致，section 字段可选）。 */
 export type ConfirmStructureIssue = {
     code: string;
@@ -47,6 +48,8 @@ export interface AlignReviewResult {
     readyToConfirm: boolean;
     alignment: TaskAlignmentRecord | null;
     planConfirmation: TaskPlanConfirmationRecord | null;
+    /** 当前设计确认（semi 设计任务人工盖章；target=design 即本次写入的凭据）。 */
+    designConfirmation: TaskDesignConfirmationRecord | null;
 }
 /** PRD confirm 成功结果：写入后的 PRD 确认记录。 */
 export interface PrdConfirmResult {
@@ -55,6 +58,7 @@ export interface PrdConfirmResult {
     taskRelPath: string;
     alignment: TaskAlignmentRecord;
     planConfirmation: null;
+    designConfirmation: TaskDesignConfirmationRecord | null;
 }
 /** PLAN confirm 成功结果：写入后的 PLAN 确认记录。 */
 export interface PlanConfirmResult {
@@ -63,9 +67,10 @@ export interface PlanConfirmResult {
     taskRelPath: string;
     alignment: null;
     planConfirmation: TaskPlanConfirmationRecord;
+    designConfirmation: TaskDesignConfirmationRecord | null;
 }
-/** confirm 成功结果（target 二态）。 */
-export type AlignConfirmResult = PrdConfirmResult | PlanConfirmResult;
+/** confirm 成功结果（target 三态）。 */
+export type AlignConfirmResult = PrdConfirmResult | PlanConfirmResult | DesignConfirmResult;
 /** executeAlignTask 入参（taskPath 缺省取活跃任务）。 */
 export interface ExecuteAlignTaskParams {
     taskPath?: string;

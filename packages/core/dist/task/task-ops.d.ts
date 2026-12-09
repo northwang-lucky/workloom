@@ -62,7 +62,7 @@ export interface ExecuteCreateTaskParams {
      * parent（容器任务）；缺省/空串视为 standard，其他取值 fail loud。
      */
     mode?: string;
-    /** 任务自治度（manual/semi/auto）；缺省/空串视为 manual，其他取值 fail loud。 */
+    /** 任务自治度（manual/semi/auto）；缺省/空串视为 semi，其他取值 fail loud。 */
     autonomy?: string;
 }
 /** create 工具成功结果（task 为无 taskRelPath 的原始记录；nextStepNote 为下一步行动指引）。 */

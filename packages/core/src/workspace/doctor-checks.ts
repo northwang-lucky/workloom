@@ -23,11 +23,11 @@ import {
   checkCaseConsistency,
   checkCaseTemplates,
   checkConfig,
-  checkConfirmCompleteness,
   checkLifecycleConsistency,
   checkWorktree,
   loadTaskNodes,
 } from './doctor-check-rules.ts'
+import { checkConfirmCompleteness } from './doctor-confirm-rules.ts'
 import { allIssues, makeIssue, pushIssues } from './doctor-tasks.ts'
 
 /** 收集全部检查：无 .workloom 时只出 config issue，其余检查为空。 */
@@ -62,7 +62,7 @@ export function collectChecks(root: string): DoctorCheck[] {
   const lifecycle = checkLifecycleConsistency(nodes)
   pushIssues(issueMap, 'lifecycle-consistency', lifecycle.issues)
   infoMap.get('lifecycle-consistency')?.push(...lifecycle.info)
-  pushIssues(issueMap, 'confirm-completeness', checkConfirmCompleteness(nodes))
+  pushIssues(issueMap, 'confirm-completeness', checkConfirmCompleteness(projectRoot, nodes))
   pushIssues(issueMap, 'case-consistency', checkCaseConsistency(projectRoot, nodes))
   pushIssues(issueMap, 'worktree', checkWorktree(projectRoot))
   pushIssues(issueMap, 'config', checkConfig(projectRoot))

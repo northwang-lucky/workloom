@@ -948,9 +948,70 @@ test('契约 norms 对齐条目含用户主动变更免二次确认与系统变�
     'norms 缺系统发现变化仍集中提问规则',
   )
   assert.ok(
-    contract.norms.includes('There are exactly two content confirmations'),
-    'norms 缺「仅两次固定内容确认」口径',
+    contract.norms.includes('`manual` holds two human content confirmations'),
+    'norms 缺 manual 两道人工内容确认口径',
   )
+  assert.ok(
+    contract.norms.includes('`semi` auto-records both confirmations'),
+    'norms 缺 semi 自动 PRD/PLAN 口径',
+  )
+  assert.ok(
+    contract.norms.includes('`auto` auto-records all content confirmations'),
+    'norms 缺 auto 全自动口径',
+  )
+})
+
+test('README 中英文：旧 semi 人工 PRD 句式缺席，三档自治度与设计确认关键词就位', () => {
+  const zh = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8')
+  const en = readFileSync(new URL('../../../README.en.md', import.meta.url), 'utf8')
+  // 旧完整句式缺席（用整句而非裸子串，避免共享文案误判）。
+  assert.ok(!zh.includes('semi 档只自动记录 PLAN，auto 档两道都自动记录'), '中文 README 仍留旧 semi 口径')
+  assert.ok(!en.includes('semi auto-records the PLAN only'), '英文 README 仍留旧 semi 口径')
+  for (const [label, text] of [['中文', zh], ['英文', en]] as const) {
+    assert.ok(text.includes('target=design action=review'), `${label} README 缺 design review 顺序`)
+    assert.ok(text.includes('target=design action=confirm'), `${label} README 缺 design confirm 顺序`)
+    assert.ok(text.includes('target=prd action=confirm'), `${label} README 缺独立 PRD confirm 顺序`)
+  }
+  assert.ok(zh.includes('manual 档两道都由你人工确认'), '中文 README 缺 manual 两道人工确认')
+  assert.ok(en.includes('`manual` leaves both to you'), '英文 README 缺 manual 两道人工确认')
+  assert.ok(zh.includes('semi 档两道自动记录'), '中文 README 缺 semi 自动记录两道')
+  assert.ok(en.includes('`semi` auto-records both'), '英文 README 缺 semi 自动记录两道')
+  // 新建默认 semi 的完整句式（逐字钉住，不用裸词缺席断言）。
+  assert.ok(zh.includes('新建任务默认使用 `semi`'), '中文 README 缺新建任务默认 semi 句式')
+  assert.ok(en.includes('new tasks default to `semi`'), '英文 README 缺 new tasks default to semi 句式')
+})
+
+test('契约 semi 设计顺序：1.1、planning 面包屑与 norms 逐字写明四段调用顺序', () => {
+  const [err, contract] = parseContract(readFileSync(assetPath, 'utf8'))
+  assert.equal(err, null)
+  const sequence = [
+    'target=design action=review',
+    'the user confirms the design preview',
+    'target=design action=confirm',
+    'a separate `target=prd action=confirm` call',
+  ]
+  assert.ok(contract.norms.includes(sequence[0]), 'norms 缺 design review 段')
+  assert.ok(contract.norms.includes(sequence[2]), 'norms 缺 design confirm 段')
+  const alignBody = contract.steps.find((step) => step.id === '1.1').body
+  const alignOrder = [
+    'target=design action=review',
+    'ask the user to confirm the design preview',
+    'target=design action=confirm',
+    'a separate `target=prd action=confirm` call',
+  ]
+  let alignCursor = -1
+  for (const item of alignOrder) {
+    const at = alignBody.indexOf(item)
+    assert.ok(at > alignCursor, `1.1 缺 semi 设计顺序项：${item}`)
+    alignCursor = at
+  }
+  const crumb = contract.breadcrumbs.get('planning') ?? ''
+  let cursor = -1
+  for (const item of sequence) {
+    const at = crumb.indexOf(item)
+    assert.ok(at > cursor, `planning 面包屑缺 semi 设计顺序项：${item}`)
+    cursor = at
+  }
 })
 
 test('契约 1.1 与 planning 面包屑含 R/AC 编号溯源格式要求', () => {

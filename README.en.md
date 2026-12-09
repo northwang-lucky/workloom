@@ -243,7 +243,7 @@ graph LR
 
 1.0 Create task. You describe what you want. The main session decides whether it warrants a task. When the change is small, low-risk, and settled, it recommends fixing it directly instead. It always asks you before creating a task.
 
-1.1 Align requirements. The main session asks in rounds along a design tree, covering goal, scope, constraints, acceptance, UI and test-first applicability, key decisions, and edge cases. It lists all open questions each round. Conclusions go into `prd.md`. For tasks that need a new visual solution, the mode is confirmed explicitly as required, existing, or none; it is never inferred from the title. Once the text requirements are stable, the ui-designer is dispatched to produce the design. This happens before PRD confirmation, inside Phase 1.1, and is not a separate phase. Once no grey area remains, the main session presents the PRD content and key design preview together for your confirmation. This is the first confirmation and a hard gate before implementation.
+1.1 Align requirements. The main session asks in rounds along a design tree, covering goal, scope, constraints, acceptance, UI and test-first applicability, key decisions, and edge cases. It lists all open questions each round. Conclusions go into `prd.md`. For tasks that need a new visual solution, the mode is confirmed explicitly as required, existing, or none; it is never inferred from the title. Once the text requirements are stable, the ui-designer is dispatched to produce the design. This happens before PRD confirmation, inside Phase 1.1, and is not a separate phase. Once no grey area remains, `manual` asks you to confirm the PRD content and key design preview together (the first human confirmation and a hard gate before implementation); `semi` auto-records the PRD and adds one human design confirmation for design tasks; `auto` records everything automatically.
 
 1.2 Research, optional. When code or technical investigation is needed, the researcher appears and writes findings to `research/`.
 
@@ -267,11 +267,11 @@ Implementation and CASE design run in parallel. Both tracks must be ready before
 
 3.1 Archive. When the task is done, it is archived and the worktree is cleaned up. A container task waits for all subtasks before archiving.
 
-### Two content confirmations
+### Content confirmations and autonomy
 
-The workflow has exactly two fixed confirmations: PRD content at 1.1 and PLAN content at 1.4. Both must pass before work begins. For design tasks both credentials carry the current manifest designRevision and append `Design revision: N` to the summary. A visible revision requires re-stamping at the same version; stale credentials cannot pass and force cannot bypass the gate.
+The workflow has two fixed content credentials: PRD at 1.1 and PLAN at 1.4. Both must be recorded before work begins; new tasks default to `semi`, while existing tasks keep their recorded value and are never migrated. `manual` leaves both to you; `semi` auto-records both and adds exactly one human confirmation of the design preview for design tasks; `auto` records everything automatically with no human design confirmation. Switching autonomy only affects confirmations that have not happened yet and never rewrites an existing record.
 
-The autonomy tier decides whether these confirmations are recorded automatically. manual leaves both to you. semi auto-records the PLAN only. auto records both, with an audit trail.
+For design tasks the PRD, PLAN and design credentials all carry the current manifest designRevision and append `Design revision: N` to the summary. A visible revision requires re-stamping at the same version; stale credentials cannot pass and force cannot bypass the gate. A `semi` design task follows a fixed order: `workloom_task_align` with `target=design action=review` must be ready, you confirm the design preview, `target=design action=confirm` records a non-empty summary, and a separate `target=prd action=confirm` call auto-records the PRD. The calls stay independent: if the PRD call fails, the design confirmation is kept and the error states that the PRD was not recorded.
 
 ### Task splitting
 

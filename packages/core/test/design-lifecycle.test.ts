@@ -10,6 +10,7 @@ import { join } from 'node:path'
 
 import { archiveRelPathOf, createTask, moveTaskToArchive } from '../src/task/storage/index.ts'
 import {
+  confirmDesign,
   confirmPlan,
   confirmPrd,
   evaluateGuard,
@@ -58,7 +59,8 @@ function manifestOf(revision: number, ownerSession: string | null): DesignManife
 
 /** 建一个带可编辑设计快照与设计 PRD/PLAN 的任务。 */
 async function makeDesignTask(root: string) {
-  const [, created] = await createTask(root, { title: 'Design Lifecycle' })
+  // 显式 manual：默认值即将改为 semi，本夹具的既有断言基于手动确认分支。
+  const [, created] = await createTask(root, { title: 'Design Lifecycle', autonomy: 'manual' })
   const rel = created.taskRelPath
   const taskDir = join(root, '.workloom', rel)
   writeFileSync(join(taskDir, 'prd.md'), '# T\n\n## UI Design\n\n- Mode: required\n- Revision: 1\n')
@@ -81,6 +83,26 @@ async function makeDesignTask(root: string) {
 function markPlanClean(root: string, rel: string): void {
   recordPlanReview(root, rel, 'reviewing')
   recordPlanReview(root, rel, 'clean')
+}
+
+/** 直接改落盘自治度（模拟 workloom_task_autonomy 切换）。 */
+function setAutonomy(root: string, rel: string, autonomy: string): void {
+  const raw = taskJson(root, rel)
+  raw.autonomy = autonomy
+  writeFileSync(join(root, '.workloom', rel, 'task.json'), `${JSON.stringify(raw, null, 2)}\n`)
+}
+
+/** 写入一条人工设计确认凭据（模拟 confirmDesign 成功后的落盘形状）。 */
+function recordDesignConfirmation(root: string, rel: string, revision: number): void {
+  const raw = taskJson(root, rel)
+  raw.designConfirmation = {
+    passedAt: new Date().toISOString(),
+    summary: 'design preview confirmed',
+    source: 'user',
+    autonomy: 'semi',
+    designRevision: revision,
+  }
+  writeFileSync(join(root, '.workloom', rel, 'task.json'), `${JSON.stringify(raw, null, 2)}\n`)
 }
 
 test('collectDraftIssues 与 collectConfirmationIssues 分离：草稿可无 revision，确认态要求正整数', () => {
@@ -111,6 +133,97 @@ test('create 后写 revision 1 再 confirm：三类凭据带 designRevision 且�
     assert.match(planView?.planConfirmation?.summary ?? '', /Design revision: 1/)
   } finally {
     rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('confirmDesign：semi 人工设计确认写五字段凭据，非法入参与非 semi 零写入', async () => {
+  const root = makeProject()
+  try {
+    const { rel, taskDir } = await makeDesignTask(root)
+    // 非 semi 拒绝（manual 仍在 PRD 确认里合并确认设计稿）。
+    const [manualErr, manualView] = confirmDesign(root, rel, { summary: 'design ok', designRevision: 1 })
+    assert.ok(manualErr)
+    assert.match(manualErr.message, /autonomy=semi/)
+    assert.equal(manualView, null)
+    assert.equal(taskJson(root, rel).designConfirmation, null)
+
+    setAutonomy(root, rel, 'semi')
+    const [emptyErr] = confirmDesign(root, rel, { summary: '  ', designRevision: 1 })
+    assert.ok(emptyErr)
+    assert.match(emptyErr.message, /non-empty summary/)
+    const [revErr] = confirmDesign(root, rel, { summary: 'design ok', designRevision: 0 })
+    assert.ok(revErr)
+    assert.match(revErr.message, /positive integer/)
+    assert.equal(taskJson(root, rel).designConfirmation, null)
+
+    const [err, view] = confirmDesign(root, rel, { summary: 'design ok', designRevision: 1 })
+    assert.equal(err, null)
+    const fields = ['autonomy', 'designRevision', 'passedAt', 'source', 'summary']
+    assert.deepEqual(Object.keys(view?.designConfirmation ?? {}).sort(), fields)
+    assert.equal(view?.designConfirmation?.source, 'user')
+    assert.equal(view?.designConfirmation?.autonomy, 'semi')
+    assert.equal(view?.designConfirmation?.designRevision, 1)
+    assert.deepEqual(Object.keys(taskJson(root, rel).designConfirmation as object).sort(), fields)
+    // 设计确认只写 task.json，不触碰 prd.md 与 alignment。
+    assert.match(readFileSync(join(taskDir, 'prd.md'), 'utf8'), /## UI Design/)
+    assert.equal(taskJson(root, rel).alignment, null)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('semi 设计任务的 PRD 自动记录：必须有同版人工设计确认；auto/manual 豁免', async () => {
+  const root = makeProject()
+  try {
+    const { rel, service } = await makeDesignTask(root)
+    setAutonomy(root, rel, 'semi')
+    // 缺设计确认：PRD 自动记录被拦，零写入。
+    const [err, view] = confirmPrd(root, rel, {})
+    assert.ok(err)
+    assert.match(err.message, /design confirmation/)
+    assert.equal(view, null)
+    assert.equal(taskJson(root, rel).alignment, null)
+    // 人工确认当前版本后自动记录 PRD。
+    recordDesignConfirmation(root, rel, 1)
+    const [okErr, okView] = confirmPrd(root, rel, {})
+    assert.equal(okErr, null)
+    assert.equal(okView?.alignment.source, 'auto')
+    assert.match(okView?.alignment.summary ?? '', /autonomy: semi/)
+    // 设计改版后旧确认失效，PRD 刷新也被拦。
+    await service.revise({ taskRelPath: rel, baseRevision: 1, childId: 'owner-1', designNotes: 'v2' })
+    const [staleErr] = confirmPrd(root, rel, {})
+    assert.ok(staleErr)
+    assert.match(staleErr.message, /does not match manifest revision/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+
+  const autoRoot = makeProject()
+  try {
+    const { rel } = await makeDesignTask(autoRoot)
+    setAutonomy(autoRoot, rel, 'auto')
+    // 带 UI Design/manifest 的 auto 设计任务无需设计确认也能自动记录 PRD。
+    const [err, view] = confirmPrd(autoRoot, rel, {})
+    assert.equal(err, null)
+    assert.equal(view?.alignment.source, 'auto')
+    assert.equal(taskJson(autoRoot, rel).designConfirmation, null)
+  } finally {
+    rmSync(autoRoot, { recursive: true, force: true })
+  }
+
+  const manualRoot = makeProject()
+  try {
+    const { rel } = await makeDesignTask(manualRoot)
+    // manual 设计任务只需人工摘要（设计稿在 PRD 确认里一并确认）。
+    const [missingErr] = confirmPrd(manualRoot, rel, {})
+    assert.ok(missingErr)
+    assert.match(missingErr.message, /non-empty summary/)
+    const [err, view] = confirmPrd(manualRoot, rel, { summary: 'prd and design preview confirmed' })
+    assert.equal(err, null)
+    assert.equal(view?.alignment.source, 'user')
+    assert.equal(taskJson(manualRoot, rel).designConfirmation, null)
+  } finally {
+    rmSync(manualRoot, { recursive: true, force: true })
   }
 })
 
@@ -248,7 +361,8 @@ function fullPrd(uiSection: string | null): string {
 
 /** 建一个带完整 PRD/PLAN 的任务，返回相对路径。 */
 async function makeAlignTask(root: string, uiSection: string | null, title = 'P0 Align'): Promise<string> {
-  const [, task] = await createTask(root, { title })
+  // 显式 manual：默认值即将改为 semi，本夹具的既有断言基于手动确认分支。
+  const [, task] = await createTask(root, { title, autonomy: 'manual' })
   const rel = task.taskRelPath
   const taskDir = join(root, '.workloom', rel)
   writeFileSync(join(taskDir, 'prd.md'), fullPrd(uiSection))
@@ -320,23 +434,149 @@ test('P0：required 有完整 manifest 且 PRD revision 一致 → review 就绪
   const root = makeProject()
   try {
     const rel = await makeAlignTask(root, '- Mode: required\n- Revision: 1')
-    const taskDir = join(root, '.workloom', rel)
-    const designDir = join(taskDir, 'design')
-    mkdirSync(join(designDir, 'versions', '1'), { recursive: true })
-    writeFileSync(join(designDir, 'design.md'), 'design doc')
-    writeFileSync(join(designDir, 'ui.fig'), 'FIG')
-    const manifest = {
-      revision: 1, provider: 'openpencil', kind: 'editable', ownerSession: 'owner-1',
-      paths: { snapshot: 'design/versions/1', fig: 'design/ui.fig', designDoc: 'design/design.md' },
-      screens: [], warnings: [], updatedAt: '',
-    }
-    writeFileSync(join(designDir, 'manifest.json'), JSON.stringify(manifest))
-    writeFileSync(join(designDir, 'versions', '1', 'manifest.json'), JSON.stringify(manifest))
+    writeDesignArtifacts(root, rel, 1)
     const result = await probeP0Paths(root, rel)
     assert.equal(result.readyToConfirm, true)
     assert.equal(result.designIssue, false)
     assert.equal(result.confirmRejected, false)
     // guard 仍会因 typed 凭据缺失拒绝（另一语义），此处只钉 PRD 确认态通过。
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+/** 写入指定版本的可编辑设计产物（manifest 指针 + 不可变快照 + stable views）。 */
+function writeDesignArtifacts(root: string, rel: string, revision: number): void {
+  const designDir = join(root, '.workloom', rel, 'design')
+  mkdirSync(join(designDir, 'versions', String(revision)), { recursive: true })
+  writeFileSync(join(designDir, 'design.md'), 'design doc')
+  writeFileSync(join(designDir, 'ui.fig'), 'FIG')
+  const manifest = {
+    revision, provider: 'openpencil', kind: 'editable', ownerSession: 'owner-1',
+    paths: { snapshot: `design/versions/${revision}`, fig: 'design/ui.fig', designDoc: 'design/design.md' },
+    screens: [], warnings: [], updatedAt: '',
+  }
+  writeFileSync(join(designDir, 'manifest.json'), JSON.stringify(manifest))
+  writeFileSync(join(designDir, 'versions', String(revision), 'manifest.json'), JSON.stringify(manifest))
+}
+
+test('align target=design：review 就绪、confirm 只写设计凭据，PRD 由独立调用自动记录', async () => {
+  const root = makeProject()
+  try {
+    const rel = await makeAlignTask(root, '- Mode: required\n- Revision: 1', 'Design Align Confirm')
+    writeDesignArtifacts(root, rel, 1)
+    setAutonomy(root, rel, 'semi')
+    const ctx = 'design-align-ctx'
+    // review：设计态就绪，尚无设计凭据（零写盘）。
+    const [reviewErr, review] = executeAlignTask(root, ctx, {
+      action: 'review', target: 'design', taskPath: rel,
+    })
+    assert.equal(reviewErr, null)
+    assert.equal(review?.target, 'design')
+    assert.equal(review?.readyToConfirm, true)
+    assert.deepEqual(review?.structureIssues, [])
+    assert.equal(review?.designConfirmation, null)
+    // confirm 缺摘要拒绝、零写入。
+    const [noSummaryErr] = executeAlignTask(root, ctx, { action: 'confirm', target: 'design', taskPath: rel })
+    assert.ok(noSummaryErr)
+    assert.match(noSummaryErr.message, /non-empty summary/)
+    assert.equal(taskJson(root, rel).designConfirmation, null)
+    // confirm 成功：只写设计凭据，PRD 仍未写入。
+    const [confirmErr, confirmed] = executeAlignTask(root, ctx, {
+      action: 'confirm', target: 'design', taskPath: rel, summary: 'design preview confirmed',
+    })
+    assert.equal(confirmErr, null)
+    assert.equal(confirmed?.target, 'design')
+    assert.equal(confirmed?.alignment, null)
+    assert.equal(confirmed?.planConfirmation, null)
+    assert.deepEqual(Object.keys(confirmed?.designConfirmation ?? {}).sort(), [
+      'autonomy', 'designRevision', 'passedAt', 'source', 'summary',
+    ])
+    assert.equal(taskJson(root, rel).alignment, null)
+    // 独立 PRD 调用：自动记录并盖当前 manifest revision，设计凭据不变。
+    const [prdErr, prdResult] = executeAlignTask(root, ctx, {
+      action: 'confirm', target: 'prd', taskPath: rel,
+    })
+    assert.equal(prdErr, null)
+    assert.equal(prdResult?.alignment.source, 'auto')
+    assert.equal(prdResult?.alignment.designRevision, 1)
+    assert.deepEqual(prdResult?.designConfirmation, confirmed?.designConfirmation)
+    // 两次调用之间改版：PRD 刷新因版本不符拒绝，设计凭据保留。
+    writeDesignArtifacts(root, rel, 2)
+    const [staleErr] = executeAlignTask(root, ctx, { action: 'confirm', target: 'prd', taskPath: rel })
+    assert.ok(staleErr)
+    assert.match(staleErr.message, /does not match manifest revision/)
+    assert.deepEqual(taskJson(root, rel).designConfirmation, confirmed?.designConfirmation)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('design-version-ready：semi 缺设计确认拒绝，确认后放行，切 auto 仍拦截改版', async () => {
+  const root = makeProject()
+  try {
+    const { rel, service } = await makeDesignTask(root)
+    setAutonomy(root, rel, 'semi')
+    const guard = async () => {
+      const [, view] = readTaskView(root, rel)
+      return evaluateGuard('design-version-ready', view, { root, taskRelPath: rel })[0]
+    }
+    // 缺设计确认：守卫拒绝。
+    const missing = await guard()
+    assert.ok(missing)
+    assert.match(missing.message, /design confirmation is missing/)
+    // 设计确认 + PRD/PLAN 同版盖章：放行。
+    confirmDesign(root, rel, { summary: 'design ok', designRevision: 1 })
+    confirmPrd(root, rel, { designRevision: 1 })
+    markPlanClean(root, rel)
+    confirmPlan(root, rel, { designRevision: 1 })
+    assert.equal(await guard(), null)
+    // 改版到 2：设计确认旧版被拒。
+    await service.revise({ taskRelPath: rel, baseRevision: 1, childId: 'owner-1', designNotes: 'v2' })
+    const stale = await guard()
+    assert.ok(stale)
+    assert.match(stale.message, /design revision 1 does not match manifest revision 2/)
+    // 重新确认到 2：放行。
+    confirmDesign(root, rel, { summary: 'design v2', designRevision: 2 })
+    confirmPrd(root, rel, { designRevision: 2 })
+    markPlanClean(root, rel)
+    confirmPlan(root, rel, { designRevision: 2 })
+    assert.equal(await guard(), null)
+    // 切 auto 后再改版：已有设计确认仍持续比对版本。
+    setAutonomy(root, rel, 'auto')
+    await service.revise({ taskRelPath: rel, baseRevision: 2, childId: 'owner-1', designNotes: 'v3' })
+    const afterSwitch = await guard()
+    assert.ok(afterSwitch)
+    assert.match(afterSwitch.message, /design revision 2 does not match manifest revision 3/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('align target=design：非 semi 或非设计任务目标非法，零写入', async () => {
+  const root = makeProject()
+  try {
+    // manual 设计任务：目标合法性诊断要求 autonomy=semi。
+    const rel = await makeAlignTask(root, '- Mode: required\n- Revision: 1', 'Manual Design Align')
+    writeDesignArtifacts(root, rel, 1)
+    const [reviewErr, review] = executeAlignTask(root, 'ctx', {
+      action: 'review', target: 'design', taskPath: rel,
+    })
+    assert.equal(reviewErr, null)
+    assert.ok(review?.structureIssues.some((issue) => issue.code === 'DESIGN_TARGET_AUTONOMY'))
+    const [confirmErr] = executeAlignTask(root, 'ctx', {
+      action: 'confirm', target: 'design', taskPath: rel, summary: 'design ok',
+    })
+    assert.ok(confirmErr)
+    assert.match(confirmErr.message, /target=design requires autonomy=semi/)
+    assert.equal(taskJson(root, rel).designConfirmation, null)
+    // semi 非设计任务（无 UI Design 小节）：目标不适用。
+    const plain = await makeAlignTask(root, null, 'Plain Semi Align')
+    setAutonomy(root, plain, 'semi')
+    const [, plainReview] = executeAlignTask(root, 'ctx', {
+      action: 'review', target: 'design', taskPath: plain,
+    })
+    assert.ok(plainReview?.structureIssues.some((issue) => issue.code === 'DESIGN_TARGET_NOT_APPLICABLE'))
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

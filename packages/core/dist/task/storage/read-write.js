@@ -117,6 +117,8 @@ function normalizeTaskRecord(parsed, taskRelPath) {
         check: parsed.check ?? null,
         alignment: parsed.alignment ?? null,
         planConfirmation: parsed.planConfirmation ?? null,
+        // 设计确认凭据：历史任务缺字段时补 null，不改写旧文件、不从 alignment 反推。
+        designConfirmation: parsed.designConfirmation ?? null,
         // CASE 生命周期记录：缺字段读 null；有记录补默认键并原样保留历史字段。
         case: typeof rawCase === 'object' && rawCase !== null
             ? createCaseRecord(rawCase.required === true, rawCase)

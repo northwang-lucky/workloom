@@ -163,7 +163,7 @@ export function registerTaskTools(ctx: Context): void {
       properties: {
         action: { type: 'string', enum: ['review', 'confirm'], description: PARAM_DESCRIPTIONS.action },
         taskPath: { type: 'string', description: PARAM_DESCRIPTIONS.taskPath },
-        target: { type: 'string', enum: ['prd', 'plan'], description: PARAM_DESCRIPTIONS.target },
+        target: { type: 'string', enum: ['prd', 'plan', 'design'], description: PARAM_DESCRIPTIONS.target },
         summary: { type: 'string', description: PARAM_DESCRIPTIONS.alignmentSummary },
       },
       required: ['action'],
@@ -417,8 +417,8 @@ async function mergeTaskTool(args: unknown, exec: ToolRunContext): Promise<unkno
 }
 
 /**
- * align 工具：PRD/PLAN 内容确认 review/confirm（只允许主会话调用——内容确认是
- * 用户决定，executor 等子代理按 delegation depth 硬拒绝）。
+ * align 工具：PRD/PLAN/design 确认 review/confirm（只允许主会话调用——PRD/PLAN/design
+ * 均由用户决定，executor 等子代理按 delegation depth 硬拒绝）。
  */
 async function alignTaskTool(args: unknown, exec: ToolRunContext): Promise<unknown> {
   const typed = args as Record<string, unknown>
@@ -428,14 +428,15 @@ async function alignTaskTool(args: unknown, exec: ToolRunContext): Promise<unkno
     if (depth > 0) {
       throw new Error(
         `${ERR_PREFIX.taskTool}: workloom_task_align can only be called from the main session ` +
-          '(the PRD/PLAN content confirmations are user decisions)',
+          '(the PRD/PLAN/design confirmations are user decisions)',
       )
     }
   }
   const cwd = cwdOf(exec)
   const action = typed.action === 'confirm' ? 'confirm' : 'review'
   // target 仅取合法字面量，缺省由 core 按 prd 处理（参数描述口径一致）。
-  const target = typed.target === 'plan' ? 'plan' : typed.target === 'prd' ? 'prd' : undefined
+  const target =
+    typed.target === 'plan' ? 'plan' : typed.target === 'design' ? 'design' : typed.target === 'prd' ? 'prd' : undefined
   const [err, result] = executeAlignTask(cwd, contextKeyOf(exec), {
     action,
     taskPath: taskPathOf(typed),

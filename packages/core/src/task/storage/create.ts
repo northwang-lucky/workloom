@@ -116,8 +116,13 @@ const DEFAULT_CREATE_MODE: TaskModeValue = 'standard'
 /** 新建任务的初始主线阶段（值域单源在 task/state 的 STAGES.ALIGNING）。 */
 const INITIAL_STAGE: TaskStageValue = 'aligning'
 
-/** 创建缺省自治度（值域单源在 task/state 的 AUTONOMY.MANUAL，类型钉住字面量）。 */
-const DEFAULT_AUTONOMY: AutonomyValue = 'manual'
+/**
+ * 新建任务的缺省自治度（值域单源在 task/state 的 AUTONOMY.SEMI）。
+ * 只用 AutonomyValue 类型钉住字面量，不在 storage 运行时导入 state，避免
+ * create → state/index → view → storage/index → create 的运行时环。
+ * 这是「新建默认值」，与历史记录缺省读的 manual 明确分离。
+ */
+const DEFAULT_AUTONOMY: AutonomyValue = 'semi'
 
 /** 合法自治度集合（值域单源在 task/state 的 AUTONOMY；Record 形态由 tsc 守护漂移）。 */
 const AUTONOMY_VALUE_SET = Object.freeze({
@@ -195,10 +200,12 @@ function buildTaskRecord(input: {
     alignment: null,
     // PLAN 内容确认（passedAt/summary）：PLAN 复核后经 target=plan confirm 写入。
     planConfirmation: null,
+    // 设计确认（semi 设计任务人工盖章）：target=design confirm 写入，新建落 null。
+    designConfirmation: null,
     overrides: [],
     // 主线阶段：新建任务显式落盘 aligning（Phase 1.1 对齐期起点）。
     stage: INITIAL_STAGE,
-    // 自治度：创建参数指定，缺省 manual（切换留痕见 autonomyLog）。
+    // 自治度：创建参数指定，缺省 semi（切换留痕见 autonomyLog）。
     autonomy: input.params.autonomy ?? DEFAULT_AUTONOMY,
     autonomyLog: [],
     dispatches: [],
@@ -482,8 +489,8 @@ function assertTaskMode(mode: TaskModeValue | undefined): void {
 }
 
 /**
- * 校验任务自治度（内部）：缺省 manual；显式值必须是合法枚举（fail loud，
- * 非法值在 schema 校验报可判定错误，写入前拦截）。
+ * 校验任务自治度（内部）：缺省交由 DEFAULT_AUTONOMY（semi）；显式值必须是
+ * 合法枚举（fail loud，非法值在 schema 校验报可判定错误，写入前拦截）。
  * @param autonomy 创建入参自治度
  */
 function assertAutonomy(autonomy: AutonomyValue | undefined): void {

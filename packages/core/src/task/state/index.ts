@@ -40,7 +40,7 @@ export {
   recordCasePhase,
   recordPlanReview,
 } from './tracks.ts'
-export { confirmPlan, confirmPrd } from './confirm.ts'
+export { confirmDesign, confirmPlan, confirmPrd } from './confirm.ts'
 export {
   clearActiveTask,
   clearPointersToTask,

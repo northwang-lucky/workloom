@@ -274,6 +274,8 @@ test('workloom-alignment 资产可解析：name/description/whenToUse + 固定�
   // review 内容就绪门禁：blocker 未清空不得请求用户确认
   assert.match(parsed.body, /readyToConfirm/)
   assert.match(parsed.body, /confirmBlockers|structureIssues/)
+  // 创建默认 semi：缺席 `manual` (default) 完整结构（历史兼容读不作豁免）。
+  assert.ok(!parsed.body.includes('`manual` (default)'), 'skill 仍把 manual 写成创建缺省')
 })
 
 test('workloom-alignment evals 可解析且含 review blocker 场景（先修复再重新 review）', () => {
@@ -290,6 +292,22 @@ test('workloom-alignment evals 可解析且含 review blocker 场景（先修复
   const text = JSON.stringify(blockerCase)
   assert.match(text, /readyToConfirm/)
   assert.match(text, /Notes/)
+  // semi 设计分支：按新 eval id 定位并逐字断言四段调用顺序
+  const semiDesignCase = evals.evals.find((entry) => entry.id === 'align-semi-design-confirmation-order')
+  assert.ok(semiDesignCase, 'semi design confirmation order case must exist')
+  const semiText = JSON.stringify(semiDesignCase)
+  const steps = [
+    'target=design action=review',
+    'ask the user to confirm the design preview',
+    'target=design action=confirm with a non-empty summary',
+    'a separate workloom_task_align call with target=prd action=confirm',
+  ]
+  let cursor = -1
+  for (const step of steps) {
+    const at = semiText.indexOf(step)
+    assert.ok(at > cursor, `semi 设计 eval 缺或乱序：${step}`)
+    cursor = at
+  }
   // 伪代码标准场景：合法五字段伪代码可通过，缺输入输出或异常定义被明确指出
   const pseudocodeCase = evals.evals.find((entry) => entry.id === 'align-plan-pseudocode')
   assert.ok(pseudocodeCase, 'plan pseudocode case must exist')
