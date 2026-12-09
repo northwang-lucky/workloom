@@ -1,0 +1,7 @@
+{"_example": "implement event log: one JSON object per line; lines without a file field are skipped automatically"}
+{"file": ".workloom/spec/repo/code-style/index.md", "reason": "路径安全、整批预校验、硬门禁和验证要求"}
+{"file": ".workloom/spec/repo/architecture/index.md", "reason": "core 持有删除与归档规则，插件仅投影工具"}
+{"file": ".workloom/spec/repo/domain-module/index.md", "reason": "维护父子引用和历史字段写回边界"}
+{"file": ".workloom/spec/repo/language/index.md", "reason": "运行资源使用英文，任务文档和注释使用中文"}
+{"file": ".workloom/spec/repo/deployment/index.md", "reason": "源码与双包 dist 同提交重建"}
+{"file": ".workloom/tasks/12-09-task-delete-archive-guards/research/findings.md", "reason": "提供路径安全、删除条件、父子引用、指针、归档硬守卫和测试消费者事实"}

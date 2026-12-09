@@ -1,0 +1,120 @@
+# C5 2026-12-09T16:28:17Z
+## command: cd packages/core && node --test test/state-machine.test.ts test/task-ops.test.ts test/subtask-contract.test.ts
+✔ 五个枚举冻结且值域符合 SOP（禁用 TS enum，as const + Object.freeze） (0.66875ms)
+✔ TRANSITIONS 冻结且三模式条目齐（主线链 + 归档出口边） (0.066667ms)
+✔ TRANSITIONS 守卫键全部在 GUARD_KEYS 值域内，轨道值不入主线表 (0.101209ms)
+✔ 兼容读：旧 full 记录读作 standard，缺省 mode 无 children 读作 standard (3.475ms)
+✔ 兼容读 parent 两路：显式 parent 值直读；children 非空且 mode 缺省或旧值兜底推断 (3.985625ms)
+✔ 兼容读：未映射 mode 值报可判定错误（消息含字段与任务路径） (1.763667ms)
+✔ 兼容读：planning 按确认记录推导 aligning 或 planning（旧 stage 落盘值不参与） (2.230208ms)
+✔ 兼容读：in_progress 旧 stage 值按模式映射新枚举 (6.133875ms)
+✔ 兼容读：completed 与归档路径记录读作 archived 视图，status 与 stage 双字段一致 (3.24475ms)
+✔ 兼容读：未映射 stage 与 status 值报可判定错误 (2.064042ms)
+✔ 兼容读：casePhase 缺省 none，case.phase 直读，非法值报可判定错误 (3.112875ms)
+✔ 兼容读：planReview 缺省 none/0 轮，对象形态直读，非法形状报可判定错误 (3.7915ms)
+✔ 兼容读：autonomy 缺省 manual，合法值直读，非法值报可判定错误 (3.276583ms)
+✔ 兼容读：结构默认值补齐（hooks/overrides/dispatches/children），旧派发记录无 status 读作 completed (1.468291ms)
+✔ 兼容读：task.json 缺失、损坏与非对象均报可判定错误 (2.259708ms)
+✔ 序列守卫：standard 未批 CASE 进 checking 失败，批准后通过 (6.92025ms)
+✔ 序列守卫：light 无 CASE 轨道，进 checking 被表拒绝，implementing 直达 archived (3.99575ms)
+✔ 归档硬守卫：13 条归档边全部挂 parent-archive-forbidden，非归档边不受影响 (0.071708ms)
+✔ 归档硬守卫：parent 非空全阶段拒绝，force 不绕过，目录不移动；顶层仍可归档 (5.085916ms)
+✔ 序列守卫：parent 子任务未全归档进 integrating 失败，全归档后通过 (9.917916ms)
+✔ 序列守卫：跳过确认进 implementing 被拒且带理由；force 豁免留痕 start 审计值 (6.284208ms)
+✔ planReview 守卫：非 clean 时 confirmPlan 失败，clean 后通过 (5.989625ms)
+✔ planReview 守卫：light 模式豁免（与 plan-confirmed 豁免对齐，主会话包办无评审循环） (3.434625ms)
+✔ planReview 守卫：auto 与 semi 同样要求 clean（Judger 评审与 autonomy 无关） (7.236125ms)
+✔ 确认迁移：semi/auto 的 PRD 确认自动记录；manual 要求人工 summary (6.443625ms)
+✔ 轨道写入口：非法边拒绝且可判定（CASE 单链、planReview 回环） (5.176375ms)
+✔ 守卫单查口：evaluateGuard 的 light-dispatch 拒绝文案与旧审计字面量一致 (3.538833ms)
+✔ ui-dispatch-ready 守卫：prd 含 UI Design 小节且无 frontend-developer 派发 → 拒绝 (2.943333ms)
+✔ ui-dispatch-ready 守卫：小节缺失/prd 缺失/不适用声明/空正文口径与旧前端门一致 (9.8105ms)
+✔ start-ready 守卫 light：H1 + Goal 填写即放行（免确认记录、双 jsonl 与 PLAN） (2.42225ms)
+✔ start-ready 守卫 light：缺 H1 / Goal placeholder / Goal 缺失 / prd 缺失逐项拦截 (3.555084ms)
+✔ start-ready 守卫 standard：同一份最低 prd 按完整门禁拦截（结构/PLAN/jsonl 一次列全） (1.495125ms)
+✔ start-ready 与 plan-confirmed 守卫分工：PLAN 结构缺失与内容未确认各自报告 (5.45075ms)
+✔ plan-confirmed 守卫：parent 模式豁免（含无 children 容器）；light 豁免 (3.738542ms)
+✔ prd-confirmed 守卫：无凭据拦截（文案点名 workloom_task_align 与 Phase 1.1），旧 prdHash 凭据容忍，light 豁免 (2.581917ms)
+✔ start-ready 守卫：确认后修改 prd/plan 不产生 stale 拒绝（无哈希失效判定） (2.570083ms)
+✔ light-dispatch 守卫：light 拒绝（主会话包办文案），standard/parent 与旧记录缺 mode 放行 (2.60125ms)
+✔ toTaskView 纯函数口径：部分记录（回合缓存夹具形态）兼容映射不炸 (0.050417ms)
+✔ 合法链：standard 全程 aligning→planning→implementing→checking→archived (8.583125ms)
+✔ 合法链：light 全程 aligning→planning→implementing→archived（无 CASE 轨道、无 checking） (4.388209ms)
+✔ 合法链：parent 全程 aligning→planning→orchestrating→integrating→archived (7.829ms)
+✔ 非法迁移抽样：归档后不可再迁移，parent 不得进 checking，standard 不得进 orchestrating (6.306667ms)
+✔ completed 六边可达：standard checking→completed→archived 与 light implementing→completed→archived (11.889833ms)
+✔ completed→implementing 回边无守卫（集成期打回返工，完成后可再完成） (5.02525ms)
+✔ deriveStage 新枚举优先：落盘 stage 命中即直读，completed 不被 status 兜底误读为 archived (2.409875ms)
+✔ parent 模式无 completed 边：查表拒绝，消息含 from/to/mode (6.195792ms)
+✔ 契约原文含子任务拆分契约（subtask 与用户确认语义） (0.749625ms)
+✔ 契约原文含「3+ 独立可交付则建议拆分」复杂度预判 (0.474125ms)
+✔ 契约原文含容器任务与 one active task 关系（容器保持 planning，最后总验收归档） (0.1835ms)
+✔ 契约原文含 grilling 多轮护栏（frontier 重算且不因答完当前批收敛） (0.166625ms)
+✔ 契约原文含 1.4 规模自检（阶段数精判 + 候选子任务清单 + parent 挂主任务） (0.159959ms)
+✔ 契约原文含 3.1 归档约束（主任务归档前确认子任务已归档） (0.184417ms)
+✔ 契约原文 1.4 拆分后可选逐个或批量创建，且保留 parent 与完整生命周期 (0.097917ms)
+✔ 契约原文含子任务不可单独归档且 force 不可绕过，并登记删除工具 (0.081458ms)
+✔ executeSetAutonomy：三值互切换带时间戳留痕，同值幂等，非法值 fail loud (10.805667ms)
+✔ createTask 携带 autonomy 参数：缺省/空串 semi，指定值落盘，非法值拒绝且零写入 (11.051125ms)
+✔ requireWorkloomCwd 空串抛错（消息含前缀） (0.175583ms)
+✔ executeCreateTask 空串 slug/priority/description 不传（默认值兜底） (4.993125ms)
+✔ executeCreateTask mode：三值 light/standard/parent（缺省 standard），非法取值 fail loud (15.525959ms)
+✔ 无活跃任务且无 taskPath 时报错 (2.520166ms)
+✔ resolveTaskRelPath 无活跃任务错误携带调用方传入的前缀 (2.72675ms)
+workloom task: WARNING: git auto-commit failed (archival proceeds anyway): Command failed: git add -- .workloom/tasks/12-10-chain-task .workloom/tasks/archive/2026-12/chain-task
+fatal: not a git repository (or any of the parent directories): .git
+
+✔ create→start→check→finish→list→archive 全链（活跃任务 fallback） (35.092958ms)
+workloom task: WARNING: git auto-commit failed (archival proceeds anyway): Command failed: git add -- .workloom/tasks/12-10-check-ops .workloom/tasks/archive/2026-12/check-ops
+fatal: not a git repository (or any of the parent directories): .git
+
+✔ executeCheckTask 无 check.jsonl 有效记录被拒绝，force 放行 (29.558875ms)
+✔ executeArchiveTask 缺 taskPath 拒绝（必填，不回退活跃任务） (4.68075ms)
+✔ executeListTasks 按 status 过滤 (5.005333ms)
+✔ executeCreateTask 透传 parent 并写回父 children (6.971583ms)
+✔ executeCreateTask 空串 parent 视同未传 (4.687167ms)
+✔ executeCreateTask 返回 nextStepNote（Phase 1.1 行动指引） (4.589042ms)
+✔ executeStartTask 返回记录无 grillingPending/grillingNote（alignment 凭据语义） (8.290041ms)
+✔ align review：prd 文件缺失仍成功返回快照字段，并报 prd_missing blocker (5.085833ms)
+✔ align review：缺 ## Notes 标题报 section missing（不误报 placeholder） (5.199833ms)
+✔ align review：小节正文仍为 placeholder → placeholder blocker (4.646417ms)
+✔ align review：H1 缺失返回可机器消费的 code；无标记与旧标记文本均不参与判断 (6.205042ms)
+✔ align review：内容完整的 prd → 无结构问题且 readyToConfirm (4.281208ms)
+✔ align confirm：多个内容问题只抛一个 Error，消息按固定顺序聚合全部 blocker (4.375708ms)
+✔ align confirm：校验失败零写入、结构通过即落确认记录（无哈希入参） (5.83325ms)
+✔ align review target=plan：返回 PLAN 快照、结构问题与现有确认记录（无哈希） (5.68275ms)
+✔ align review target=plan：PLAN 缺失或结构不完整时返回全部结构问题 (4.442042ms)
+✔ align confirm target=plan：PRD 未确认时拒绝并提示先确认 PRD（顺序前置） (5.306ms)
+✔ align confirm target=plan：PRD 已确认后写入 planConfirmation（只含 passedAt/summary） (6.339083ms)
+✔ confirmPlan：completed 拒绝；直接调用同样受 PRD 顺序前置约束 (8.838625ms)
+✔ executeCreateTask package 校验：缺失/未知 fail loud，合法值落 task.json (3.942875ms)
+✔ executePlanReviewMark：revising 轮数加一、clean 落定、非法边与非法相位报可判定错误 (5.089709ms)
+✔ executeCreateTask 指针分流：无 parent 抢指针，带 parent 会话指针不动 (5.624333ms)
+✔ executeCompleteTask：light 任务完成视图 completed 且目录未动 (5.283916ms)
+✔ executeCompleteTask：parent 模式查表拒绝；guard 拦截时 force 缺 reason 在壳层拦截 (12.292292ms)
+✔ 父任务归档级联：子 worktree 先清理、整树入档、子保持 completed、子指针清理、已归档子跳过 (192.573416ms)
+✔ 父任务归档级联：子记录两路不可读时 fail loud 阻断，父目录未动 (6.569833ms)
+ℹ tests 88
+ℹ suites 0
+ℹ pass 88
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 562.168666
+exit=0
+## probe: c5-archive-guard.mjs
+PASS: 归档边恰为 13 条
+PASS: 13 条归档边全挂 parent-archive-forbidden
+PASS: 非归档边不挂该守卫
+PASS: GUARDS 注册表含该键
+PASS: parent 非空拒绝
+PASS: 拒绝理由含直接归档禁止与级联提示
+PASS: parent 为空放行
+PASS: FORCEABLE_GUARD_GATES 不含该键
+PASS: aligning 子任务 force 归档被拒
+PASS: 拒绝理由来自新守卫
+PASS: 拒绝后子任务目录未移动
+PASS: 父任务 children 未被改动
+C5-PROBE-OK
+probe-exit=0

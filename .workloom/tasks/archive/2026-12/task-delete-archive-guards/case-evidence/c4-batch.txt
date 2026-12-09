@@ -1,0 +1,27 @@
+# C4 2026-12-09T16:27:59Z
+## command: cd packages/core && node --test test/task-delete.test.ts (runtime failure assertions)
+✔ 运行时：目录已删但父写回失败时 directoryDeleted=true，后续项 not attempted (63.466708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.1355
+exit=0
+## probe: c4-batch.mjs
+PASS: 重复路径拒绝
+PASS: 重复路径时目录保持存在
+PASS: [父,子] 顺序拒绝
+PASS: [子,父] 顺序拒绝
+PASS: 两种顺序冲突错误一致（仅失败项索引标签不同）
+PASS: 冲突错误点名同一父子路径对
+PASS: 冲突后父与子目录都在
+PASS: 冲突后父 children 未变
+PASS: 合法批量 err 为 null
+PASS: deleted 按输入索引升序
+PASS: failures 为空
+PASS: 三个目录全部消失
+C4-PROBE-OK
+probe-exit=0

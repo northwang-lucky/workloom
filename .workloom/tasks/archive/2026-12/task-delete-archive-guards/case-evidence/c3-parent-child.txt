@@ -1,0 +1,44 @@
+# C3 2026-12-09T16:27:50Z
+## command: cd packages/core && node --test test/task-delete.test.ts
+✔ 单删：合法未开始任务目录消失，err 为 null (62.082083ms)
+✔ 批量：空数组拒绝且零副作用 (47.985292ms)
+✔ 单删：缺失 taskPath 拒绝，错误带 taskPath 与 taskTool 前缀 (54.784291ms)
+✔ 路径白名单：越界、裸 ID、绝对路径、反斜杠、归档区全部拒绝 (107.003458ms)
+✔ 条件：in_progress / completed / 含子任务拒绝，目录保持存在 (71.766042ms)
+✔ 条件：status=planning 但 stage=implementing 拒绝 (55.758958ms)
+✔ worktree：worktree_path 非空拒绝；branch-only 放行并保留分支 (66.471458ms)
+✔ worktree：git 注册的分支命中拒绝 (79.56775ms)
+✔ git 查询失败：非 git 目录 fail loud，目录保持存在 (8.393458ms)
+✔ 父引用：父缺失或 children 未引用子路径时拒绝，子目录仍在 (62.669292ms)
+✔ 合法子任务：删除后父 children 移除路径 (57.49525ms)
+✔ 指针：删除成功清除所有指向该任务的指针，其他指针不变 (56.19175ms)
+✔ 批量：重复路径拒绝，零删除 (54.704417ms)
+✔ 批量：批内父子冲突两种输入顺序都在写入前拒绝 (112.889375ms)
+✔ 批量：合法批次按输入顺序返回 deleted，目录全部消失 (55.739084ms)
+✔ 批量：同父多子同批删除，父 children 一次性过滤并只写一次 (57.568542ms)
+✔ 批量：任一预校验失败时整批零删除、零父写、零指针变化 (56.468375ms)
+✔ 运行时：目录已删但父写回失败时 directoryDeleted=true，后续项 not attempted (56.317375ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1203.825084
+exit=0
+## probe: c3-parent-child.mjs
+PASS: 删除子任务 C1 err 为 null
+PASS: 父 children 不再含 C1 且保留 C2
+PASS: C1 目录消失
+PASS: 返回 deleted 恰含 C1
+PASS: 孤儿任务拒绝
+PASS: 孤儿任务目录仍在
+PASS: 引用异常拒绝
+PASS: 引用异常时子目录仍在
+PASS: 兄弟子任务同批删除 err 为 null
+PASS: 父 children 一次清空
+PASS: 两个子目录都消失
+PASS: deleted 含两项且按输入索引
+C3-PROBE-OK
+probe-exit=0

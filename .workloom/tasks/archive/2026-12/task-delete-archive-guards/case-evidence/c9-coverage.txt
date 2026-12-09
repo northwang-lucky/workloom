@@ -1,0 +1,26 @@
+# C9 2026-12-09T16:29:15Z
+## basis: 实现未提交，按授权使用两点 diff + 未跟踪口径（baseRef '-'）
+## command: core coverage suite
+core-exit=0
+## command: dsh-workloom coverage suite
+dsh-exit=0
+## command: task-diff-coverage.mjs (two-dot + untracked)
+## Diff coverage
+
+| File | Covered / Total | Uncovered changed lines |
+| --- | --- | --- |
+| `packages/core/src/index.ts` | 8/8 | `-` |
+| `packages/core/src/injection/surface.ts` | 18/18 | `-` |
+| `packages/core/src/task/delete.ts` | 354/369 | `201-202, 214-215, 285-293, 300-301` |
+| `packages/core/src/task/state/guards.ts` | 12/12 | `-` |
+| `packages/core/src/task/state/transitions.ts` | 16/16 | `-` |
+| `packages/core/src/task/storage/delete.ts` | 21/21 | `-` |
+| `packages/core/src/task/storage/index.ts` | 2/2 | `-` |
+| `packages/dsh-workloom/src/tooling/tasks.ts` | 74/76 | `765-766` |
+
+Overall: 505/522 (96.7%)
+Format: lcov
+
+Threshold: 90%
+Pass: yes
+coverage-exit=0

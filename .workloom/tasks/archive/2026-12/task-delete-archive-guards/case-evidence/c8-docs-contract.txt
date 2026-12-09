@@ -1,0 +1,162 @@
+# C8 2026-12-09T16:28:52Z
+## command: cd packages/core && node --test test/surface.test.ts test/contract-asset.test.ts test/subtask-contract.test.ts
+✔ assets 的 workflow.md 可被 parseContract 解析 (3.767125ms)
+✔ 契约 v20 的全部 force 路径都要求 non-empty reason (0.549833ms)
+✔ 契约 v19 含分层加载协议句与 marker 回声要求（norms Dispatch 段，逐字） (0.34475ms)
+✔ 契约 v19 2.1 末尾含主会话处置句（阻塞项成批交用户决断，逐字） (0.550666ms)
+✔ 契约 v17 含 norms 块（两组规范）且措辞与 1.1/2.1 正文一致 (0.360375ms)
+✔ 契约 v20 Phase 1.1 只加载 workloom-alignment：无 brainstorm/UI/grilling 子阶段与固定问题 (0.327333ms)
+✔ 契约 v17 锁定 frontend 派发强制（2.1）与 check UI 门禁（2.2） (0.304125ms)
+✔ 契约 v17 锁定「推荐 → 用户确认 → 才创建」与 H1 门禁措辞 (0.322542ms)
+✔ 契约 1.4/3.1/norms 说明永久删除与子任务归档硬守卫 (0.370875ms)
+✔ 契约 v20 1.1 含 design tree 固定根节点族、frontier 批次、推荐答案与事实调查规则 (0.392125ms)
+✔ 契约 v25 1.1 含结果优先的问题准入、固定小节、增量写入与收敛顺序（无开放节点标记） (0.341417ms)
+✔ 契约 v20 1.1 UI/test-first 分支为按需 references（不内联七轴与 seam 细则） (0.290667ms)
+✔ 契约 v23 1.1 收敛顺序以 review 内容就绪为门禁（blocker 先修复再重新 review） (0.469334ms)
+✔ 契约 v20 planning 面包屑为行动指令式（自动进入 alignment → workloom_task_align 确认） (0.301333ms)
+✔ 契约 v20 norms Alignment 条目含补强句（自动进入、frontier 重算、收敛前不 finalize prd） (0.257083ms)
+✔ 契约步骤节覆盖 Phase 1/2/3 全部编号 (0.250625ms)
+✔ 契约 1.3 步骤文案含最小条目指引（只放当前阶段真正需要的条目，宁少勿多） (0.246ms)
+✔ 契约 v17 §2.2 含 check 分级发现即修（P2 自修）与结构化 Open issues 仅存问题段 (0.281708ms)
+✔ 契约 v17 §2.2 含 P0/P1/P2 分级定义（单一来源） (0.325208ms)
+✔ 契约 v17 §2.2 含主会话派发指引（禁只读审查、禁引导分级、prompt 必含小修大上报） (0.264291ms)
+✔ 契约 v17 §2.2 含 P0 处理权属（只能修或用户确认后调基线，不得记不修原因豁免） (0.252292ms)
+✔ 契约 v17 principle 4 含 check 阶段修复权属句（修复窗口归主会话，按 2.3） (0.067375ms)
+✔ 契约 v17 principle 5 澄清子任务 check 非只读（容器验收 ≠ check 只读） (0.061083ms)
+✔ 契约 v17 §2.2 含主会话修复窗口与重派 check 复核闭环 (0.381292ms)
+✔ 契约 v17 in_progress 面包屑含 check 阶段修复放行（含实现代码）与 implement 阶段派发指引（stage 限定） (0.247792ms)
+✔ 契约 v17 norms Dispatch 含 check 阶段主会话直接修复例外句 (0.233375ms)
+✔ 契约 v17 不再提及 DSH 运行时写门禁（executor.gate / 文件拦截），分工与 check 例外保留 (0.252166ms)
+✔ 契约 v17 含 LSP 软基线：norms（always-on）、in_progress 面包屑与 2.1/2.2 完成标准 (0.243542ms)
+✔ 契约 v17 norms Dispatch 段含后台默认说明与「不复述」句（逐字断言） (0.227ms)
+✔ 契约 v17 §2.1/§2.3 含后台流程叙述（派发即返回→不阻塞主会话→完成通知收报告） (0.252125ms)
+✔ 契约 v17 norms Dispatch 段含「续接只追加新工作、不取报告」句 (0.212417ms)
+✔ assets 的 workflow-light.md 可被 parseContract 解析（三块齐全、无 norms、步骤 id 无重复） (0.221083ms)
+✔ 主契约 1.0 含「何时不该建任务」否定标准与轻量轨说明（纯文本增补） (0.22625ms)
+✔ 主契约 no_task 面包屑含否定标准与轻量轨推荐义务 (0.21175ms)
+✔ 主契约 norms 派发硬约束含轻量任务豁免句 (0.404542ms)
+✔ 契约 plan.md 口径：制品引用合并为 plan.md，无 design.md/implement.md 残留 (0.294166ms)
+✔ 契约 1.4 含 plan.md 规定式写作硬性要求段（Authoring bar 关键句逐字） (0.230291ms)
+✔ 契约 1.1 删除 authoring 问题与 author neither 选项（PLAN 对完整任务无条件必需） (0.24025ms)
+✔ 契约两次内容确认：1.1 确认 PRD、1.4 确认 PLAN，均只传 summary 且 start 要求两份记录 (0.240416ms)
+✔ 契约全文无哈希确认机制残留（参数名、SHA-256、幂等语义） (0.1875ms)
+✔ 契约 CASE 无用户确认：2.2/2.3/norms 一致改为主会话复核后直接执行 (0.236083ms)
+✔ 契约指针化：norms Dispatch 与 2.2/2.3 改给 CASE/模板副本指针，缺副本指引 init，版本不变 (0.226042ms)
+✔ 契约 norms 对齐条目含用户主动变更免二次确认与系统变化集中提问 (0.208875ms)
+✔ README 中英文：旧 semi 人工 PRD 句式缺席，三档自治度与设计确认关键词就位 (0.337583ms)
+✔ README 中英文：批量修改的六字段、生命周期限制、归档只读与失败零写入 (0.33925ms)
+✔ 契约 semi 设计顺序：1.1、planning 面包屑与 norms 逐字写明四段调用顺序 (0.334959ms)
+✔ 契约 1.1 与 planning 面包屑含 R/AC 编号溯源格式要求 (0.311542ms)
+✔ alignment 技能与 plan-authoring reference 含编号溯源文案（逐字固定） (0.220041ms)
+✔ alignment 评测含叙述连贯与问答流水账对照场景（可机检断言覆盖重复、断裂、问答式记录） (0.156417ms)
+✔ alignment 技能与评测要求先继承决策、只问可观察结果，并把实现细节留给 Developer (0.366958ms)
+✔ 契约 1.4 含 review 派发指引段（关键句逐字） (0.257708ms)
+✔ CASE 模板资产覆盖公共 CASE_STRUCTURE 全部章节、字段与状态值 (0.259ms)
+✔ 增量覆盖率资产：三格式产物、below_threshold/Reason 载体与 workflow 2.3 三句逐字 pin (0.330666ms)
+✔ config-edit 资产 pin：SKILL.md、workflow Principles 指引句、spec 条目与收编引用（逐字固定） (0.395166ms)
+✔ 契约 1.4 含批量创建入口与整批预校验、活跃任务不变约束 (0.3465ms)
+✔ 契约原文含子任务拆分契约（subtask 与用户确认语义） (0.508667ms)
+✔ 契约原文含「3+ 独立可交付则建议拆分」复杂度预判 (0.164208ms)
+✔ 契约原文含容器任务与 one active task 关系（容器保持 planning，最后总验收归档） (0.436667ms)
+✔ 契约原文含 grilling 多轮护栏（frontier 重算且不因答完当前批收敛） (0.173625ms)
+✔ 契约原文含 1.4 规模自检（阶段数精判 + 候选子任务清单 + parent 挂主任务） (0.156125ms)
+✔ 契约原文含 3.1 归档约束（主任务归档前确认子任务已归档） (0.188334ms)
+✔ 契约原文 1.4 拆分后可选逐个或批量创建，且保留 parent 与完整生命周期 (0.101291ms)
+✔ 契约原文含子任务不可单独归档且 force 不可绕过，并登记删除工具 (0.081ms)
+✔ 命令/工具名非空且互不重复 (0.429584ms)
+✔ 描述与错误前缀文案非空 (0.05475ms)
+✔ TOOL_SNIPPETS 与 TOOL_NAMES 键对齐且文案非空（promptSnippet 契约） (0.213583ms)
+✔ workloom_design 登记在 TOOL_NAMES/描述/snippet/参数描述（不进 NATIVE_TOOLS） (0.093542ms)
+✔ workloom_task_batch_update 登记在 TOOL_NAMES/描述/snippet/参数描述 (0.064583ms)
+✔ workloom_task_delete 登记在名字/描述/snippet：永久删除、无恢复、无 force (0.043792ms)
+✔ workloom_task_batch_delete 四表对齐：名字/描述/snippet/taskPaths 参数 (0.055583ms)
+✔ taskArchive 描述与 snippet 明确子任务只能随父级联且 force 不可绕过 (0.038208ms)
+✔ buildErrorRelayText 含命令名与原始错误消息，并要求按用户语言转述 (0.062333ms)
+✔ buildSuccessRelayText 含命令名与结果原文，并要求按用户语言转述 (0.063667ms)
+✔ buildExecutorReceipt 含 model/effort 及来源（param/config/default） (0.088209ms)
+✔ buildExecutorReceipt 缺 model 时显示 parent session + default (0.03ms)
+✔ buildExecutorReceipt 缺 effort 时整段省略 (0.023209ms)
+✔ buildExecutorReceipt 全缺时 model 显示 default、effort 段省略 (0.022834ms)
+✔ buildExecutorReceipt 任一 effort 字段存在时按原格式渲染（浅传参） (0.030833ms)
+✔ buildExecutorReceipt 配置来源细分：whenMain/fallback/legacy 渲染 (0.043708ms)
+✔ buildExecutorReceipt 未传配置细分时保持 (config) 兼容 (0.022375ms)
+✔ buildExecutorReceipt param/default 来源不变（回归） (0.018ms)
+✔ buildExecutorReceipt 注入统计四元组同行追加（KB 一位小数；未传不渲染） (0.051916ms)
+✔ buildExecutorReceipt 指针引用条数条件追加：>0 时同行追加 , N pointed（0 不追加） (0.033917ms)
+✔ TOOL_SNIPPETS.taskCreate 签名含 parent?（模型可见的父任务相对路径参数） (0.018167ms)
+✔ PARAM_DESCRIPTIONS.parent 存在且非空（工具参数契约面文案） (0.015167ms)
+✔ PARAM_DESCRIPTIONS.slug 声明日期前缀由工具生成（防双前缀目录） (0.019875ms)
+✔ TOOL_SNIPPETS.taskCreate 签名含 mode?，PARAM_DESCRIPTIONS.mode 说明轻量任务 (0.016542ms)
+✔ doctor 命令键对齐：COMMAND_NAMES.doctor / COMMAND_DESCRIPTIONS.doctor (0.018666ms)
+✔ continue/finish 已改造为 skill：命令面无残留，archive 契约要求必填 taskPath (0.047ms)
+✔ taskCheck 描述与 snippet 提及 2.3 check 凭据（不含 grilling 阶段） (0.021083ms)
+✔ taskCase 工具：名称/描述/snippet/参数描述齐全且只指向 review（无哈希无确认动作） (0.028792ms)
+✔ taskAlign 工具：名称/描述/snippet/参数描述齐全且指向内容确认（无哈希参数） (0.050875ms)
+✔ 自治度文案：新建默认 semi，缺席 "manual" (default; 旧完整结构 (0.026083ms)
+✔ TASK_CREATE_NOTE 含统一 alignment 行动指引（自动进入、design tree 收敛后确认，不再问 grilling） (0.013459ms)
+✔ buildSpawnBindingReceipt 绑定有值：model/effort 展示绑定值并标注 (spawn binding) (0.023458ms)
+✔ buildSpawnBindingReceipt 绑定缺失：显示 (unrecorded spawn binding)，不再回显未生效参数 (0.017709ms)
+✔ buildSpawnBindingReceipt 注入统计段同行追加（与新派回执同一渲染口径） (0.026458ms)
+✔ PARAM_DESCRIPTIONS.model 描述含三层配置覆盖警示（仅用户明确要求时传） (0.016042ms)
+✔ PARAM_DESCRIPTIONS.effort 描述含三层配置覆盖警示（仅用户明确要求时传） (0.016291ms)
+✔ PARAM_DESCRIPTIONS.continueExecutor 描述含续派不可换模型警示（换模型须新开派发） (0.053542ms)
+✔ PARAM_DESCRIPTIONS 不含 executor foreground 参数描述（派发只保留后台语义） (0.068209ms)
+✔ 续用拒绝文案 builder：输出与两 adapter 既有文案逐字一致（防漂移锚点） (0.028666ms)
+ℹ tests 102
+ℹ suites 0
+ℹ pass 102
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.08925
+exit=0
+## command: cd packages/dsh-workloom && node --test test/skills.test.ts
+✔ 正常解析：name/description/body（正文 trim，whenToUse 缺省） (0.4125ms)
+✔ whenToUse 可选：存在时解析出来 (0.052625ms)
+✔ 缺少 description 报错 (0.074958ms)
+✔ 无 front-matter 报错 (0.037959ms)
+✔ 未知键忽略：兼容 vendored skills 的 license/source (0.050833ms)
+✔ disable-model-invocation: true 解析为仅用户可调用 (0.216833ms)
+✔ disable-model-invocation: false 保持默认调用策略 (0.0585ms)
+✔ disable-model-invocation 非布尔值报错 (0.050334ms)
+✔ 缺失 name 报错 (0.050083ms)
+✔ 缺失闭合分隔符报错 (0.066583ms)
+✔ workloom_step 深度>0：返回叶子执行器提示（含 stepId 回显，不含契约原文） (0.133792ms)
+✔ workloom_step 深度=0：返回契约原文（现状不变） (2.574208ms)
+✔ workloom_step exec 缺失时视为深度 0：返回契约原文 (0.450292ms)
+✔ skill 清单契约：注册 workloom skills + generic tdd/writing-for-agents/handoff，不含已退役 skill (0.559166ms)
+✔ handoff 资产可解析且注册时保留仅用户调用 (0.435208ms)
+✔ workloom-finish 资产可解析：收尾五步 + taskPath 必填指引 (0.102417ms)
+✔ workloom-finish 归档步骤含子任务硬守卫与父级联说明 (0.063667ms)
+✔ workloom-alignment 资产可解析：name/description/whenToUse + 固定小节叙述规则与 references 就位 (0.1175ms)
+✔ workloom-alignment evals 可解析且含 review blocker 场景（先修复再重新 review） (0.195334ms)
+✔ workloom-openpencil skill 资产存在、可解析且写明 authoring 输入与工具物化边界 (0.09125ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.0355
+exit=0
+## grep: README 双语文案
+269:3.1 归档，任务完成后归档，工作区一并清理，容器任务会等所有子任务完成后再归档。带 `parent` 的子任务不能单独归档，`force` 也绕不过这道硬门禁，只能随父任务级联归档。误建或尚未开始的 planning 任务可以用 `workloom_task_delete` 永久删除，也可以用 `workloom_task_batch_delete` 一次删除多个；只有无子任务、无关联 worktree 的未开始任务能删，删除不进回收站、不可恢复，也不提供 `force`。
+279:一个任务里有三件以上能独立交付的东西时，主会话会建议拆成子任务，拆分前一定先问你。你确认拆分后，可以逐个用 `workloom_task_create` 创建，也可以一次用 `workloom_task_batch_create` 批量创建，每个子任务都挂在主任务下，并各自走完整流程。批量创建会先校验整批参数，任一项非法就整批不写入，并返回带 `tasks[index]` 的错误；`parent` 必须指向已存在的任务，创建过程不会改变当前活跃任务，即使全是顶层任务也一样。容器任务最后做整体验收和归档。带 `parent` 的子任务不能单独归档，`force` 也绕不过，只能随父任务级联归档。
+268:3.1 Archive. When the task is done, it is archived and the worktree is cleaned up. A container task waits for all subtasks before archiving. A task with a `parent` cannot be archived on its own and `force` cannot bypass this hard guard; it is archived only by archiving the parent, which cascades the whole tree. Mis-created or not-started planning tasks can be permanently removed with `workloom_task_delete`, or in one batch with `workloom_task_batch_delete`: only tasks with no children and no worktree qualify, deletion is permanent with no recycle bin and no recovery, and `force` is not supported.
+278:When a task holds three or more independently deliverable pieces, the main session recommends splitting it. It always asks you before splitting. Only after you confirm the split, choose to create the subtasks one by one with `workloom_task_create` or all at once with `workloom_task_batch_create`; each subtask hangs under the main task and runs the full lifecycle. The batch tool validates the whole array before any write: any invalid item fails the entire batch with a `tasks[index]` error and writes nothing, parent tasks must already exist, and the session active task stays unchanged even when every item is a top-level task. The container task does the final acceptance and archiving. A task with a `parent` cannot be archived on its own and `force` cannot bypass the guard; it is archived only through the parent cascade.
+## grep: CHANGELOG Unreleased
+5:## [Unreleased]
+# Changelog
+
+本文件记录 workloom 各版本的主要变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
+
+## [Unreleased]
+
+### Added
+
+- 新增 `workloom_task_delete` 与 `workloom_task_batch_delete` 删除工具：只永久删除未开始（status=planning 且 stage 为 aligning/planning）、无子任务、无关联 worktree 的 planning 任务；删除不进回收站、不可恢复，不提供 `force`。删除成功后清理所有指向该任务的会话指针，删除带 `parent` 的子任务时同步移除父 children 中的路径。批量整批预校验，重复路径、批内父子冲突、非法路径或状态在写入前拒绝并返回带 `taskPaths[index]` 的错误；运行时失败按 deleted/failures 如实回执，不承诺跨目录回滚。归档区与其他越界路径一律拒绝。
+- 归档新增 `parent-archive-forbidden` 硬守卫：`parent` 非空的任何阶段任务都不能直接归档，`force` 不可绕过，只能通过父任务级联归档；父级联不调用子任务归档入口，顶层任务与普通父容器仍按既有规则归档。
+## grep: 资源文本否定措辞（应无命中）
+no bad wording

@@ -1,0 +1,44 @@
+# C6 2026-12-09T16:28:25Z
+## command: cd packages/core && node --test test/task-delete.test.ts (worktree/git 判据断言)
+✔ 单删：合法未开始任务目录消失，err 为 null (66.200959ms)
+✔ 批量：空数组拒绝且零副作用 (48.000125ms)
+✔ 单删：缺失 taskPath 拒绝，错误带 taskPath 与 taskTool 前缀 (55.240417ms)
+✔ 路径白名单：越界、裸 ID、绝对路径、反斜杠、归档区全部拒绝 (107.297625ms)
+✔ 条件：in_progress / completed / 含子任务拒绝，目录保持存在 (70.326459ms)
+✔ 条件：status=planning 但 stage=implementing 拒绝 (54.268625ms)
+✔ worktree：worktree_path 非空拒绝；branch-only 放行并保留分支 (63.891ms)
+✔ worktree：git 注册的分支命中拒绝 (79.885834ms)
+✔ git 查询失败：非 git 目录 fail loud，目录保持存在 (8.943916ms)
+✔ 父引用：父缺失或 children 未引用子路径时拒绝，子目录仍在 (63.145ms)
+✔ 合法子任务：删除后父 children 移除路径 (56.66325ms)
+✔ 指针：删除成功清除所有指向该任务的指针，其他指针不变 (57.981458ms)
+✔ 批量：重复路径拒绝，零删除 (55.103ms)
+✔ 批量：批内父子冲突两种输入顺序都在写入前拒绝 (113.022833ms)
+✔ 批量：合法批次按输入顺序返回 deleted，目录全部消失 (54.430125ms)
+✔ 批量：同父多子同批删除，父 children 一次性过滤并只写一次 (56.250708ms)
+✔ 批量：任一预校验失败时整批零删除、零父写、零指针变化 (57.570083ms)
+✔ 运行时：目录已删但父写回失败时 directoryDeleted=true，后续项 not attempted (55.574333ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1209.427709
+exit=0
+## probe: c6-worktree.mjs
+PASS: worktree_path 非空拒绝
+PASS: 拒绝提示先完成生命周期清理
+PASS: 拒绝后目录仍在
+PASS: git 注册路径命中拒绝
+PASS: 路径命中拒绝后目录仍在
+PASS: git 注册分支命中拒绝
+PASS: 分支命中拒绝后目录仍在
+PASS: branch-only 删除成功
+PASS: branch-only 目录消失
+PASS: 删除后相关分支仍存在
+PASS: 删除后注册 worktree 未被触碰
+PASS: 返回 deleted 恰含一项
+C6-PROBE-OK
+probe-exit=0

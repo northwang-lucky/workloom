@@ -1,0 +1,68 @@
+# C2 2026-12-09T16:27:49Z
+## command: cd packages/core && node --test test/task-delete.test.ts
+✔ 单删：合法未开始任务目录消失，err 为 null (63.330459ms)
+✔ 批量：空数组拒绝且零副作用 (47.7705ms)
+✔ 单删：缺失 taskPath 拒绝，错误带 taskPath 与 taskTool 前缀 (54.717791ms)
+✔ 路径白名单：越界、裸 ID、绝对路径、反斜杠、归档区全部拒绝 (105.156917ms)
+✔ 条件：in_progress / completed / 含子任务拒绝，目录保持存在 (70.28725ms)
+✔ 条件：status=planning 但 stage=implementing 拒绝 (56.126875ms)
+✔ worktree：worktree_path 非空拒绝；branch-only 放行并保留分支 (62.711416ms)
+✔ worktree：git 注册的分支命中拒绝 (81.320042ms)
+✔ git 查询失败：非 git 目录 fail loud，目录保持存在 (8.061333ms)
+✔ 父引用：父缺失或 children 未引用子路径时拒绝，子目录仍在 (64.001875ms)
+✔ 合法子任务：删除后父 children 移除路径 (56.286208ms)
+✔ 指针：删除成功清除所有指向该任务的指针，其他指针不变 (56.688917ms)
+✔ 批量：重复路径拒绝，零删除 (54.93725ms)
+✔ 批量：批内父子冲突两种输入顺序都在写入前拒绝 (111.741166ms)
+✔ 批量：合法批次按输入顺序返回 deleted，目录全部消失 (56.389208ms)
+✔ 批量：同父多子同批删除，父 children 一次性过滤并只写一次 (57.504834ms)
+✔ 批量：任一预校验失败时整批零删除、零父写、零指针变化 (58.088625ms)
+✔ 运行时：目录已删但父写回失败时 directoryDeleted=true，后续项 not attempted (60.420791ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1210.816416
+exit=0
+## probe: c2-reject-matrix.mjs
+PASS: in_progress 拒绝
+PASS: in_progress 错误带 taskTool 前缀
+PASS: in_progress 目录保持存在
+PASS: completed 拒绝
+PASS: completed 错误带 taskTool 前缀
+PASS: completed 目录保持存在
+PASS: 含子任务父任务 拒绝
+PASS: 含子任务父任务 错误带 taskTool 前缀
+PASS: 含子任务父任务 目录保持存在
+PASS: 带 worktree_path 拒绝
+PASS: 带 worktree_path 错误带 taskTool 前缀
+PASS: 带 worktree_path 目录保持存在
+PASS: 归档区路径 拒绝
+PASS: 归档区路径 错误带 taskTool 前缀
+PASS: 归档区路径 目录保持存在
+PASS: 缺失路径 拒绝
+PASS: 缺失路径 错误带 taskTool 前缀
+PASS: 空字符串 拒绝
+PASS: 空字符串 错误带 taskTool 前缀
+PASS: 裸 ID 拒绝
+PASS: 裸 ID 错误带 taskTool 前缀
+PASS: 绝对路径 拒绝
+PASS: 绝对路径 错误带 taskTool 前缀
+PASS: 反斜杠路径 拒绝
+PASS: 反斜杠路径 错误带 taskTool 前缀
+PASS: 越界 .. 片段 拒绝
+PASS: 越界 .. 片段 错误带 taskTool 前缀
+PASS: archive 第二段 拒绝
+PASS: archive 第二段 错误带 taskTool 前缀
+PASS: 父任务 children 未被任何拒绝改动
+PASS: 批量含非法项拒绝
+PASS: 批量错误带 taskPaths[1] 索引
+PASS: 批量零删除：合法项目录仍在
+PASS: 批量零删除：非法项目录仍在
+PASS: 批量零父写
+PASS: 批量零指针变化
+C2-PROBE-OK
+probe-exit=0

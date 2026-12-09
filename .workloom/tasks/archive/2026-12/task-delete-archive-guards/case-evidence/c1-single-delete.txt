@@ -1,0 +1,153 @@
+# C1 2026-12-09T16:27:35Z
+## command: cd packages/core && node --test test/task-delete.test.ts test/active-task.test.ts test/task-store.test.ts
+✔ setActiveTask 写入指针并自动建目录 (3.102833ms)
+✔ resolveActiveTask 返回当前任务路径 (2.649708ms)
+✔ resolveActiveTask 无指针时返回 null (0.8135ms)
+✔ resolveActiveTask 悬挂指针自动清理 (2.522ms)
+✔ clearActiveTask 幂等删除 (1.681459ms)
+✔ clearPointersToTask 只清理指向指定任务的指针 (3.897208ms)
+✔ 单删：合法未开始任务目录消失，err 为 null (76.026083ms)
+✔ 批量：空数组拒绝且零副作用 (54.478041ms)
+✔ 单删：缺失 taskPath 拒绝，错误带 taskPath 与 taskTool 前缀 (64.817333ms)
+✔ 路径白名单：越界、裸 ID、绝对路径、反斜杠、归档区全部拒绝 (128.286333ms)
+✔ 条件：in_progress / completed / 含子任务拒绝，目录保持存在 (80.016791ms)
+✔ 条件：status=planning 但 stage=implementing 拒绝 (59.14525ms)
+✔ worktree：worktree_path 非空拒绝；branch-only 放行并保留分支 (65.953917ms)
+✔ worktree：git 注册的分支命中拒绝 (78.711583ms)
+✔ git 查询失败：非 git 目录 fail loud，目录保持存在 (8.064459ms)
+✔ 父引用：父缺失或 children 未引用子路径时拒绝，子目录仍在 (64.48075ms)
+✔ 合法子任务：删除后父 children 移除路径 (56.025709ms)
+✔ 指针：删除成功清除所有指向该任务的指针，其他指针不变 (57.395666ms)
+✔ 批量：重复路径拒绝，零删除 (55.836417ms)
+✔ 批量：批内父子冲突两种输入顺序都在写入前拒绝 (109.298667ms)
+✔ 批量：合法批次按输入顺序返回 deleted，目录全部消失 (54.770334ms)
+✔ 批量：同父多子同批删除，父 children 一次性过滤并只写一次 (56.806959ms)
+✔ 批量：任一预校验失败时整批零删除、零父写、零指针变化 (57.226417ms)
+✔ 运行时：目录已删但父写回失败时 directoryDeleted=true，后续项 not attempted (57.033ms)
+✔ createTask 创建完整布局与默认字段 (6.81725ms)
+✔ createTask 落 design.jsonl seed，task.json 不新增 design 字段（旧存储快照不变） (4.599208ms)
+✔ createTask mode：light/standard/parent 三值落 task.json，缺省为 standard (6.921ms)
+✔ createTask mode：非法取值返回 err 且不产生任务目录 (0.979375ms)
+✔ readTaskView 归一化：存量 task.json 缺 mode 读取为 standard（不写回） (1.783875ms)
+✔ slug 生成规则与目录冲突返回 err (4.322666ms)
+✔ slug 入口校验：日期前缀/字符集/长度非法均返回 err 且零写入 (6.220875ms)
+✔ createTask 自定义参数（priority/description）与非法优先级 (2.628125ms)
+✔ startTask 状态迁移与非法迁移 (7.245916ms)
+✔ finishTask 清理指向本任务的会话指针 (9.141042ms)
+✔ archiveTask 移动目录、置 completed 并 git 自动提交 (2165.195625ms)
+✔ archiveTask 关闭自动提交时不产生 git 提交 (56.724083ms)
+workloom task: WARNING: git auto-commit failed (archival proceeds anyway): Command failed: git add -- .workloom/tasks/12-10-no-git .workloom/tasks/archive/2026-12/no-git
+fatal: not a git repository (or any of the parent directories): .git
+
+✔ archiveTask 在非 git 目录中 git 失败不阻塞归档 (20.104333ms)
+✔ archiveTask 归档目标已存在返回 err (3.703666ms)
+workloom task: WARNING: hook failed (exit 1): Command failed: /bin/sh -c exit 1
+
+✔ after_create hooks 执行并注入 TASK_JSON_PATH，失败不阻塞 (13.797041ms)
+✔ runTaskHooks 返回失败 WARNING 列表 (7.019125ms)
+✔ archiveTask 冲突失败不破坏原任务状态与位置 (3.904083ms)
+workloom task: WARNING: hook failed (exit 1): Command failed: /bin/sh -c exit 1
+
+✔ after_archive hooks 执行并注入 TASK_JSON_PATH，失败不阻塞 (15.80875ms)
+✔ startTask 传入 contextKey 时写入会话指针 (6.938792ms)
+✔ archiveTask 显式 autoCommit: false 覆盖 config 默认开启 (47.086292ms)
+✔ archiveTask auto-commit 只暂存本任务路径：另一个在途任务的脏文件零接触 (2216.198125ms)
+✔ listTasks 跳过损坏的任务目录 (4.897875ms)
+✔ listTasks 摘要与状态过滤，归档后不再出现 (11.167417ms)
+✔ 旧格式 task.json（缺 hooks 字段）读取归一化，归档不再抛错 (3.641584ms)
+✔ hooks 仅含部分事件时补齐其余空数组 (1.523208ms)
+✔ start 门禁：骨架 prd 与 seed jsonl 被拒绝，状态保持 planning (2.906167ms)
+✔ start 门禁：prd 填满后仍要求两个 jsonl 各有有效记录 (5.473125ms)
+✔ start 门禁：force 放行并记录 overrides（含 reason） (3.132ms)
+✔ start 门禁：prd 无一级标题（H1）被拒绝，补上后放行 (4.926292ms)
+✔ start 门禁：缺小节与 placeholder 小节文案不同，且一次列出全部 prd 内容问题 (3.400541ms)
+✔ start 门禁：planning 无 alignment 凭据被拦截，confirm 后放行 (5.144625ms)
+✔ start 门禁：PRD 已确认但 PLAN 未确认被拦截，target=plan confirm 后放行 (5.661875ms)
+✔ start 门禁：确认后修改 prd 不产生 stale 错误（无哈希失效判定） (4.608375ms)
+✔ start 门禁 light：H1 + Goal 即可 start（免确认记录、双 jsonl 与 marker） (2.575042ms)
+✔ start 门禁：容器任务豁免 PLAN 确认（自身不写 plan.md） (4.910833ms)
+✔ start 门禁 light：缺 H1 或 Goal placeholder 仍拦截 (2.4635ms)
+✔ check 门禁 light：check.jsonl 无有效记录也直接记录自查小结 (3.014292ms)
+✔ check 门禁 light：含 UI Design 但无 frontend 派发也放行（前端门豁免） (3.481375ms)
+✔ checkTask 写入 check 字段，重复调用覆盖并刷新 passedAt (7.220583ms)
+✔ checkTask 要求 in_progress 与非空 summary (4.736333ms)
+✔ checkTask 门禁：check.jsonl 无有效记录被拒绝，force 放行并留痕 (6.882667ms)
+✔ archive 门禁：无 check 字段拒绝归档且不移动目录（不区分新旧任务） (2.182875ms)
+✔ archive 门禁：checkTask 留痕后归档成功（完整链路） (6.976791ms)
+✔ archive 门禁：force 放行，overrides 写入归档后的 task.json (3.415208ms)
+✔ readTaskView 归一化：缺 dispatches 字段的旧 task.json 补默认空数组 (1.339667ms)
+✔ recordExecutorDispatch 追加派发记录（kind/at/title），保留已有条目 (2.982333ms)
+✔ recordExecutorDispatch 校验 kind/title，非法值返回 err（fail loud） (2.383375ms)
+✔ recordExecutorDispatch 接受第六角色 ui-designer（写侧新值域） (2.329083ms)
+✔ readTaskView 归一化：缺 stage 字段的旧 task.json 按状态与确认记录推导阶段 (1.394834ms)
+✔ recordExecutorDispatch 不动主线阶段；CASE 轨道由派发与结算单点推进 (6.701958ms)
+✔ checkTask 前端派发门禁：prd 含 UI Design 且无 frontend-developer 派发被拒绝，补派发后放行 (6.685ms)
+✔ checkTask 前端派发门禁：force 放行并留痕 overrides (6.246042ms)
+✔ createTask 校验：parent 两种形式归一（tasks/ 前缀补全）且存储一致 (5.236833ms)
+✔ createTask 校验：parent 不存在拒绝且不产生写入 (0.753ms)
+✔ createTask 校验：同 slug 与父任务冲突（活跃树唯一）拒绝 (2.130583ms)
+✔ createTask 校验：parent 状态 planning/in_progress 放行，completed 拒绝 (10.363875ms)
+✔ createTask 校验：parent 路径逃逸拒绝 (0.800125ms)
+✔ createTask 校验：children 追加子任务路径 (3.613625ms)
+✔ createTask 校验：children 去重追加（同路径不重复记录） (3.752792ms)
+✔ createTask 校验：父目录只读时子任务创建失败零部分状态（嵌套落位先于 children 写回被拦） (2.293ms)
+✔ readTaskView 归一化：缺 alignment 的旧 task.json 补 null，旧 grilling 原样透传（惰性数据不迁移） (1.295375ms)
+✔ createTask 新建任务：alignment 默认 null 且不写 grilling 字段（旧语义不进新数据） (2.142041ms)
+✔ confirmPrd：planning 写入确认记录（passedAt/summary/source/autonomy，原子替换） (2.85975ms)
+✔ 旧 CASE 字段在读取归一化与任务写回中原样保留 (2.556542ms)
+workloom task: WARNING: git auto-commit failed (archival proceeds anyway): Command failed: git add -- .workloom/tasks/12-10-align-bad .workloom/tasks/archive/2026-12/align-bad
+fatal: not a git repository (or any of the parent directories): .git
+
+✔ confirmPrd：completed 拒绝；summary 校验失败零写入 (23.472166ms)
+✔ confirmPrd：重复确认刷新 passedAt 与 summary（无幂等早退） (5.248583ms)
+✔ confirmPlan：PRD 已确认且评审轨道 clean 后写入 PLAN 确认（passedAt/summary/source/autonomy） (4.494ms)
+workloom task: WARNING: git auto-commit failed (archival proceeds anyway): Command failed: git add -- .workloom/tasks/12-10-plan-record-bad .workloom/tasks/archive/2026-12/plan-record-bad
+fatal: not a git repository (or any of the parent directories): .git
+
+✔ confirmPlan：PRD 未确认拒绝并提示先确认 PRD；评审轨道非 clean 拒绝；completed 拒绝；summary 校验零写入 (27.280916ms)
+✔ confirmPrd：旧 grilling 字段往返不丢（窄写口写回保留惰性数据） (4.64575ms)
+✔ checkTask：确认后修改 prd 不产生 stale 错误，check 正常写入（无哈希失效判定） (8.421542ms)
+✔ checkTask：force 放行按实际绕过 gate 留痕（仅 check.jsonl 缺失一项） (6.726459ms)
+✔ archiveTask：确认后修改 prd 不产生 stale 错误，归档正常完成（无哈希失效判定） (7.818666ms)
+✔ archiveTask force：check 缺失绕过 → 只留 archive 单记录（stale 门禁已删除） (7.809375ms)
+✔ recordGateOverride：按指定 gate 留痕（light_dispatch 审计），非法 gate 拒绝 (2.470666ms)
+✔ listTasks 摘要包含 parent 字段，嵌套子任务不落顶层列表 (4.224542ms)
+✔ recordExecutorDispatch 初写：派发记录含 status running，主线 stage 不动 (2.49375ms)
+✔ recordExecutorDispatch 失败留痕：显式 status=failed + error 直接写入终态 (2.600292ms)
+✔ recordExecutorDispatch 链式留痕：fallbackOf / fallbackAttempt 可选字段写入与读取（旧记录兼容） (3.405667ms)
+✔ recordExecutorDispatch 链式字段形状非法：返回 err（fail loud，不落盘） (3.107084ms)
+✔ appendDispatchErrorSuffix：向该 childId 最近一条 failed 记录 error 行追加后缀 (3.721959ms)
+✔ settleExecutorDispatch 回填 completed/failed：只改 status/error，不动 stage、不重复计数 (3.56325ms)
+✔ settleExecutorDispatch 按 childId 关联最近一条 running；无匹配/已结算 no-op (3.312208ms)
+✔ readTaskView 归一化：存量无 status 的派发记录读取视为 completed（不迁移落盘） (1.499875ms)
+✔ 失败派发（初写后未结算）留痕可见：running 记录在 task.json 可读 (3.087667ms)
+✔ recordExecutorDispatch 新派落绑定：model/effort/modelSource 写入 dispatches (2.786416ms)
+✔ recordExecutorDispatch 续派轮：modelSource 记 spawn、绑定沿用首次派发值 (2.675125ms)
+✔ recordExecutorDispatch 绑定字段非法值 fail loud（不落盘） (2.260666ms)
+✔ recordExecutorDispatch 轮换起步：modelSource rotate 放行并落盘（值域只增不减） (2.765667ms)
+✔ readTaskView 归一化：旧派发记录缺绑定字段读取为 undefined（不炸） (1.400792ms)
+✔ startTask force 缺 reason 拒绝（R14：force 空 reason 全拒，不写 override、不改状态） (2.341292ms)
+✔ checkTask force 缺 reason 拒绝（R14：不留痕、不写 check） (5.878958ms)
+✔ archiveTask force 缺 reason 拒绝（R14：不移动目录、不留痕） (2.230584ms)
+✔ createTask 校验：跨层同 slug 拒绝（另一父的 subtasks 层已存在同名，写盘前拒绝） (5.978875ms)
+ℹ tests 117
+ℹ suites 0
+ℹ pass 117
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5036.430458
+exit=0
+## probe: c1-single-delete.mjs
+PASS: 删除 A 返回 err 为 null
+PASS: 删除 A 返回 deleted 恰含一项
+PASS: 删除 A 后目录消失
+PASS: 删除 A 后两条指向 A 的指针清除
+PASS: 删除 A 后 B 目录不变
+PASS: 删除 A 后指向 B 的指针不变
+PASS: 删除 B 返回 err 为 null
+PASS: 删除 B 后目录消失
+PASS: 删除 B 后无指针变化残留
+C1-PROBE-OK
+probe-exit=0

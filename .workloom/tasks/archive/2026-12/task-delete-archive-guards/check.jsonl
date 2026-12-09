@@ -1,0 +1,6 @@
+{"_example": "check event log: one JSON object per line; lines without a file field are skipped automatically"}
+{"file": ".workloom/spec/repo/code-style/index.md", "reason": "检查永久删除路径安全、状态限制和整批零写入"}
+{"file": ".workloom/spec/repo/domain-module/index.md", "reason": "检查父子引用、历史数据和只读归档边界"}
+{"file": ".workloom/spec/repo/workflow/index.md", "reason": "检查归档硬门禁和协议结构版本边界"}
+{"file": ".workloom/spec/repo/deployment/index.md", "reason": "检查构建产物与源码同步"}
+{"file": ".workloom/tasks/12-09-task-delete-archive-guards/research/findings.md", "reason": "按完整消费者清单核查删除、归档禁令与文档"}

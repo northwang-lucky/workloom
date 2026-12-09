@@ -1,0 +1,167 @@
+# C7 2026-12-09T16:28:34Z
+## command: cd packages/dsh-workloom && node --test test/tasks.test.ts test/skills.test.ts
+✔ 正常解析：name/description/body（正文 trim，whenToUse 缺省） (0.436791ms)
+✔ whenToUse 可选：存在时解析出来 (0.055ms)
+✔ 缺少 description 报错 (0.078083ms)
+✔ 无 front-matter 报错 (0.035709ms)
+✔ 未知键忽略：兼容 vendored skills 的 license/source (0.050291ms)
+✔ disable-model-invocation: true 解析为仅用户可调用 (0.229667ms)
+✔ disable-model-invocation: false 保持默认调用策略 (0.046333ms)
+✔ disable-model-invocation 非布尔值报错 (0.053875ms)
+✔ 缺失 name 报错 (0.0555ms)
+✔ 缺失闭合分隔符报错 (0.061792ms)
+✔ workloom_step 深度>0：返回叶子执行器提示（含 stepId 回显，不含契约原文） (0.142042ms)
+✔ workloom_step 深度=0：返回契约原文（现状不变） (2.849167ms)
+✔ workloom_step exec 缺失时视为深度 0：返回契约原文 (0.470417ms)
+✔ skill 清单契约：注册 workloom skills + generic tdd/writing-for-agents/handoff，不含已退役 skill (1.04025ms)
+✔ handoff 资产可解析且注册时保留仅用户调用 (0.555042ms)
+✔ workloom-finish 资产可解析：收尾五步 + taskPath 必填指引 (0.123834ms)
+✔ workloom-finish 归档步骤含子任务硬守卫与父级联说明 (0.069542ms)
+✔ workloom-alignment 资产可解析：name/description/whenToUse + 固定小节叙述规则与 references 就位 (0.134834ms)
+✔ workloom-alignment evals 可解析且含 review blocker 场景（先修复再重新 review） (0.247583ms)
+✔ workloom-openpencil skill 资产存在、可解析且写明 authoring 输入与工具物化边界 (0.085291ms)
+✔ create 工具 schema 含 parent（type string，描述引用 PARAM_DESCRIPTIONS.parent，且非必填） (0.571292ms)
+✔ create 工具 schema：package 必填（type string，描述引用 PARAM_DESCRIPTIONS.package） (0.09725ms)
+✔ check 工具 schema 不再含 phase/required（2.2 check 单一凭据） (0.253292ms)
+✔ check 工具透传 coverageWaiver 到 core：无指纹 RESULT 以 codeFingerprint 错误拒绝，缺省则照常写凭据 (3.914916ms)
+✔ align 工具 schema：action 必填枚举 review/confirm；target 可选枚举 prd/plan/design；无哈希参数 (0.171542ms)
+✔ align 工具主会话限制：子代理（delegationDepth>0）调用被拒绝 (0.16325ms)
+✔ planreview 工具 schema：phase 必填枚举 revising/clean；taskPath 可选；additionalProperties false (0.088916ms)
+✔ planreview 工具主会话限制：子代理（delegationDepth>0）调用被拒绝 (0.11775ms)
+✔ archive 工具 schema：taskPath 必填且描述引用 PARAM_DESCRIPTIONS.taskPathRequired (0.097834ms)
+✔ createTaskTool 透传 parent：子任务落盘 parent 字段且父 children 联动 (14.787459ms)
+✔ create 工具 schema 含 mode（可选，枚举三值 light/standard/parent）与 autonomy（可选，枚举三值） (0.114375ms)
+✔ workloom_task_autonomy 工具：schema 必填 autonomy 枚举三值；execute 切换留痕带时间戳 (5.145333ms)
+✔ createTaskTool 透传 autonomy：缺省/空串落 semi，指定值直落 (8.705375ms)
+✔ createTaskTool 透传 mode：light 任务落 task.json，缺省 standard (4.805792ms)
+✔ complete 工具注册存在：name/description 引 surface 常量，taskPath/force/reason 可选 (0.06ms)
+✔ batch_create 工具注册在现有任务之后，schema 完整复刻数组与八字段 (0.086041ms)
+✔ batch_create 工具创建两个顶层任务，活跃任务不变且附下一步指引 (5.821791ms)
+✔ batch_update 工具在删除工具之前，schema 只列 taskPath 与六个资料字段 (0.110916ms)
+✔ batch_update 工具透传 updates：两项按序写回且活跃任务不变，额外字段由 core 拒绝 (5.582833ms)
+✔ batch_create 工具预校验失败抛带 tasks[index] 的错误且零写入 (1.124875ms)
+✔ batch_create 工具每项执行 after_create hooks (13.604959ms)
+✔ batch_create 工具部分失败回执保留已完成项与失败项索引 (4.672166ms)
+✔ batch_create 工具不吞额外字段：core 拒绝并返回 tasks[index] 错误 (0.790125ms)
+✔ delete/batch_delete 工具 schema：必填路径、无 force/reason、根 additionalProperties=false (0.060166ms)
+✔ delete 工具执行：合法任务返回 core 同形 deleted/failures，非法路径异常透传 (73.134625ms)
+✔ batch_delete 工具执行：运行时部分失败回执与 core 同形 (61.576708ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 338.968375
+exit=0
+## probe: c7-plugin-tools.mjs
+PASS: 注册总数为 16
+PASS: registered[0] 为 create
+PASS: 单删工具已注册
+PASS: 批量删除工具已注册
+PASS: archive 工具仍注册
+PASS: 单删 required 恰为 taskPath
+PASS: 单删 additionalProperties 为 false
+PASS: 单删无 force/reason/minItems
+PASS: 单删 output 为开放对象
+PASS: 单删 output 带 renderTask 渲染器
+PASS: 单删 isConcurrencySafe 为真
+PASS: 批量 required 恰为 taskPaths
+PASS: 批量 items 为 string
+PASS: 批量 additionalProperties 为 false
+PASS: 批量无 minItems
+PASS: 批量 output 为开放对象
+PASS: 批量 output 带 renderTask 渲染器
+PASS: 批量 isConcurrencySafe 为真
+PASS: archive 文案含 force 不可绕过口径
+PASS: archive 文案含级联口径
+[
+  {
+    "name": "workloom_task_create",
+    "required": [
+      "title",
+      "package"
+    ]
+  },
+  {
+    "name": "workloom_task_start",
+    "required": []
+  },
+  {
+    "name": "workloom_task_check",
+    "required": []
+  },
+  {
+    "name": "workloom_task_complete",
+    "required": []
+  },
+  {
+    "name": "workloom_task_merge",
+    "required": []
+  },
+  {
+    "name": "workloom_task_align",
+    "required": [
+      "action"
+    ]
+  },
+  {
+    "name": "workloom_task_case",
+    "required": [
+      "action"
+    ]
+  },
+  {
+    "name": "workloom_task_planreview",
+    "required": [
+      "phase"
+    ]
+  },
+  {
+    "name": "workloom_task_finish",
+    "required": []
+  },
+  {
+    "name": "workloom_task_archive",
+    "required": [
+      "taskPath"
+    ]
+  },
+  {
+    "name": "workloom_task_autonomy",
+    "required": [
+      "autonomy"
+    ]
+  },
+  {
+    "name": "workloom_task_list",
+    "required": []
+  },
+  {
+    "name": "workloom_task_batch_create",
+    "required": [
+      "tasks"
+    ]
+  },
+  {
+    "name": "workloom_task_batch_update",
+    "required": [
+      "updates"
+    ]
+  },
+  {
+    "name": "workloom_task_delete",
+    "required": [
+      "taskPath"
+    ]
+  },
+  {
+    "name": "workloom_task_batch_delete",
+    "required": [
+      "taskPaths"
+    ]
+  }
+]
+C7-PROBE-OK
+probe-exit=0
