@@ -277,6 +277,12 @@ For design tasks the PRD, PLAN and design credentials all carry the current mani
 
 When a task holds three or more independently deliverable pieces, the main session recommends splitting it. It always asks you before splitting. Only after you confirm the split, choose to create the subtasks one by one with `workloom_task_create` or all at once with `workloom_task_batch_create`; each subtask hangs under the main task and runs the full lifecycle. The batch tool validates the whole array before any write: any invalid item fails the entire batch with a `tasks[index]` error and writes nothing, parent tasks must already exist, and the session active task stays unchanged even when every item is a top-level task. The container task does the final acceptance and archiving.
 
+### Task metadata maintenance
+
+To change task metadata after creation, call `workloom_task_batch_update` with a non-empty `updates` array. Each item locates a task with `taskPath` and carries at least one of six allowed fields: title, description, priority, assignee, notes, scope. The tool never writes lifecycle fields such as status, stage, autonomy and mode, nor parent-child relations, hooks, confirmations or audit records; an item carrying any of them is rejected.
+
+The whole batch is pre-validated before any write. An invalid value, a missing or duplicate task path, or a path in the read-only archive fails the entire batch and writes nothing, with an `updates[index]` error. Tasks in the read-only archive area are never modified, while planning, in_progress and completed tasks in the active area can be maintained. A title change touches task.json only and does not update the prd.md H1; the active task stays unchanged and no hooks run.
+
 ### Customizing workflow guidance
 
 The workflow has two layers. The state machine is fixed: states, steps, and transitions ship with the package and cannot be changed by a project, while the natural-language guidance for each step has shipped defaults that a project can override.

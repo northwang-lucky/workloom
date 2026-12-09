@@ -312,6 +312,9 @@ export {
 // 批量创建编排（整批预校验、固定 now、活跃任务不变）。
 export { executeBatchCreateTasks } from './task/batch-create.ts'
 
+// 批量资料维护编排（六字段白名单、整批预校验、归档只读）。
+export { executeBatchUpdateTasks } from './task/batch-update.ts'
+
 export { lookupWorkflowStep } from './injection/step-lookup.ts'
 
 export { runDoctor, buildDoctorRelayText } from './workspace/doctor.ts'
@@ -488,6 +491,12 @@ export type {
   ExecuteBatchCreateTasksResult,
   ExecuteBatchCreateTaskResult,
 } from './task/batch-create.ts'
+
+export type {
+  BatchUpdateEntry,
+  ExecuteBatchUpdateTasksParams,
+  ExecuteBatchUpdateTasksResult,
+} from './task/batch-update.ts'
 
 
 // 设计能力（design 子包）：值导出与类型导出分组，runtime 无关核心内的本地 SDK facade。

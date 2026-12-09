@@ -58,6 +58,8 @@ export { executeAlignTask, executePlanReviewMark, executeTaskCase } from "./task
 export { requireWorkloomCwd, resolveTaskRelPath, executeCreateTask, executeStartTask, executeCheckTask, executeCompleteTask, executeMergeTask, executeFinishTask, executeArchiveTask, executeListTasks, executeSetAutonomy, setAutonomy, } from "./task/task-ops.js";
 // 批量创建编排（整批预校验、固定 now、活跃任务不变）。
 export { executeBatchCreateTasks } from "./task/batch-create.js";
+// 批量资料维护编排（六字段白名单、整批预校验、归档只读）。
+export { executeBatchUpdateTasks } from "./task/batch-update.js";
 export { lookupWorkflowStep } from "./injection/step-lookup.js";
 export { runDoctor, buildDoctorRelayText } from "./workspace/doctor.js";
 export { ensureSpecTemplates } from "./workspace/spec-templates.js";

@@ -3,7 +3,7 @@
  * 暴露为模型可调工具；参数一律标准 JSON Schema（宿主原样转发 API）。
  *
  * 设计意图：
- * - 十三个工具的编排（cwd 校验、taskPath 解析、core 调用、兜底报错）已下沉
+ * - 十四个工具的编排（cwd 校验、taskPath 解析、core 调用、兜底报错）已下沉
  *   core task-ops，本文件只做宿主投影：从执行上下文提取 cwd/agentId 组装
  *   contextKey，把工具返回投影为 plain object；批量工具只投影参数数组与结果；
  * - 工具名/描述/参数描述/错误前缀改引 core surface 常量，与 core 逐字一致。
@@ -23,6 +23,7 @@ import {
   executeMergeTask,
   executeCreateTask,
   executeBatchCreateTasks,
+  executeBatchUpdateTasks,
   executeFinishTask,
   executeListTasks,
   executePlanReviewMark,
@@ -40,8 +41,8 @@ import {
 import { CONTEXT_KEY_PREFIX } from '../constants.ts'
 
 /**
- * 注册十三个任务管理工具（create/start/check/complete/merge/align/case/
- * planreview/finish/archive/list/autonomy/batch_create）；批量注册追加在现有工具之后。
+ * 注册十四个任务管理工具（create/start/check/complete/merge/align/case/
+ * planreview/finish/archive/list/autonomy/batch_create/batch_update）；批量注册追加在现有工具之后。
  * @param ctx 插件作用域上下文
  */
 export function registerTaskTools(ctx: Context): void {
@@ -327,6 +328,42 @@ export function registerTaskTools(ctx: Context): void {
     output: { schema: { type: 'object', additionalProperties: true }, render: renderTask },
     isConcurrencySafe: () => true,
     execute: (args, exec) => batchCreateTaskTool(args, exec),
+  })
+
+  // 批量修改资料追加在最后：保持 create 为首个、batch_create 紧随其后。
+  // 根与元素两层 additionalProperties=false 只作模型可见提示，core 才是强制闸门。
+  tools.register({
+    name: TOOL_NAMES.taskBatchUpdate,
+    description: TOOL_DESCRIPTIONS.taskBatchUpdate,
+    parameters: {
+      type: 'object',
+      properties: {
+        updates: {
+          type: 'array',
+          description: PARAM_DESCRIPTIONS.updates,
+          // 宿主 schema 子集不含 minItems：非空与项类型由 core 显式校验并报 updates[index]。
+          items: {
+            type: 'object',
+            properties: {
+              taskPath: { type: 'string', description: PARAM_DESCRIPTIONS.taskPathRequired },
+              title: { type: 'string', description: PARAM_DESCRIPTIONS.title },
+              description: { type: 'string', description: PARAM_DESCRIPTIONS.description },
+              priority: { type: 'string', description: PARAM_DESCRIPTIONS.priority },
+              assignee: { type: 'string', description: PARAM_DESCRIPTIONS.assignee },
+              notes: { type: 'string', description: PARAM_DESCRIPTIONS.notes },
+              scope: { type: 'string', description: PARAM_DESCRIPTIONS.scope },
+            },
+            required: ['taskPath'],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ['updates'],
+      additionalProperties: false,
+    },
+    output: { schema: { type: 'object', additionalProperties: true }, render: renderTask },
+    isConcurrencySafe: () => true,
+    execute: (args, exec) => batchUpdateTaskTool(args, exec),
   })
 }
 
@@ -640,5 +677,20 @@ async function listTasksTool(args: unknown, exec: ToolRunContext): Promise<unkno
     throw err ?? new Error(`${ERR_PREFIX.taskTool}: list returned no result`)
   }
   return result
+}
+
+/**
+ * 批量修改资料工具：原始 updates 数组原样透传 core，额外字段交给 core 白名单拒绝；
+ * 不组装 contextKey，活跃任务不变，err 非空时抛出交宿主通道。
+ */
+async function batchUpdateTaskTool(args: unknown, exec: ToolRunContext): Promise<unknown> {
+  const typed = args as Record<string, unknown>
+  const cwd = cwdOf(exec)
+  const updates = Array.isArray(typed.updates) ? typed.updates : []
+  const [err, result] = await executeBatchUpdateTasks(cwd, { updates })
+  if (err !== null || result === null) {
+    throw err ?? new Error(`${ERR_PREFIX.taskTool}: batch update returned no result`)
+  }
+  return { updated: result.updated, failures: result.failures }
 }
 

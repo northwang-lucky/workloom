@@ -382,14 +382,14 @@ test('complete 工具注册存在：name/description 引 surface 常量，taskPa
   assert.equal(def.parameters.additionalProperties, false)
 })
 
-/** 注册任务工具并返回批量创建工具定义（追加在现有工具之后）。 */
+/** 注册任务工具并返回批量创建工具定义（排在批量修改之前，create 仍是首个）。 */
 function setupBatchTool() {
   const { ctx, registered } = makeCtx()
   registerTaskTools(ctx)
   assert.equal(registered[0].name, 'workloom_task_create', 'create 必须仍是首个注册工具')
   const def = registered.find((entry) => entry.name === TOOL_NAMES.taskBatchCreate)
   assert.ok(def, 'batch create tool must be registered')
-  assert.equal(registered[registered.length - 1].name, TOOL_NAMES.taskBatchCreate)
+  assert.ok(registered.indexOf(def) < registered.length - 1, '批量创建须在批量修改之前')
   return def
 }
 
@@ -451,6 +451,87 @@ test('batch_create 工具创建两个顶层任务，活跃任务不变且附下�
     const [ptrErr, active] = resolveActiveTask(root, 'dsh_batch_test')
     assert.equal(ptrErr, null)
     assert.equal(active, seed.taskRelPath)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('batch_update 工具追加在末尾，schema 只列 taskPath 与六个资料字段', () => {
+  const { ctx, registered } = makeCtx()
+  registerTaskTools(ctx)
+  assert.equal(registered[0].name, 'workloom_task_create', 'create 必须仍是首个注册工具')
+  const def = registered.find((entry) => entry.name === TOOL_NAMES.taskBatchUpdate)
+  assert.ok(def, 'batch update tool must be registered')
+  assert.equal(registered[registered.length - 1].name, TOOL_NAMES.taskBatchUpdate)
+  assert.equal(def.description, TOOL_DESCRIPTIONS.taskBatchUpdate)
+  assert.match(def.description, /six allowed fields/)
+  assert.match(def.description, /read-only archive/)
+  assert.match(def.description, /pre-validated/i)
+  assert.match(def.description, /prd\.md H1/)
+  assert.equal(def.parameters.type, 'object')
+  assert.deepEqual(def.parameters.required, ['updates'])
+  assert.equal(def.parameters.additionalProperties, false)
+  assert.deepEqual(Object.keys(def.parameters.properties), ['updates'])
+  const updates = def.parameters.properties.updates
+  assert.equal(updates.type, 'array')
+  assert.equal(updates.description, PARAM_DESCRIPTIONS.updates)
+  assert.ok(!('minItems' in updates), '宿主 schema 子集不支持 minItems')
+  assert.equal(updates.items.type, 'object')
+  assert.deepEqual(Object.keys(updates.items.properties).sort(), [
+    'assignee', 'description', 'notes', 'priority', 'scope', 'taskPath', 'title',
+  ])
+  assert.deepEqual(updates.items.required, ['taskPath'])
+  assert.equal(updates.items.additionalProperties, false)
+  const props = updates.items.properties
+  assert.equal(props.taskPath.description, PARAM_DESCRIPTIONS.taskPathRequired)
+  assert.equal(props.title.description, PARAM_DESCRIPTIONS.title)
+  assert.equal(props.description.description, PARAM_DESCRIPTIONS.description)
+  assert.equal(props.priority.description, PARAM_DESCRIPTIONS.priority)
+  assert.equal(props.assignee.description, PARAM_DESCRIPTIONS.assignee)
+  assert.equal(props.notes.description, PARAM_DESCRIPTIONS.notes)
+  assert.equal(props.scope.description, PARAM_DESCRIPTIONS.scope)
+  assert.equal(def.output.schema.additionalProperties, true)
+  assert.equal(typeof def.output.render, 'function')
+  assert.equal(def.isConcurrencySafe(), true)
+})
+
+test('batch_update 工具透传 updates：两项按序写回且活跃任务不变，额外字段由 core 拒绝', async () => {
+  const root = makeRepoRoot()
+  try {
+    const [, seed] = await createTask(root, { title: 'Batch Update Seed', package: 'repo' })
+    const [, second] = await createTask(root, { title: 'Batch Update Second', package: 'repo' })
+    setActiveTask(root, 'dsh_batch_update_test', seed.taskRelPath)
+    const [, activeBefore] = resolveActiveTask(root, 'dsh_batch_update_test')
+    const { ctx, registered } = makeCtx()
+    registerTaskTools(ctx)
+    const def = registered.find((entry) => entry.name === TOOL_NAMES.taskBatchUpdate)
+    assert.ok(def)
+    const exec = { agent: makeAgent(root), signal: new AbortController().signal }
+    const result = await def.execute(
+      {
+        updates: [
+          { taskPath: seed.taskRelPath, title: 'Plugin Updated', notes: 'from plugin' },
+          { taskPath: second.taskRelPath, description: 'second updated', scope: 'plugin' },
+        ],
+      },
+      exec,
+    )
+    assert.equal(result.updated.length, 2)
+    assert.equal(result.updated[0].taskRelPath, seed.taskRelPath)
+    assert.equal(result.updated[1].taskRelPath, second.taskRelPath)
+    assert.equal(result.updated[0].task.title, 'Plugin Updated')
+    assert.equal(result.updated[1].task.description, 'second updated')
+    assert.deepEqual(result.failures, [])
+    assert.equal(readTaskJson(root, seed.taskRelPath).notes, 'from plugin')
+    assert.equal(readTaskJson(root, second.taskRelPath).scope, 'plugin')
+    const [, activeAfter] = resolveActiveTask(root, 'dsh_batch_update_test')
+    assert.equal(activeAfter, activeBefore)
+    const beforeReject = readTaskJson(root, seed.taskRelPath)
+    await assert.rejects(
+      () => def.execute({ updates: [{ taskPath: seed.taskRelPath, stage: 'archived' }] }, exec),
+      /updates\[0\]:.*unknown field/,
+    )
+    assert.deepEqual(readTaskJson(root, seed.taskRelPath), beforeReject)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

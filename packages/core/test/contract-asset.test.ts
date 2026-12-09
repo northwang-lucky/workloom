@@ -981,6 +981,35 @@ test('README 中英文：旧 semi 人工 PRD 句式缺席，三档自治度与�
   assert.ok(en.includes('new tasks default to `semi`'), '英文 README 缺 new tasks default to semi 句式')
 })
 
+test('README 中英文：批量修改的六字段、生命周期限制、归档只读与失败零写入', () => {
+  const zh = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8')
+  const en = readFileSync(new URL('../../../README.en.md', import.meta.url), 'utf8')
+  assert.ok(zh.includes('### 任务资料维护'), '中文 README 缺任务资料维护小节')
+  assert.ok(en.includes('### Task metadata maintenance'), '英文 README 缺 Task metadata maintenance 小节')
+  const zhSection = zh.slice(zh.indexOf('### 任务资料维护'))
+  const enSection = en.slice(en.indexOf('### Task metadata maintenance'))
+  for (const field of ['title', 'description', 'priority', 'assignee', 'notes', 'scope']) {
+    assert.ok(zhSection.includes(field), `中文 README 缺字段 ${field}`)
+    assert.ok(enSection.includes(field), `英文 README 缺字段 ${field}`)
+  }
+  assert.ok(zhSection.includes('workloom_task_batch_update'), '中文 README 缺工具名')
+  assert.ok(enSection.includes('workloom_task_batch_update'), '英文 README 缺工具名')
+  assert.ok(zhSection.includes('状态、阶段、自治度和模式'), '中文 README 缺生命周期字段限制')
+  assert.ok(enSection.includes('lifecycle fields'), '英文 README 缺生命周期字段限制')
+  assert.ok(zhSection.includes('归档区只读'), '中文 README 缺归档只读边界')
+  assert.ok(enSection.includes('read-only'), '英文 README 缺归档只读边界')
+  assert.ok(zhSection.includes('任一项失败就整批不写入'), '中文 README 缺失败零写入')
+  assert.ok(enSection.includes('writes nothing'), '英文 README 缺失败零写入')
+  assert.ok(zhSection.includes('只改任务记录'), '中文 README 缺 title 只改任务记录')
+  assert.ok(enSection.includes('task.json only'), '英文 README 缺 title 只改任务记录')
+  const changelog = readFileSync(new URL('../../../CHANGELOG.md', import.meta.url), 'utf8')
+  assert.match(
+    changelog,
+    /## \[Unreleased\][\s\S]*### Added[\s\S]*workloom_task_batch_update/,
+    'CHANGELOG 的 Unreleased/Added 缺批量修改工具',
+  )
+})
+
 test('契约 semi 设计顺序：1.1、planning 面包屑与 norms 逐字写明四段调用顺序', () => {
   const [err, contract] = parseContract(readFileSync(assetPath, 'utf8'))
   assert.equal(err, null)

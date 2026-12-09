@@ -24,10 +24,11 @@ export const COMMAND_DESCRIPTIONS = {
     'Run a structured workflow health check (results are handed to the model as JSON)',
 } as const
 
-/** 十六个工具名（十三个任务工具 + executor + 步骤详情 + 设计工具，模型可见）。 */
+/** 十七个工具名（十四个任务工具 + executor + 步骤详情 + 设计工具，模型可见）。 */
 export const TOOL_NAMES = {
   taskCreate: 'workloom_task_create',
   taskBatchCreate: 'workloom_task_batch_create',
+  taskBatchUpdate: 'workloom_task_batch_update',
   taskStart: 'workloom_task_start',
   taskCheck: 'workloom_task_check',
   taskComplete: 'workloom_task_complete',
@@ -49,6 +50,8 @@ export const TOOL_DESCRIPTIONS = {
   taskCreate: 'Create a new workloom task in planning state (with prd.md skeleton and jsonl seeds)',
   taskBatchCreate:
     'Create multiple planning tasks in one call from a non-empty tasks array; each item uses the single-create fields and defaults. The entire batch is validated before any write: an invalid field, an unknown field, a duplicate slug or derived path, or a conflict with an existing task fails the whole batch with a tasks[index] error and writes nothing. Parent tasks must already exist before the call. Every item runs the same hooks and skeleton generation as a single create, and the session active task is never changed, not even when all items are top-level tasks',
+  taskBatchUpdate:
+    'Update metadata fields on multiple tasks in one call from a non-empty updates array; each item takes taskPath plus at least one of six allowed fields (title, description, priority, assignee, notes, scope). The entire batch is pre-validated before any write: an unknown field, an invalid value, a missing or duplicate path, or an archived task fails the whole batch with an updates[index] error and writes nothing. Only declared fields are written; lifecycle, relation, hooks and confirmation fields stay untouched. Tasks in the read-only archive area are never modified, and completed-not-archived tasks only allow metadata maintenance. The title changes task.json only and does not update the prd.md H1; the session active task is never changed',
   taskStart:
     'Move the active task (or the given taskPath) from planning to in_progress (gated on a filled prd.md, recorded PRD and PLAN content confirmations, and effective jsonl records; force bypasses and is recorded)',
   taskCheck:
@@ -86,6 +89,8 @@ export const TOOL_SNIPPETS = {
     'workloom_task_create(title, package, slug?, priority?, description?, parent?, mode?, autonomy?) — create a task',
   taskBatchCreate:
     'workloom_task_batch_create(tasks) — create several tasks after validating the whole batch; active task unchanged',
+  taskBatchUpdate:
+    'workloom_task_batch_update(updates) — update metadata on several tasks after validating the whole batch; archive read-only, prd.md H1 unchanged',
   taskStart: 'workloom_task_start(taskPath?, force?, reason?) — move the task to in_progress',
   taskCheck:
     'workloom_task_check(summary?, taskPath?, force?, reason?, coverageWaiver?) — record the 2.3 check pass',
@@ -129,6 +134,17 @@ export const PARAM_DESCRIPTIONS = {
    */
   tasks:
     'Non-empty array of task creation objects; each item takes the same fields as workloom_task_create (title, package, slug?, priority?, description?, parent?, mode?, autonomy?). The entire array is validated before any write: parent tasks must already exist, and the session active task is never changed',
+  /**
+   * batch_update 的 updates 数组参数（每项 taskPath 加至少一个资料字段；整批预校验后才写入）。
+   */
+  updates:
+    'Non-empty array of update objects; each item requires taskPath and carries at least one of six allowed metadata fields (title, description, priority, assignee, notes, scope). The entire array is pre-validated before any write: an unknown field, an invalid value, a missing or duplicate path, or an archived task fails the whole batch with an updates[index] error and writes nothing. The session active task is never changed',
+  /** batch_update 的 assignee 参数（字符串资料字段，非生命周期字段）。 */
+  assignee: 'Optional assignee string to write into task.json (metadata only)',
+  /** batch_update 的 notes 参数（字符串资料字段，非生命周期字段）。 */
+  notes: 'Optional notes string to write into task.json (metadata only)',
+  /** batch_update 的 scope 参数（字符串资料字段，非生命周期字段）。 */
+  scope: 'Optional scope string to write into task.json (metadata only)',
   /** create 工具的 package 参数（必填归属，与 worktree 开关无关）。 */
   package:
     'Required package key from the "packages" map in .workloom/config.json (the package this task belongs to)',

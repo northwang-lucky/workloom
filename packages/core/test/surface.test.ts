@@ -64,6 +64,27 @@ test('workloom_design 登记在 TOOL_NAMES/描述/snippet/参数描述（不进 
   }
 })
 
+test('workloom_task_batch_update 登记在 TOOL_NAMES/描述/snippet/参数描述', () => {
+  assert.equal(TOOL_NAMES.taskBatchUpdate, 'workloom_task_batch_update')
+  assert.match(TOOL_DESCRIPTIONS.taskBatchUpdate, /six allowed fields/)
+  assert.match(TOOL_DESCRIPTIONS.taskBatchUpdate, /pre-validated/i)
+  assert.match(TOOL_DESCRIPTIONS.taskBatchUpdate, /prd\.md H1/)
+  assert.match(TOOL_DESCRIPTIONS.taskBatchUpdate, /read-only/i)
+  assert.match(TOOL_SNIPPETS.taskBatchUpdate, /workloom_task_batch_update\(updates\)/)
+  for (const key of [
+    'updates',
+    'taskPathRequired',
+    'title',
+    'description',
+    'priority',
+    'assignee',
+    'notes',
+    'scope',
+  ] as const) {
+    assert.ok(PARAM_DESCRIPTIONS[key] !== '', `${key} description must be registered`)
+  }
+})
+
 test('buildErrorRelayText 含命令名与原始错误消息，并要求按用户语言转述', () => {
   const text = buildErrorRelayText(COMMAND_NAMES.doctor, 'workloom command: no active task')
   assert.ok(text.includes(COMMAND_NAMES.doctor), 'relay text must name the command')

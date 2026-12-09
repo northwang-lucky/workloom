@@ -6,6 +6,7 @@
 
 ### Added
 
+- 新增 `workloom_task_batch_update` 批量资料维护工具：仅开放 title、description、priority、assignee、notes、scope 六个资料字段，生命周期、关系、hooks 与确认字段禁止写入；整批预校验后才写入，任一项失败整批零写入并返回带 `updates[index]` 的错误；归档区只读，title 只改任务记录、不同步 prd.md 的 H1。
 - 新增 `workloom_task_batch_create` 批量创建工具：用一组单任务参数一次创建多个 planning 任务；写入前校验整批，任一项非法都整批零写入并返回带 `tasks[index]` 的错误；`parent` 必须已存在，成功后保持当前活跃任务不变。
 - 新增 `task.json.designConfirmation` 设计确认凭据，记录人工确认设计稿的时间、摘要、来源、自治度快照与设计版本；历史任务缺字段时读作 null，不迁移、不从旧 PRD 凭据反推。
 - `workloom_task_align` 新增 `target=design`（review/confirm）：semi 设计任务先人工确认设计稿，再单独调用 `target=prd` 自动记录 PRD。

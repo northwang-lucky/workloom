@@ -19,10 +19,11 @@ export declare const COMMAND_DESCRIPTIONS: {
     readonly init: "Initialize the .workloom skeleton (idempotent; missing pieces are filled, existing content is never overwritten)";
     readonly doctor: "Run a structured workflow health check (results are handed to the model as JSON)";
 };
-/** 十六个工具名（十三个任务工具 + executor + 步骤详情 + 设计工具，模型可见）。 */
+/** 十七个工具名（十四个任务工具 + executor + 步骤详情 + 设计工具，模型可见）。 */
 export declare const TOOL_NAMES: {
     readonly taskCreate: "workloom_task_create";
     readonly taskBatchCreate: "workloom_task_batch_create";
+    readonly taskBatchUpdate: "workloom_task_batch_update";
     readonly taskStart: "workloom_task_start";
     readonly taskCheck: "workloom_task_check";
     readonly taskComplete: "workloom_task_complete";
@@ -42,6 +43,7 @@ export declare const TOOL_NAMES: {
 export declare const TOOL_DESCRIPTIONS: {
     readonly taskCreate: "Create a new workloom task in planning state (with prd.md skeleton and jsonl seeds)";
     readonly taskBatchCreate: "Create multiple planning tasks in one call from a non-empty tasks array; each item uses the single-create fields and defaults. The entire batch is validated before any write: an invalid field, an unknown field, a duplicate slug or derived path, or a conflict with an existing task fails the whole batch with a tasks[index] error and writes nothing. Parent tasks must already exist before the call. Every item runs the same hooks and skeleton generation as a single create, and the session active task is never changed, not even when all items are top-level tasks";
+    readonly taskBatchUpdate: "Update metadata fields on multiple tasks in one call from a non-empty updates array; each item takes taskPath plus at least one of six allowed fields (title, description, priority, assignee, notes, scope). The entire batch is pre-validated before any write: an unknown field, an invalid value, a missing or duplicate path, or an archived task fails the whole batch with an updates[index] error and writes nothing. Only declared fields are written; lifecycle, relation, hooks and confirmation fields stay untouched. Tasks in the read-only archive area are never modified, and completed-not-archived tasks only allow metadata maintenance. The title changes task.json only and does not update the prd.md H1; the session active task is never changed";
     readonly taskStart: "Move the active task (or the given taskPath) from planning to in_progress (gated on a filled prd.md, recorded PRD and PLAN content confirmations, and effective jsonl records; force bypasses and is recorded)";
     readonly taskCheck: "Record the 2.3 check pass credential (summary) into task.json check (required before archiving; force bypasses and is recorded; the optional coverageWaiver records an approved below-threshold exemption with its reason, bound to the RESULT code fingerprint)";
     readonly taskComplete: "Mark the task completed without archiving (completed-not-archived: the task stays in place awaiting the parent cascade archive; force bypasses and is recorded)";
@@ -65,6 +67,7 @@ export declare const TOOL_DESCRIPTIONS: {
 export declare const TOOL_SNIPPETS: {
     readonly taskCreate: "workloom_task_create(title, package, slug?, priority?, description?, parent?, mode?, autonomy?) — create a task";
     readonly taskBatchCreate: "workloom_task_batch_create(tasks) — create several tasks after validating the whole batch; active task unchanged";
+    readonly taskBatchUpdate: "workloom_task_batch_update(updates) — update metadata on several tasks after validating the whole batch; archive read-only, prd.md H1 unchanged";
     readonly taskStart: "workloom_task_start(taskPath?, force?, reason?) — move the task to in_progress";
     readonly taskCheck: "workloom_task_check(summary?, taskPath?, force?, reason?, coverageWaiver?) — record the 2.3 check pass";
     readonly taskComplete: "workloom_task_complete(taskPath?, force?, reason?) — mark the task completed without archiving";
@@ -94,6 +97,16 @@ export declare const PARAM_DESCRIPTIONS: {
      * parent 必须已存在，活跃任务不变）。
      */
     readonly tasks: "Non-empty array of task creation objects; each item takes the same fields as workloom_task_create (title, package, slug?, priority?, description?, parent?, mode?, autonomy?). The entire array is validated before any write: parent tasks must already exist, and the session active task is never changed";
+    /**
+     * batch_update 的 updates 数组参数（每项 taskPath 加至少一个资料字段；整批预校验后才写入）。
+     */
+    readonly updates: "Non-empty array of update objects; each item requires taskPath and carries at least one of six allowed metadata fields (title, description, priority, assignee, notes, scope). The entire array is pre-validated before any write: an unknown field, an invalid value, a missing or duplicate path, or an archived task fails the whole batch with an updates[index] error and writes nothing. The session active task is never changed";
+    /** batch_update 的 assignee 参数（字符串资料字段，非生命周期字段）。 */
+    readonly assignee: "Optional assignee string to write into task.json (metadata only)";
+    /** batch_update 的 notes 参数（字符串资料字段，非生命周期字段）。 */
+    readonly notes: "Optional notes string to write into task.json (metadata only)";
+    /** batch_update 的 scope 参数（字符串资料字段，非生命周期字段）。 */
+    readonly scope: "Optional scope string to write into task.json (metadata only)";
     /** create 工具的 package 参数（必填归属，与 worktree 开关无关）。 */
     readonly package: "Required package key from the \"packages\" map in .workloom/config.json (the package this task belongs to)";
     /** create 工具的 slug 参数（目录名的 MM-DD 段由工具生成，调用方不得自带）。 */
