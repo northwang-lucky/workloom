@@ -21,6 +21,8 @@ export {
   writeTaskRecordToDir,
 } from './read-write.ts'
 export { createTask, formatYearMonth, slugify } from './create.ts'
+export { batchItemError, createTasks } from './create-batch.ts'
+export type { BatchCreateFailure, BatchCreateTasksResult } from './create-batch.ts'
 export {
   archiveRelPathOf,
   findArchivedTaskPath,

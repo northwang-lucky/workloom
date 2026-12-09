@@ -4,7 +4,10 @@
  * 设计意图：
  * - 承载 createTask 全链：slug 派生与校验、parent 归一与校验、记录组装、目录与
  *   五文件落盘（task.json/prd.md/三个 jsonl）、after_create hooks 与父子联动；
- * - 校验全部前置于任何写盘，失败即零部分状态；
+ * - 校验全部前置于任何写盘，失败即零部分状态；解析与写入拆成两段，单任务与
+ *   批量共用同一 prepare/write，规则同源；
+ * - 批量编排在同目录 create-batch.ts：固定一个 now、预留 slug/路径集合在首次
+ *   写盘前发现批内冲突，复用本文件 prepare/write；
  * - 会话指针绑定归编排层（executeCreateTask），存储层不消费 contextKey；
  * - 公开函数返回 [err, value] 命名元组，内部错误统一转换为 Error。
  */
@@ -358,33 +361,43 @@ function linkChildToParent(root: string, parentRelPath: string, childRelPath: st
 }
 
 /**
- * 创建任务：建目录、写 task.json/prd.md/两个 jsonl，执行 after_create hooks。
- * 会话指针绑定归编排层（executeCreateTask），存储层不消费 contextKey。
- * @param root 项目根（或根下任意目录）
- * @param params 创建参数
- * @returns [err, result]
+ * prepareTaskCreation 入参：now 与预留集合由批次统一持有，保证路径与时间戳同源，
+ * 且在首次写盘前就能发现批内 slug/路径冲突。
  */
-export async function createTask(
-  root: string,
-  params: CreateTaskParams,
-): Promise<[Error | null, CreateTaskResult | null]> {
-  try {
-    return [null, await createTaskInternal(root, params)]
-  } catch (error) {
-    return [toError(error), null]
-  }
+export interface PrepareTaskCreationParams {
+  params: CreateTaskParams
+  now: Date
+  reservedSlugs: Set<string>
+  reservedPaths: Set<string>
+}
+
+/** prepareTaskCreation 出参：已校验的创建计划，写入段只消费本对象。 */
+export interface PreparedTaskCreation {
+  recordParams: CreateTaskParams
+  slug: string
+  parentRelPath: string | null
+  taskRelPath: string
+  taskDir: string
+  task: TaskRecord
+  projectRoot: string
 }
 
 /**
- * 创建任务（内部实现，失败抛错由外层转元组）。
- * @param root 项目根
- * @param params 创建参数
- * @returns 创建结果
+ * 解析并校验单任务创建：slug 派生与形态、parent 归一与存在性、值域、活跃树唯一、
+ * 目录冲突、package 成员校验全部在此完成，组装好记录后交给 writePreparedTask 落盘。
+ * 校验全部前置于任何写盘，失败即零部分状态；单任务与批量共用本函数，规则同源。
+ * @param root 项目根（或根下任意目录）
+ * @param input 创建参数 + 统一 now + 批内预留集合
+ * @returns 已校验的创建计划
  */
-async function createTaskInternal(root: string, params: CreateTaskParams): Promise<CreateTaskResult> {
+export function prepareTaskCreation(
+  root: string,
+  input: PrepareTaskCreationParams,
+): PreparedTaskCreation {
+  const { params, now, reservedSlugs, reservedPaths } = input
   const projectRoot = requireProjectRoot(root)
   // 显式 slug 与标题派生 slug 共用同一校验入口；空值按来源分别报错（显式空串不再
-  // 误报成「标题无法派生」）。校验全部前置于任何写盘，失败即零部分状态。
+  // 误报成「标题无法派生」）。
   const hasExplicitSlug = params.slug !== undefined && params.slug !== null
   const slug = hasExplicitSlug ? String(params.slug) : slugify(params.title)
   if (slug.length === 0) {
@@ -398,8 +411,6 @@ async function createTaskInternal(root: string, params: CreateTaskParams): Promi
   // parent 归一先于路径计算：带 parent 的子任务落位嵌套目录 tasks/<father>/subtasks/<dir>。
   // 自引用（parent 与新任务路径一致）由校验 ② 拦截，故校验先于 existsSync 目录冲突检查。
   const parentRelPath = normalizeParentRelPath(params.parent)
-  // 单次取 now：目录前缀与 createdAt 时间戳共用同一时刻，避免跨日/跨月不一致。
-  const now = new Date()
   const dirName = `${formatMonthDay(now)}-${slug}`
   // 带 parent 落位父任务目录内的 subtasks 层：tasks/<father>/subtasks/<MM-DD-slug>；
   // 无 parent 落顶层 tasks/<MM-DD-slug>。
@@ -408,6 +419,14 @@ async function createTaskInternal(root: string, params: CreateTaskParams): Promi
       ? join(parentRelPath, DIR_NAMES.subtasks, dirName)
       : join(DIR_NAMES.tasks, dirName)
   const taskDir = insideWorkloom(projectRoot, taskRelPath)
+  // 批内冲突：两项在磁盘上都还不存在，常规唯一/冲突检查查不出，必须在预留集合上判定。
+  // 派生 slug 撞显式 slug 同样落到相同 slug，这里一并覆盖。
+  if (reservedSlugs.has(slug)) {
+    throw new Error(`${ERR_PREFIX}: duplicate slug in batch: ${slug}`)
+  }
+  if (reservedPaths.has(taskRelPath)) {
+    throw new Error(`${ERR_PREFIX}: duplicate task path in batch: ${taskRelPath}`)
+  }
   assertPriority(params.priority)
   assertTaskMode(params.mode)
   assertAutonomy(params.autonomy)
@@ -447,6 +466,22 @@ async function createTaskInternal(root: string, params: CreateTaskParams): Promi
     config,
     now: now.toISOString(),
   })
+  // 预留登记仅在全部校验通过后执行；任一失败整批终止，失败项不污染已完成计划。
+  reservedSlugs.add(slug)
+  reservedPaths.add(taskRelPath)
+  return { recordParams, slug, parentRelPath, taskRelPath, taskDir, task, projectRoot }
+}
+
+/**
+ * 写入已校验计划：建目录、写五文件、父 children 联动、执行 after_create hooks。
+ * 会话指针绑定归编排层，存储层不消费 contextKey。
+ * @param prepared 已校验的创建计划
+ * @returns 创建结果
+ */
+export async function writePreparedTask(
+  prepared: PreparedTaskCreation,
+): Promise<CreateTaskResult> {
+  const { projectRoot, taskDir, task, taskRelPath, parentRelPath } = prepared
   mkdirSync(taskDir, { recursive: true })
   writeTaskRecordToDir(taskDir, task)
   writeFileSync(join(taskDir, FILE_NAMES.prd), buildPrdContent(task.title))
@@ -464,6 +499,29 @@ async function createTaskInternal(root: string, params: CreateTaskParams): Promi
   )
   logWarnings(warnings)
   return { taskRelPath, task }
+}
+
+/**
+ * 创建任务：单次取 now，走与批量共用的 prepare/write 链。
+ * @param root 项目根（或根下任意目录）
+ * @param params 创建参数
+ * @returns [err, result]
+ */
+export async function createTask(
+  root: string,
+  params: CreateTaskParams,
+): Promise<[Error | null, CreateTaskResult | null]> {
+  try {
+    const prepared = prepareTaskCreation(root, {
+      params,
+      now: new Date(),
+      reservedSlugs: new Set<string>(),
+      reservedPaths: new Set<string>(),
+    })
+    return [null, await writePreparedTask(prepared)]
+  } catch (error) {
+    return [toError(error), null]
+  }
 }
 
 /**

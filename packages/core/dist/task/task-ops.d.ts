@@ -17,7 +17,7 @@
  *   测试钉住字面量）；工具编排错误消息使用 surface.ERR_PREFIX.taskTool 前缀。
  */
 import type { AutonomyValue, TaskView } from './state/index.ts';
-import type { TaskRecord, TaskSummary } from './storage/index.ts';
+import type { CreateTaskParams, TaskRecord, TaskSummary } from './storage/index.ts';
 import type { CleanupTaskWorktreeResult } from '../workspace/worktree.d.ts';
 /**
  * 校验工具 cwd：空串直接抛错（消息含前缀，与下沉前 adapter 文案逐字一致）。
@@ -79,6 +79,13 @@ export interface ExecuteCreateTaskResult {
  * @returns [err, result]：err 为任一失败（消息含前缀）
  */
 export declare function executeCreateTask(cwd: string, contextKey: string, params: ExecuteCreateTaskParams): Promise<[Error | null, ExecuteCreateTaskResult | null]>;
+/**
+ * 归一单任务创建参数（create 与 batch-create 共用同一入口）：package 恒必填，
+ * mode/autonomy 缺省与三值校验、空串可选参数不下传都在此完成，成员校验留给存储层。
+ * @param params 工具入参
+ * @returns 归一后的存储层创建参数
+ */
+export declare function normalizeCreateTaskParams(params: ExecuteCreateTaskParams): CreateTaskParams;
 /** workloom_task_autonomy 工具编排入参（taskPath 缺省取活跃任务）。 */
 export interface ExecuteSetAutonomyParams {
     taskPath?: string;

@@ -13,5 +13,7 @@
 export { DIR_NAMES, FILE_NAMES, PLAN_REVIEW_PURPOSE, TaskPriority, TaskStatus } from './records.ts';
 export { readTaskFileOrNull, readTaskRecord, requireProjectRoot, requireTaskRecord, writeTaskRecord, writeTaskRecordToDir, } from './read-write.ts';
 export { createTask, formatYearMonth, slugify } from './create.ts';
+export { batchItemError, createTasks } from './create-batch.ts';
+export type { BatchCreateFailure, BatchCreateTasksResult } from './create-batch.ts';
 export { archiveRelPathOf, findArchivedTaskPath, listTasks, logWarnings, moveTaskToArchive, runTaskHooks, } from './list-archive.ts';
 export type { AutonomySwitchRecord, CreateTaskParams, CreateTaskResult, DispatchModelSource, DispatchPurpose, DispatchRecord, DispatchStatus, GateOverride, GateValue, ListTasksParams, TaskAlignmentRecord, TaskCheckRecord, TaskDesignConfirmationRecord, TaskHooks, TaskPlanConfirmationRecord, TaskPriorityKey, TaskPriorityValue, TaskRecord, TaskRecordWithPath, TaskStatusKey, TaskStatusValue, TaskSummary, } from './records.ts';

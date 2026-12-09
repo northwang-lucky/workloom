@@ -56,6 +56,8 @@ export { executeInitCommand } from "./workspace/command-ops.js";
 // 任务文档复核服务（align review/confirm 与 case review-only 同一编排模块）。
 export { executeAlignTask, executePlanReviewMark, executeTaskCase } from "./task/doc-review.js";
 export { requireWorkloomCwd, resolveTaskRelPath, executeCreateTask, executeStartTask, executeCheckTask, executeCompleteTask, executeMergeTask, executeFinishTask, executeArchiveTask, executeListTasks, executeSetAutonomy, setAutonomy, } from "./task/task-ops.js";
+// 批量创建编排（整批预校验、固定 now、活跃任务不变）。
+export { executeBatchCreateTasks } from "./task/batch-create.js";
 export { lookupWorkflowStep } from "./injection/step-lookup.js";
 export { runDoctor, buildDoctorRelayText } from "./workspace/doctor.js";
 export { ensureSpecTemplates } from "./workspace/spec-templates.js";

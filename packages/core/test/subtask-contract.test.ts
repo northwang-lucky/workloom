@@ -69,3 +69,15 @@ test('契约原文含 3.1 归档约束（主任务归档前确认子任务已归
     '契约原文必须出现缺则说明理由并留痕',
   )
 })
+
+test('契约原文 1.4 拆分后可选逐个或批量创建，且保留 parent 与完整生命周期', () => {
+  const raw = readRawWorkflow()
+  assert.match(raw, /only after the user confirms the split/i, '必须在用户确认拆分后才创建')
+  assert.match(
+    raw,
+    /`workloom_task_create` or all at once with `workloom_task_batch_create`/,
+    '必须同时登记逐个与批量两种创建方式',
+  )
+  assert.match(raw, /Every subtask runs the full lifecycle/, '子任务仍须走完整流程')
+  assert.match(raw, /`parent` set to the main task/, '子任务仍须挂在主任务下')
+})

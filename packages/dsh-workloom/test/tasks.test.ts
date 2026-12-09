@@ -5,11 +5,20 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { createTask, PARAM_DESCRIPTIONS } from '@workloom-ai/core'
+import {
+  AUTONOMY,
+  createTask,
+  MODES,
+  PARAM_DESCRIPTIONS,
+  resolveActiveTask,
+  setActiveTask,
+  TOOL_DESCRIPTIONS,
+  TOOL_NAMES,
+} from '@workloom-ai/core'
 import { registerTaskTools } from '../src/tooling/tasks.ts'
 
 // 测试隔离：core 三层配置的全局层读 $HOME/.workloom/config（调用链无 homeDir
@@ -371,4 +380,161 @@ test('complete 工具注册存在：name/description 引 surface 常量，taskPa
   assert.equal(props.reason.type, 'string')
   assert.deepEqual(def.parameters.required, [])
   assert.equal(def.parameters.additionalProperties, false)
+})
+
+/** 注册任务工具并返回批量创建工具定义（追加在现有工具之后）。 */
+function setupBatchTool() {
+  const { ctx, registered } = makeCtx()
+  registerTaskTools(ctx)
+  assert.equal(registered[0].name, 'workloom_task_create', 'create 必须仍是首个注册工具')
+  const def = registered.find((entry) => entry.name === TOOL_NAMES.taskBatchCreate)
+  assert.ok(def, 'batch create tool must be registered')
+  assert.equal(registered[registered.length - 1].name, TOOL_NAMES.taskBatchCreate)
+  return def
+}
+
+/** 创建带 packages 的临时项目根。 */
+function makeRepoRoot(config = { packages: { repo: { path: '.' } } }) {
+  const root = mkdtempSync(join(tmpdir(), 'workloom-dsh-batch-'))
+  mkdirSync(join(root, '.workloom'))
+  writeFileSync(join(root, '.workloom', 'config.json'), JSON.stringify(config))
+  return root
+}
+
+test('batch_create 工具注册在现有任务之后，schema 完整复刻数组与八字段', () => {
+  const def = setupBatchTool()
+  assert.equal(def.name, 'workloom_task_batch_create')
+  assert.equal(def.description, TOOL_DESCRIPTIONS.taskBatchCreate)
+  assert.match(def.description, /validated before any write/)
+  assert.match(def.description, /active task is never changed/)
+  assert.equal(def.parameters.type, 'object')
+  assert.deepEqual(def.parameters.required, ['tasks'])
+  assert.equal(def.parameters.additionalProperties, false)
+  const tasks = def.parameters.properties.tasks
+  assert.equal(tasks.type, 'array')
+  assert.equal(tasks.description, PARAM_DESCRIPTIONS.tasks)
+  assert.ok(!('minItems' in tasks), '宿主 schema 子集不支持 minItems')
+  assert.equal(tasks.items.type, 'object')
+  assert.deepEqual(Object.keys(tasks.items.properties).sort(), [
+    'autonomy', 'description', 'mode', 'package', 'parent', 'priority', 'slug', 'title',
+  ])
+  assert.deepEqual(tasks.items.required, ['title', 'package'])
+  assert.equal(tasks.items.additionalProperties, false)
+  assert.equal(tasks.items.properties.title.description, PARAM_DESCRIPTIONS.title)
+  assert.equal(tasks.items.properties.package.description, PARAM_DESCRIPTIONS.package)
+  assert.deepEqual(tasks.items.properties.mode.enum, [MODES.LIGHT, MODES.STANDARD, MODES.PARENT])
+  assert.deepEqual(tasks.items.properties.autonomy.enum, [AUTONOMY.MANUAL, AUTONOMY.SEMI, AUTONOMY.AUTO])
+})
+
+test('batch_create 工具创建两个顶层任务，活跃任务不变且附下一步指引', async () => {
+  const root = makeRepoRoot()
+  try {
+    const [, seed] = await createTask(root, { title: 'Keeper', package: 'repo' })
+    setActiveTask(root, 'dsh_batch_test', seed.taskRelPath)
+    const def = setupBatchTool()
+    const exec = { agent: makeAgent(root), signal: new AbortController().signal }
+    const result = await def.execute(
+      {
+        tasks: [
+          { title: 'Plugin Batch One', package: 'repo' },
+          { title: 'Plugin Batch Two', package: 'repo', mode: 'light' },
+        ],
+      },
+      exec,
+    )
+    assert.equal(result.results.length, 2)
+    assert.deepEqual(result.failures, [])
+    assert.match(result.results[0].taskRelPath, /plugin-batch-one/)
+    assert.match(result.results[1].taskRelPath, /plugin-batch-two/)
+    assert.ok(result.results[0].nextStepNote)
+    assert.notEqual(result.results[0].nextStepNote, result.results[1].nextStepNote)
+    const [ptrErr, active] = resolveActiveTask(root, 'dsh_batch_test')
+    assert.equal(ptrErr, null)
+    assert.equal(active, seed.taskRelPath)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('batch_create 工具预校验失败抛带 tasks[index] 的错误且零写入', async () => {
+  const root = makeRepoRoot()
+  try {
+    const def = setupBatchTool()
+    const exec = { agent: makeAgent(root), signal: new AbortController().signal }
+    await assert.rejects(
+      () =>
+        def.execute(
+          { tasks: [{ title: 'Good', package: 'repo' }, { title: 'Bad', package: 'unknown' }] },
+          exec,
+        ),
+      /tasks\[1\]:/,
+    )
+    assert.equal(existsSync(join(root, '.workloom', 'tasks')), false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('batch_create 工具每项执行 after_create hooks', async () => {
+  const root = makeRepoRoot({
+    packages: { repo: { path: '.' } },
+    hooks: { after_create: ['echo batch-hook >> hook.txt'] },
+  })
+  try {
+    const def = setupBatchTool()
+    const exec = { agent: makeAgent(root), signal: new AbortController().signal }
+    await def.execute(
+      {
+        tasks: [
+          { title: 'Hook One', package: 'repo' },
+          { title: 'Hook Two', package: 'repo' },
+        ],
+      },
+      exec,
+    )
+    const log = readFileSync(join(root, 'hook.txt'), 'utf8')
+    assert.equal(log.trim().split('\n').length, 2)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('batch_create 工具部分失败回执保留已完成项与失败项索引', async () => {
+  const root = makeRepoRoot()
+  try {
+    const [, parent] = await createTask(root, { title: 'Runtime Parent', package: 'repo' })
+    // 让子任务落位祖先成为普通文件：预校验查不到，写盘阶段 mkdirSync 才失败。
+    writeFileSync(join(root, '.workloom', parent.taskRelPath, 'subtasks'), 'not a directory\n')
+    const def = setupBatchTool()
+    const exec = { agent: makeAgent(root), signal: new AbortController().signal }
+    const result = await def.execute(
+      {
+        tasks: [
+          { title: 'Done First', package: 'repo' },
+          { title: 'Fails Child', package: 'repo', parent: parent.taskRelPath },
+        ],
+      },
+      exec,
+    )
+    assert.equal(result.results.length, 1)
+    assert.deepEqual(result.failures.map((f) => f.index), [1])
+    assert.ok(result.failures[0].message.length > 0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('batch_create 工具不吞额外字段：core 拒绝并返回 tasks[index] 错误', async () => {
+  const root = makeRepoRoot()
+  try {
+    const def = setupBatchTool()
+    const exec = { agent: makeAgent(root), signal: new AbortController().signal }
+    await assert.rejects(
+      () => def.execute({ tasks: [{ title: 'Good', package: 'repo', surprise: 1 }] }, exec),
+      /tasks\[0\]:.*unknown field/,
+    )
+    assert.equal(existsSync(join(root, '.workloom', 'tasks')), false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

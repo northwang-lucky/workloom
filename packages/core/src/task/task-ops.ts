@@ -71,6 +71,7 @@ import { ERR_PREFIX, TASK_ARCHIVE_NOTE, TASK_CREATE_LIGHT_NOTE, TASK_CREATE_NOTE
 
 import type { AutonomyValue, TaskModeValue, TaskView } from './state/index.ts'
 import type {
+  CreateTaskParams,
   GateValue,
   TaskPriorityValue,
   TaskRecord,
@@ -195,20 +196,14 @@ export async function executeCreateTask(
 }
 
 /**
- * create 编排实现（内部）：任一失败抛错，由外层转元组。
- * @param cwd 会话工作目录
- * @param contextKey 会话标识
- * @param params 工具参数
- * @returns 创建结果
+ * 归一单任务创建参数（create 与 batch-create 共用同一入口）：package 恒必填，
+ * mode/autonomy 缺省与三值校验、空串可选参数不下传都在此完成，成员校验留给存储层。
+ * @param params 工具入参
+ * @returns 归一后的存储层创建参数
  */
-async function executeCreateInternal(
-  cwd: string,
-  contextKey: string,
-  params: ExecuteCreateTaskParams,
-): Promise<ExecuteCreateTaskResult> {
-  requireWorkloomCwd(cwd)
-  // package 恒必填（与 worktree 开关无关）：非空字符串校验在 execute
-  // 层（调用方为 adapter 薄投影，schema required 之外的兜底）；成员校验在 core。
+export function normalizeCreateTaskParams(params: ExecuteCreateTaskParams): CreateTaskParams {
+  // package 恒必填（与 worktree 开关无关）：非空字符串校验在编排层
+  // （调用方为 adapter 薄投影，schema required 之外的兜底）；成员校验在 core。
   if (typeof params.package !== 'string' || params.package.trim() === '') {
     throw new Error(
       `${ERR_PREFIX.taskTool}: package is required (pass a declared "packages" key from .workloom/config.json; ` +
@@ -217,7 +212,7 @@ async function executeCreateInternal(
   }
   const mode = resolveCreateMode(params.mode)
   const autonomy = resolveCreateAutonomy(params.autonomy)
-  const [err, result] = await createTask(cwd, {
+  return {
     title: params.title,
     package: params.package,
     mode,
@@ -230,7 +225,24 @@ async function executeCreateInternal(
       ? { description: params.description }
       : {}),
     ...(typeof params.parent === 'string' && params.parent !== '' ? { parent: params.parent } : {}),
-  })
+  }
+}
+
+/**
+ * create 编排实现（内部）：任一失败抛错，由外层转元组。
+ * @param cwd 会话工作目录
+ * @param contextKey 会话标识
+ * @param params 工具参数
+ * @returns 创建结果
+ */
+async function executeCreateInternal(
+  cwd: string,
+  contextKey: string,
+  params: ExecuteCreateTaskParams,
+): Promise<ExecuteCreateTaskResult> {
+  requireWorkloomCwd(cwd)
+  const normalized = normalizeCreateTaskParams(params)
+  const [err, result] = await createTask(cwd, normalized)
   if (err || result === null) {
     throw err ?? new Error(`${ERR_PREFIX.taskTool}: create returned no result`)
   }
@@ -248,7 +260,7 @@ async function executeCreateInternal(
   // 附下一步行动指引：light 任务走轻量轨（免对齐/免 jsonl），其余引导 Phase 1.1。
   return {
     ...result,
-    nextStepNote: mode === MODES.LIGHT ? TASK_CREATE_LIGHT_NOTE : TASK_CREATE_NOTE,
+    nextStepNote: normalized.mode === MODES.LIGHT ? TASK_CREATE_LIGHT_NOTE : TASK_CREATE_NOTE,
   }
 }
 

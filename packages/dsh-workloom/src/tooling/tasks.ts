@@ -3,9 +3,9 @@
  * 暴露为模型可调工具；参数一律标准 JSON Schema（宿主原样转发 API）。
  *
  * 设计意图：
- * - 十一个工具的编排（cwd 校验、taskPath 解析、core 调用、兜底报错）已下沉
+ * - 十三个工具的编排（cwd 校验、taskPath 解析、core 调用、兜底报错）已下沉
  *   core task-ops，本文件只做宿主投影：从执行上下文提取 cwd/agentId 组装
- *   contextKey，把工具返回投影为 plain object；
+ *   contextKey，把工具返回投影为 plain object；批量工具只投影参数数组与结果；
  * - 工具名/描述/参数描述/错误前缀改引 core surface 常量，与 core 逐字一致。
  */
 
@@ -22,6 +22,7 @@ import {
   executeCompleteTask,
   executeMergeTask,
   executeCreateTask,
+  executeBatchCreateTasks,
   executeFinishTask,
   executeListTasks,
   executePlanReviewMark,
@@ -39,8 +40,8 @@ import {
 import { CONTEXT_KEY_PREFIX } from '../constants.ts'
 
 /**
- * 注册十一个任务管理工具（create/start/check/complete/align/case/planreview/
- * finish/archive/list/autonomy）。
+ * 注册十三个任务管理工具（create/start/check/complete/merge/align/case/
+ * planreview/finish/archive/list/autonomy/batch_create）；批量注册追加在现有工具之后。
  * @param ctx 插件作用域上下文
  */
 export function registerTaskTools(ctx: Context): void {
@@ -283,6 +284,50 @@ export function registerTaskTools(ctx: Context): void {
     isConcurrencySafe: () => true,
     execute: (args, exec) => listTasksTool(args, exec),
   })
+
+  // 批量创建追加在现有工具之后：保持 registered[0]=create 的既有消费者不变。
+  tools.register({
+    name: TOOL_NAMES.taskBatchCreate,
+    description: TOOL_DESCRIPTIONS.taskBatchCreate,
+    parameters: {
+      type: 'object',
+      properties: {
+        tasks: {
+          type: 'array',
+          description: PARAM_DESCRIPTIONS.tasks,
+          // 宿主 schema 子集不含 minItems：非空与项类型由 core 显式校验并报 tasks[index]。
+          items: {
+            type: 'object',
+            properties: {
+              title: { type: 'string', description: PARAM_DESCRIPTIONS.title },
+              package: { type: 'string', description: PARAM_DESCRIPTIONS.package },
+              slug: { type: 'string', description: PARAM_DESCRIPTIONS.slug },
+              priority: { type: 'string', description: PARAM_DESCRIPTIONS.priority },
+              description: { type: 'string', description: PARAM_DESCRIPTIONS.description },
+              parent: { type: 'string', description: PARAM_DESCRIPTIONS.parent },
+              mode: {
+                type: 'string',
+                enum: [MODES.LIGHT, MODES.STANDARD, MODES.PARENT],
+                description: PARAM_DESCRIPTIONS.mode,
+              },
+              autonomy: {
+                type: 'string',
+                enum: [AUTONOMY.MANUAL, AUTONOMY.SEMI, AUTONOMY.AUTO],
+                description: PARAM_DESCRIPTIONS.autonomy,
+              },
+            },
+            required: ['title', 'package'],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ['tasks'],
+      additionalProperties: false,
+    },
+    output: { schema: { type: 'object', additionalProperties: true }, render: renderTask },
+    isConcurrencySafe: () => true,
+    execute: (args, exec) => batchCreateTaskTool(args, exec),
+  })
 }
 
 /** 从执行上下文解析会话 cwd（空串抛错，消息前缀来自 core）。 */
@@ -342,6 +387,43 @@ async function createTaskTool(args: unknown, exec: ToolRunContext): Promise<unkn
     taskRelPath: result.taskRelPath,
     task: result.task,
     nextStepNote: result.nextStepNote,
+  }
+}
+
+/**
+ * 批量创建工具：逐项投影字段（额外字段原样交给 core 拒绝，不静默吞掉），
+ * 整批预校验与写入交给 core；不组装 contextKey，活跃任务不变。
+ */
+async function batchCreateTaskTool(args: unknown, exec: ToolRunContext): Promise<unknown> {
+  const typed = args as Record<string, unknown>
+  const cwd = cwdOf(exec)
+  const raw = Array.isArray(typed.tasks) ? typed.tasks : []
+  const tasks = raw.map((entry) => {
+    if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) return entry
+    const item = entry as Record<string, unknown>
+    return {
+      ...item,
+      title: String(item.title ?? ''),
+      package: stringOf(item, 'package') ?? '',
+      slug: typeof item.slug === 'string' ? item.slug : undefined,
+      priority: typeof item.priority === 'string' ? item.priority : undefined,
+      description: typeof item.description === 'string' ? item.description : undefined,
+      parent: stringOf(item, 'parent'),
+      mode: stringOf(item, 'mode'),
+      autonomy: stringOf(item, 'autonomy'),
+    }
+  })
+  const [err, result] = await executeBatchCreateTasks(cwd, { tasks })
+  if (err !== null || result === null) {
+    throw err ?? new Error(`${ERR_PREFIX.taskTool}: batch create returned no result`)
+  }
+  return {
+    results: result.results.map((item) => ({
+      taskRelPath: item.taskRelPath,
+      task: item.task,
+      nextStepNote: item.nextStepNote,
+    })),
+    failures: result.failures,
   }
 }
 

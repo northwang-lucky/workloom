@@ -309,6 +309,9 @@ export {
   setAutonomy,
 } from './task/task-ops.ts'
 
+// 批量创建编排（整批预校验、固定 now、活跃任务不变）。
+export { executeBatchCreateTasks } from './task/batch-create.ts'
+
 export { lookupWorkflowStep } from './injection/step-lookup.ts'
 
 export { runDoctor, buildDoctorRelayText } from './workspace/doctor.ts'
@@ -479,6 +482,12 @@ export type {
   ExecuteSetAutonomyParams,
   ExecuteSetAutonomyResult,
 } from './task/task-ops.ts'
+
+export type {
+  ExecuteBatchCreateTasksParams,
+  ExecuteBatchCreateTasksResult,
+  ExecuteBatchCreateTaskResult,
+} from './task/batch-create.ts'
 
 
 // 设计能力（design 子包）：值导出与类型导出分组，runtime 无关核心内的本地 SDK facade。

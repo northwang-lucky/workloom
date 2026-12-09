@@ -275,7 +275,7 @@ For design tasks the PRD, PLAN and design credentials all carry the current mani
 
 ### Task splitting
 
-When a task holds three or more independently deliverable pieces, the main session recommends splitting it. It always asks you before splitting. Each subtask runs the full lifecycle, and the container task does the final acceptance and archiving.
+When a task holds three or more independently deliverable pieces, the main session recommends splitting it. It always asks you before splitting. Only after you confirm the split, choose to create the subtasks one by one with `workloom_task_create` or all at once with `workloom_task_batch_create`; each subtask hangs under the main task and runs the full lifecycle. The batch tool validates the whole array before any write: any invalid item fails the entire batch with a `tasks[index]` error and writes nothing, parent tasks must already exist, and the session active task stays unchanged even when every item is a top-level task. The container task does the final acceptance and archiving.
 
 ### Customizing workflow guidance
 

@@ -1332,3 +1332,28 @@ test('config-edit 资产 pin：SKILL.md、workflow Principles 指引句、spec �
   )
   assert.ok(migrate.includes('scripts/migrate-config.mjs'), 'migrate-to-sop 迁移脚本引用缺失')
 })
+
+test('契约 1.4 含批量创建入口与整批预校验、活跃任务不变约束', () => {
+  const [err, contract] = parseContract(readFileSync(assetPath, 'utf8'))
+  assert.equal(err, null)
+  const body = contract.steps.find((step) => step.id === '1.4').body
+  assert.match(body, /workloom_task_batch_create/, '1.4 必须登记批量创建入口')
+  assert.match(body, /tasks\[index\]/, '1.4 必须说明整批失败的带索引错误')
+  assert.match(body, /parent tasks must already exist/, '1.4 必须说明 parent 已存在约束')
+  assert.match(body, /active task is never changed/, '1.4 必须说明活跃任务不变')
+  assert.ok(
+    !body.includes('create the subtasks one by one with `workloom_task_create`, each with `parent`'),
+    '1.4 不得保留只允许逐个创建的旧结构',
+  )
+  const readmeZh = readFileSync(fileURLToPath(new URL('../../../README.md', import.meta.url)), 'utf8')
+  const readmeEn = readFileSync(fileURLToPath(new URL('../../../README.en.md', import.meta.url)), 'utf8')
+  assert.ok(
+    readmeZh.includes('一次用 `workloom_task_batch_create` 批量创建') && readmeZh.includes('创建过程不会改变当前活跃任务'),
+    '中文 README 必须直接说明批量创建与活跃任务保护',
+  )
+  assert.ok(
+    readmeEn.includes('all at once with `workloom_task_batch_create`') &&
+      readmeEn.includes('the session active task stays unchanged'),
+    '英文 README 必须直接说明批量创建与活跃任务保护',
+  )
+})

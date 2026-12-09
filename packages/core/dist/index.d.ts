@@ -51,6 +51,7 @@ export { executeInitCommand } from './workspace/command-ops.ts';
 export { executeAlignTask, executePlanReviewMark, executeTaskCase } from './task/doc-review.ts';
 export type { ExecutePlanReviewMarkParams, ExecutePlanReviewMarkResult, ExecuteTaskCaseParams, ExecuteTaskCaseResult, PlanReviewMarkPhase, } from './task/doc-review.ts';
 export { requireWorkloomCwd, resolveTaskRelPath, executeCreateTask, executeStartTask, executeCheckTask, executeCompleteTask, executeMergeTask, executeFinishTask, executeArchiveTask, executeListTasks, executeSetAutonomy, setAutonomy, } from './task/task-ops.ts';
+export { executeBatchCreateTasks } from './task/batch-create.ts';
 export { lookupWorkflowStep } from './injection/step-lookup.ts';
 export { runDoctor, buildDoctorRelayText } from './workspace/doctor.ts';
 export { ensureSpecTemplates } from './workspace/spec-templates.ts';
@@ -75,6 +76,7 @@ export type { LocalFragmentTarget, LocalFragment } from './injection/local-promp
 export type { SpecTemplatesParams, SpecTemplatesResult } from './workspace/spec-templates.ts';
 export type { DoctorIssue, DoctorReport, DoctorCheck, DoctorSummary, DoctorIssueCode, DoctorSeverity, } from './workspace/doctor.ts';
 export type { ExecuteCreateTaskParams, ExecuteCreateTaskResult, ExecuteSetAutonomyParams, ExecuteSetAutonomyResult, } from './task/task-ops.ts';
+export type { ExecuteBatchCreateTasksParams, ExecuteBatchCreateTasksResult, ExecuteBatchCreateTaskResult, } from './task/batch-create.ts';
 export { DESIGN_ACTIONS, DESIGN_ISSUE_CODES, DESIGN_KINDS, DESIGN_MODES, DESIGN_PATHS, DESIGN_PROVIDERS, DEFAULT_REQUIRED_SOURCE, designSnapshotDir, designSnapshotManifest, } from './task/design/model.ts';
 export { DESIGN_POLICY_ERROR_CODES, DesignServiceError, isDesignServiceError, resolveRevision, } from './task/design/policy.ts';
 export { DESIGN_ENGINE_ERROR_CODES, DesignEngineError, classifyEngineError, isDesignEngineError, } from './task/design/errors.ts';

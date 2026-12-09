@@ -13,5 +13,6 @@
 export { DIR_NAMES, FILE_NAMES, PLAN_REVIEW_PURPOSE, TaskPriority, TaskStatus } from "./records.js";
 export { readTaskFileOrNull, readTaskRecord, requireProjectRoot, requireTaskRecord, writeTaskRecord, writeTaskRecordToDir, } from "./read-write.js";
 export { createTask, formatYearMonth, slugify } from "./create.js";
+export { batchItemError, createTasks } from "./create-batch.js";
 export { archiveRelPathOf, findArchivedTaskPath, listTasks, logWarnings, moveTaskToArchive, runTaskHooks, } from "./list-archive.js";
 //# sourceMappingURL=index.js.map
