@@ -1,0 +1,240 @@
+{
+  "CHANGELOG.md": [
+    {
+      "start": 9,
+      "end": 9
+    }
+  ],
+  "README.en.md": [
+    {
+      "start": 280,
+      "end": 285
+    }
+  ],
+  "README.md": [
+    {
+      "start": 281,
+      "end": 286
+    }
+  ],
+  "packages/core/dist/index.d.ts": [
+    {
+      "start": 55,
+      "end": 55
+    },
+    {
+      "start": 81,
+      "end": 81
+    }
+  ],
+  "packages/core/dist/index.js": [
+    {
+      "start": 61,
+      "end": 62
+    }
+  ],
+  "packages/core/dist/index.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/dist/injection/surface.d.ts": [
+    {
+      "start": 22,
+      "end": 22
+    },
+    {
+      "start": 26,
+      "end": 26
+    },
+    {
+      "start": 46,
+      "end": 46
+    },
+    {
+      "start": 70,
+      "end": 70
+    },
+    {
+      "start": 100,
+      "end": 109
+    }
+  ],
+  "packages/core/dist/injection/surface.js": [
+    {
+      "start": 22,
+      "end": 22
+    },
+    {
+      "start": 26,
+      "end": 26
+    },
+    {
+      "start": 46,
+      "end": 46
+    },
+    {
+      "start": 70,
+      "end": 70
+    },
+    {
+      "start": 100,
+      "end": 109
+    }
+  ],
+  "packages/core/dist/injection/surface.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/src/index.ts": [
+    {
+      "start": 315,
+      "end": 317
+    },
+    {
+      "start": 495,
+      "end": 500
+    }
+  ],
+  "packages/core/src/injection/surface.ts": [
+    {
+      "start": 27,
+      "end": 27
+    },
+    {
+      "start": 31,
+      "end": 31
+    },
+    {
+      "start": 53,
+      "end": 54
+    },
+    {
+      "start": 92,
+      "end": 93
+    },
+    {
+      "start": 137,
+      "end": 147
+    }
+  ],
+  "packages/core/test/contract-asset.test.ts": [
+    {
+      "start": 984,
+      "end": 1012
+    }
+  ],
+  "packages/core/test/surface.test.ts": [
+    {
+      "start": 67,
+      "end": 87
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/tasks.d.ts": [
+    {
+      "start": 6,
+      "end": 6
+    },
+    {
+      "start": 13,
+      "end": 14
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/tasks.js": [
+    {
+      "start": 6,
+      "end": 6
+    },
+    {
+      "start": 12,
+      "end": 12
+    },
+    {
+      "start": 15,
+      "end": 16
+    },
+    {
+      "start": 290,
+      "end": 324
+    },
+    {
+      "start": 607,
+      "end": 620
+    }
+  ],
+  "packages/dsh-workloom/dist/tooling/tasks.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/dsh-workloom/src/tooling/tasks.ts": [
+    {
+      "start": 6,
+      "end": 6
+    },
+    {
+      "start": 26,
+      "end": 26
+    },
+    {
+      "start": 44,
+      "end": 45
+    },
+    {
+      "start": 332,
+      "end": 367
+    },
+    {
+      "start": 682,
+      "end": 696
+    }
+  ],
+  "packages/dsh-workloom/test/tasks.test.ts": [
+    {
+      "start": 385,
+      "end": 385
+    },
+    {
+      "start": 392,
+      "end": 392
+    },
+    {
+      "start": 459,
+      "end": 539
+    }
+  ],
+  "packages/core/dist/task/batch-update.d.ts": [
+    {
+      "start": 1,
+      "end": 33
+    }
+  ],
+  "packages/core/dist/task/batch-update.js": [
+    {
+      "start": 1,
+      "end": 159
+    }
+  ],
+  "packages/core/dist/task/batch-update.js.map": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "packages/core/src/task/batch-update.ts": [
+    {
+      "start": 1,
+      "end": 202
+    }
+  ],
+  "packages/core/test/batch-update.test.ts": [
+    {
+      "start": 1,
+      "end": 286
+    }
+  ]
+}

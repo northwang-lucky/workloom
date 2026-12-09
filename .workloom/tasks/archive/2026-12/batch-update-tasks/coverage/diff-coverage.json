@@ -1,0 +1,120 @@
+{
+  "files": [
+    {
+      "file": "packages/core/src/index.ts",
+      "covered": 9,
+      "total": 9,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 315,
+          "end": 317
+        },
+        {
+          "start": 495,
+          "end": 500
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/injection/surface.ts",
+      "covered": 17,
+      "total": 17,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 27,
+          "end": 27
+        },
+        {
+          "start": 31,
+          "end": 31
+        },
+        {
+          "start": 53,
+          "end": 54
+        },
+        {
+          "start": 92,
+          "end": 93
+        },
+        {
+          "start": 137,
+          "end": 147
+        }
+      ]
+    },
+    {
+      "file": "packages/core/src/task/batch-update.ts",
+      "covered": 192,
+      "total": 202,
+      "uncoveredRanges": [
+        {
+          "start": 83,
+          "end": 84
+        },
+        {
+          "start": 90,
+          "end": 91
+        },
+        {
+          "start": 108,
+          "end": 109
+        },
+        {
+          "start": 141,
+          "end": 142
+        },
+        {
+          "start": 171,
+          "end": 172
+        }
+      ],
+      "changedRanges": [
+        {
+          "start": 1,
+          "end": 202
+        }
+      ]
+    },
+    {
+      "file": "packages/dsh-workloom/src/tooling/tasks.ts",
+      "covered": 55,
+      "total": 55,
+      "uncoveredRanges": [],
+      "changedRanges": [
+        {
+          "start": 6,
+          "end": 6
+        },
+        {
+          "start": 26,
+          "end": 26
+        },
+        {
+          "start": 44,
+          "end": 45
+        },
+        {
+          "start": 332,
+          "end": 367
+        },
+        {
+          "start": 682,
+          "end": 696
+        }
+      ]
+    }
+  ],
+  "overall": {
+    "covered": 273,
+    "total": 283
+  },
+  "missingExecutableFiles": [
+    "packages/core/test/batch-update.test.ts",
+    "packages/core/test/contract-asset.test.ts",
+    "packages/core/test/surface.test.ts",
+    "packages/dsh-workloom/test/tasks.test.ts"
+  ],
+  "format": "lcov"
+}

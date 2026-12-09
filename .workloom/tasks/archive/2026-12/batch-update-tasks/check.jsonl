@@ -1,0 +1,5 @@
+{"_example": "check event log: one JSON object per line; lines without a file field are skipped automatically"}
+{"file": ".workloom/spec/repo/code-style/index.md", "reason": "检查禁止字段、整批零写入和全量验证"}
+{"file": ".workloom/spec/repo/domain-module/index.md", "reason": "检查资料修改不改写生命周期和历史字段"}
+{"file": ".workloom/spec/repo/deployment/index.md", "reason": "检查构建产物与源码同步"}
+{"file": ".workloom/tasks/12-09-batch-update-tasks/research/batch-update-impact.md", "reason": "按消费者清单核查受限更新、路径安全和文档"}
