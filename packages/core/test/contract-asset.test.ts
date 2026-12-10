@@ -1022,8 +1022,8 @@ test('README 中英文：批量修改的六字段、生命周期限制、归档�
   const changelog = readFileSync(new URL('../../../CHANGELOG.md', import.meta.url), 'utf8')
   assert.match(
     changelog,
-    /## \[Unreleased\][\s\S]*### Added[\s\S]*workloom_task_batch_update/,
-    'CHANGELOG 的 Unreleased/Added 缺批量修改工具',
+    /## \[(?:Unreleased|\d+\.\d+\.\d+)\][\s\S]*### Added[\s\S]*workloom_task_batch_update/,
+    'CHANGELOG 的当前或待发布 Added 段缺批量修改工具',
   )
 })
 
