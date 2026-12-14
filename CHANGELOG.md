@@ -2,6 +2,21 @@
 
 本文件记录 workloom 各版本的主要变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
 
+## [1.3.0] - 2026-12-14
+
+### Added
+
+- DSH 插件适配 v0.3.0-rc.1 工具注册表：新增 0.2/0.3 工具可见性兼容层，executor 派发与子代理工具面收窄在新旧接口上均可用。
+
+### Changed
+
+- DSH 开发依赖对齐 v0.3.0-rc.1，Cordis 与 Schemastery 同步升级；`engines.dsh` 覆盖 `>=0.1.7-rc.2 <0.4.0`。
+- executor 原生工具清单加入默认提供的 `apply_patch`，移除已不存在的 `view_image`。
+
+### Fixed
+
+- fork 续用失败提示兼容 DSH 0.3 的 subagent tree 归属错误文案，同时保留 DSH 0.2 旧文案。
+
 ## [1.2.0] - 2026-12-10
 
 ### Added
