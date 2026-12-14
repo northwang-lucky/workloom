@@ -15,6 +15,7 @@
  */
 import { ERR_PREFIX, findWorkloomRoot } from '@workloom-ai/core';
 import { scanDispatchRecords } from "./dispatch-scan.js";
+import { listVisibleToolNames } from "./tool-visibility.js";
 /** 创建空索引（每插件激活一份；重启后按项目懒重建）。 */
 export function createToolfaceIndex() {
     return { byChild: new Map(), scannedRoots: new Set() };
@@ -62,15 +63,15 @@ export function releaseToolface(index, childId) {
 /**
  * 按子代理自己的可见工具集求交后施加限制。
  *
- * 可见集必须按 agent 作用域视图取（`schemas(agent)`）：原生工具挂在 agent 自己的
- * scope 层上，无参全局视图只看得到全局层注册的工具（例如 lsp-actions 的 lsp_*），
- * 求交后会把整个执行面误判成不可见。
+ * 可见集必须按 agent 作用域视图读取：原生工具挂在 agent 自己的 scope 层上，
+ * 无参全局视图只看得到全局层注册的工具（例如 lsp-actions 的 lsp_*），求交后
+ * 会把整个执行面误判成不可见。读取接口由兼容层统一 DSH 0.2 与 0.3。
  * @param agent 刚创建完成的子代理
  * @param allow 允许清单
  * @throws 允许清单与可见集没有交集时抛错（配置严重不一致，拒绝静默放行）
  */
 export function applyToolface(agent, allow) {
-    const visible = new Set(agent.ctx.tools.schemas(agent).map((schema) => schema.name));
+    const visible = new Set(listVisibleToolNames(agent.ctx.tools, agent));
     const names = allow.filter((name) => visible.has(name));
     if (names.length === 0) {
         throw new Error(`${ERR_PREFIX.executor}: the executor tool whitelist names no tool visible to the child ` +

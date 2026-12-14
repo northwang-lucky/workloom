@@ -20,6 +20,7 @@ import type {} from '@deepseek-ai/dsh-tools'
 
 import { ERR_PREFIX, findWorkloomRoot } from '@workloom-ai/core'
 import { scanDispatchRecords } from './dispatch-scan.ts'
+import { listVisibleToolNames } from './tool-visibility.ts'
 
 /**
  * 工具面索引：按子代理 id 查允许清单，并记录已经扫描过的项目根，
@@ -85,15 +86,15 @@ export function releaseToolface(index: ToolfaceIndex, childId: string): void {
 /**
  * 按子代理自己的可见工具集求交后施加限制。
  *
- * 可见集必须按 agent 作用域视图取（`schemas(agent)`）：原生工具挂在 agent 自己的
- * scope 层上，无参全局视图只看得到全局层注册的工具（例如 lsp-actions 的 lsp_*），
- * 求交后会把整个执行面误判成不可见。
+ * 可见集必须按 agent 作用域视图读取：原生工具挂在 agent 自己的 scope 层上，
+ * 无参全局视图只看得到全局层注册的工具（例如 lsp-actions 的 lsp_*），求交后
+ * 会把整个执行面误判成不可见。读取接口由兼容层统一 DSH 0.2 与 0.3。
  * @param agent 刚创建完成的子代理
  * @param allow 允许清单
  * @throws 允许清单与可见集没有交集时抛错（配置严重不一致，拒绝静默放行）
  */
 export function applyToolface(agent: Agent, allow: readonly string[]): void {
-  const visible = new Set(agent.ctx.tools.schemas(agent).map((schema) => schema.name))
+  const visible = new Set(listVisibleToolNames(agent.ctx.tools, agent))
   const names = allow.filter((name) => visible.has(name))
   if (names.length === 0) {
     throw new Error(

@@ -143,9 +143,9 @@ test('buildAllowList：excludes 全移除时返回空数组', () => {
 })
 
 test('buildAllowList：role/designMode 默认策略（ui-designer 无 bash、design tool 条件 includes）', () => {
-  const visible = new Set([...NATIVE, 'read_image', 'view_image', 'skill', 'workloom_design'])
+  const visible = new Set([...NATIVE, 'read_image', 'apply_patch', 'skill', 'workloom_design'])
   const roleNativeTools = {
-    'ui-designer': ['read', 'write', 'edit', 'glob', 'grep', 'read_image', 'view_image', 'skill'],
+    'ui-designer': ['read', 'write', 'edit', 'apply_patch', 'glob', 'grep', 'read_image', 'skill'],
   }
   const ui = buildAllowList({
     visibleNames: visible,
@@ -155,7 +155,7 @@ test('buildAllowList：role/designMode 默认策略（ui-designer 无 bash、des
     designToolName: 'workloom_design',
   })
   assert.deepEqual(ui, [
-    'read', 'write', 'edit', 'glob', 'grep', 'read_image', 'view_image', 'skill', 'workloom_design',
+    'read', 'write', 'edit', 'apply_patch', 'glob', 'grep', 'read_image', 'skill', 'workloom_design',
   ])
   assert.ok(!ui.includes('bash'))
 

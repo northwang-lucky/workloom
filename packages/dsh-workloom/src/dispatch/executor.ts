@@ -148,6 +148,7 @@ import {
 import type { TurnMeta } from './executor-continuation.ts'
 import { registerDispatchSettlement, trackDispatchSettle } from './executor-settle.ts'
 import { registerExecutorToolface } from './executor-toolface.ts'
+import { listVisibleToolNames } from './tool-visibility.ts'
 import { buildNewDispatchBinding } from './dispatch-binding.ts'
 import { spawnExecutorChild } from './executor-spawn.ts'
 import { readMainModel } from './main-model.ts'
@@ -325,7 +326,7 @@ async function executeTool(
   // 可见集必须取父代理作用域视图：原生工具挂在 agent-plane（preset 层），
   // 无参全局视图枚举不到，会把基集整个丢出 allow（冒烟实证）；父代理视图
   // 即子代理的继承面，与 toolFilter allow 的过滤目标一致。
-  const visibleNames = ctx.tools.schemas(parent).map((schema) => schema.name)
+  const visibleNames = listVisibleToolNames(ctx.tools, parent)
   const designMode = readTaskDesignMode(root, taskRelPath)
   const allowFilter = buildAllowFilter(visibleNames, effective.tools, params.role, designMode)
   assertRequiredTools(params.role, designMode, effective.tools, allowFilter.allow)
@@ -452,8 +453,7 @@ async function executeTool(
     }
     // sendMessage 向同一 durable 会话投递下一指令（FIFO 由子代理 inbox 保证）；reject
     // 透传（fail loud）：adjacency/权限校验等由 DSH 错误信息表达；仅 fork 分身的
-    // parent 严格校验拒绝（belongs to another parent session）转译为引导文案（见
-    // translateForkContinueError，保留 isError 语义）。
+    // 归属校验拒绝转译为引导文案（见 translateForkContinueError，保留 isError 语义）。
     try {
       await ctx.subagents.sendMessage(parent, SessionId(childId), [{ type: 'text', text: sendText }], {
         signal: exec.signal,

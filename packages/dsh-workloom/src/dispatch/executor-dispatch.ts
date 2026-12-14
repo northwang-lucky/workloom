@@ -30,11 +30,11 @@ export const NATIVE_TOOLS: readonly string[] = Object.freeze([
   'read',
   'write',
   'edit',
+  'apply_patch',
   'bash',
   'glob',
   'grep',
   'read_image',
-  'view_image',
   'todo_write',
   'job_output',
   'job_list',
@@ -49,7 +49,7 @@ const DESIGN_TOOL = TOOL_NAMES.design
 
 /** UI Designer 默认基集（无 bash；只给读取、搜索、图片查看、skill 与受限写）。 */
 export const ROLE_NATIVE_TOOLS: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  'ui-designer': Object.freeze(['read', 'write', 'edit', 'glob', 'grep', 'read_image', 'view_image', 'skill']),
+  'ui-designer': Object.freeze(['read', 'write', 'edit', 'apply_patch', 'glob', 'grep', 'read_image', 'skill']),
 })
 
 /** 角色默认补入的插件工具（ui-designer 恒含设计工具；前端/检查器按设计任务补入）。 */

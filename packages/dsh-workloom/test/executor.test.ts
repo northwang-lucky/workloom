@@ -124,15 +124,15 @@ function makeCtx(overrides = {}) {
   const sendMessageCalls = []
   const listeners = []
   const guardRegistrations = []
-  const schemasScopes = []
+  const toolScopes = []
   // 子代理工具面收窄记录：agent/created 命中白名单时由监听器调用 restrict。
   const restrictCalls = []
-  // 子代理侧 schemas 的调用实参：必须是 agent 作用域，无参调用会退化成全局视图。
-  const toolfaceSchemaScopes = []
+  // 子代理侧工具可见性读取的调用实参：必须是 agent 作用域，无参调用会退化成全局视图。
+  const childToolScopes = []
 
   /**
    * 模拟宿主在子代理创建完成时同步发布 agent/created。
-   * 监听器拿到的 agent 提供最小面：id、会话 cwd 与工具服务（schemas/restrict）。
+   * 监听器拿到的 agent 提供最小面：id、会话 cwd 与工具服务（getAll/restrict）。
    * @param childId 子代理 id（生产代码预分配的 reservedChildId）
    */
   function announceChildAgent(childId) {
@@ -147,10 +147,10 @@ function makeCtx(overrides = {}) {
       session: { header: { cwd: overrides.childCwd ?? '/tmp/workloom-child' } },
       ctx: {
         tools: {
-          schemas: (scope) => {
-          toolfaceSchemaScopes.push(scope)
-          return visible.map((name) => ({ name }))
-        },
+          getAll: (scope) => {
+            childToolScopes.push(scope)
+            return visible.map((name) => ({ name }))
+          },
           restrict: (filter) => {
             restrictCalls.push({ childId, filter })
             return () => {}
@@ -170,10 +170,10 @@ function makeCtx(overrides = {}) {
     },
     // 运行时可见工具名：默认 9 个 workloom 工具 + 全部委派候选 + 常规工具
     // （模拟真实宿主注册面）；用例可经 overrides.visibleTools 自定义。
-    // scope 入参记录到 schemasScopes：生产代码必须传父代理作用域（原生
+    // scope 入参记录到 toolScopes：生产代码必须传父代理作用域（原生
     // 工具挂 agent-plane，无参全局视图枚举不到）。
-    schemas(scope) {
-      schemasScopes.push(scope)
+    getAll(scope) {
+      toolScopes.push(scope)
       const names =
         overrides.visibleTools === undefined
           ? [...Object.values(TOOL_NAMES), ...NATIVE_DELEGATION_CANDIDATES, 'write', 'edit']
@@ -239,9 +239,9 @@ function makeCtx(overrides = {}) {
     sendMessageCalls,
     listeners,
     guardRegistrations,
-    schemasScopes,
+    toolScopes,
     restrictCalls,
-    toolfaceSchemaScopes,
+    childToolScopes,
   }
 }
 
@@ -258,9 +258,9 @@ function setupExecutor(overrides = {}) {
     sendMessageCalls: made.sendMessageCalls,
     listeners: made.listeners,
     guardRegistrations: made.guardRegistrations,
-    schemasScopes: made.schemasScopes,
+    toolScopes: made.toolScopes,
     restrictCalls: made.restrictCalls,
-    toolfaceSchemaScopes: made.toolfaceSchemaScopes,
+    childToolScopes: made.childToolScopes,
   }
 }
 
@@ -1210,7 +1210,7 @@ test('工具白名单：默认 = 原生候选 ∩ 可见集（未知名不入 al
       'edit',
       'lsp_diagnostics',
     ]
-    const { execute, startCalls, schemasScopes, restrictCalls, toolfaceSchemaScopes } = setupExecutor({ visibleTools: visible })
+    const { execute, startCalls, toolScopes, restrictCalls, childToolScopes } = setupExecutor({ visibleTools: visible })
     const parent = makeAgent(root)
     await execute(execArgs({ title: 'toolfilter allow test' }), {
       agent: parent,
@@ -1219,8 +1219,8 @@ test('工具白名单：默认 = 原生候选 ∩ 可见集（未知名不入 al
     assert.equal(startCalls.length, 1)
     // 可见集求交源必须是父代理作用域视图（回归断言：冒烟实证无参全局视图
     // 枚举不到 agent-plane 原生工具，会把基集整个丢出 allow）。
-    assert.equal(schemasScopes.length, 1)
-    assert.equal(schemasScopes[0], parent)
+    assert.equal(toolScopes.length, 1)
+    assert.equal(toolScopes[0], parent)
     // allow = 原生候选 ∩ 可见集：只有 write/edit 可见且原生；workloom 工具/委派候选
     // /lsp_* 不入 allow（默认白名单不授编排/交互/任务工具）。
     const expectedAllow = [...NATIVE_TOOLS].filter((name) => visible.includes(name))
@@ -1229,8 +1229,8 @@ test('工具白名单：默认 = 原生候选 ∩ 可见集（未知名不入 al
     assert.equal(restrictCalls.length, 1, 'agent/created must apply the whitelist once')
     // 求交必须用子代理自己的作用域视图：无参调用会退化为全局视图，把 agent 层注册的
     // 原生工具全部判成不可见（回归：曾导致子代理只剩 lsp_* 工具）。
-    assert.equal(toolfaceSchemaScopes.length, 1, 'whitelist intersection must read one scoped view')
-    assert.ok(toolfaceSchemaScopes[0] !== undefined, 'scoped view must name the agent, never global')
+    assert.equal(childToolScopes.length, 1, 'whitelist intersection must read one scoped view')
+    assert.ok(childToolScopes[0] !== undefined, 'scoped view must name the agent, never global')
     assert.deepEqual(restrictCalls[0].filter, { allow: expectedAllow })
     // 请求体不再携带 toolFilter：DSH 0.2.1 取消该通道。
     assert.equal(startCalls[0].toolFilter, undefined)
@@ -2973,7 +2973,7 @@ test('工具面收窄：未登记的 agent 不施加限制（主会话与其他�
     session: { header: { cwd: '/tmp/not-a-workloom-project' } },
     ctx: {
       tools: {
-        schemas: () => [{ name: 'write' }],
+        getAll: () => [{ name: 'write' }],
         restrict: () => {
           restricted = true
           return () => {}
@@ -3136,11 +3136,11 @@ test('NATIVE_TOOLS 名单钉住：DSH 原生候选全集 15 名（不含 lsp_* �
     'read',
     'write',
     'edit',
+    'apply_patch',
     'bash',
     'glob',
     'grep',
     'read_image',
-    'view_image',
     'todo_write',
     'job_output',
     'job_list',
@@ -3759,7 +3759,7 @@ test('轮换编排：并行同角色两笔同步段互见不撞同一模型（in
 const DESIGN_TOOL = 'workloom_design'
 
 /** ui-designer 默认基集（无 bash）。 */
-const UI_DESIGNER_BASE = ['read', 'write', 'edit', 'glob', 'grep', 'read_image', 'view_image', 'skill']
+const UI_DESIGNER_BASE = ['read', 'write', 'edit', 'apply_patch', 'glob', 'grep', 'read_image', 'skill']
 
 test('六角色设计/非设计 allow 快照：旧五角色非设计不变，设计只增 design tool', () => {
   const visible = new Set([...NATIVE_TOOLS, DESIGN_TOOL])

@@ -1,25 +1,27 @@
 /**
- * 上游 DSH 接续拒绝的错误片段（parent 严格校验：child.parentSession ≠ 当前会话，
- * fork 分身接续源会话派发的 executor 必然命中）。依赖注意：匹配的是上游错误文案，
- * 该文案变更会让转译退化为原样透传（fail loud 仍在，只是少了引导）。
+ * 上游 DSH 接续拒绝的错误片段。
+ * DSH 0.2 按父会话归属校验，0.3 按 subagent tree 归属校验；同时保留新旧文案，
+ * 避免升级后 fork 续用失败提示退化成原始错误。
  */
-const FORK_PARENT_ERROR_FRAGMENT = 'belongs to another parent session';
+const FORK_CONTINUE_ERROR_FRAGMENTS = Object.freeze([
+    'belongs to another parent session',
+    'target belongs to another subagent tree',
+    'is not a member of this subagent tree',
+]);
 /** fork 接续失败转译的引导文案（design §4.2：提示全新派发并携带所需上下文）。 */
 const FORK_CONTINUE_GUIDANCE = 'Cannot continue the recorded executor: it belongs to the session that dispatched it, not this one ' +
     '(typically because the current session is a fork). Dispatch a fresh executor instead, carrying the ' +
     'needed context in the prompt.';
 /**
- * 转译 continue 接续失败：sendMessage reject 的 message 含 "belongs to another parent
- * session"（DSH parent 严格校验：child.parentSession ≠ 当前会话，fork 分身接续源
- * 会话派发的 executor 必然命中）时，转为引导文案（保持 isError 语义：仍抛错，
- * 只是文案带下一步动作指引）；其余错误原样透传。
- * 依赖注意：匹配的是上游 DSH 的错误文案（FORK_PARENT_ERROR_FRAGMENT），该文案
- * 变更会让转译退化为原样透传（fail loud 仍在，只是少了引导）。
+ * 转译 continue 接续失败：sendMessage reject 的 message 命中已知 fork 归属拒绝
+ * 文案时，转为引导文案（保持 isError 语义：仍抛错，只是文案带下一步动作指引）；
+ * 其余错误原样透传。
  * @param error sendMessage reject 的原始错误
  * @returns 转译或原样的错误
  */
 export function translateForkContinueError(error) {
-    if (error instanceof Error && error.message.includes(FORK_PARENT_ERROR_FRAGMENT)) {
+    if (error instanceof Error &&
+        FORK_CONTINUE_ERROR_FRAGMENTS.some((fragment) => error.message.includes(fragment))) {
         return new Error(FORK_CONTINUE_GUIDANCE, { cause: error });
     }
     return error;
