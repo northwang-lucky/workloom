@@ -2,6 +2,12 @@
 
 本文件记录 workloom 各版本的主要变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
 
+## [1.3.1] - 2026-12-17
+
+### Fixed
+
+- 修复嵌套子任务的派发记录扫描，UI Designer 可正确解析身份并生成正式设计快照，避免 `DESIGN_UNKNOWN_IDENTITY`；归档目录在任意层级继续排除。
+
 ## [1.3.0] - 2026-12-14
 
 ### Added
