@@ -21,6 +21,59 @@ const TASKS_DIR = 'tasks';
 const ARCHIVE_DIR = 'archive';
 /** 任务记录文件名。 */
 const TASK_JSON = 'task.json';
+/** 子任务目录名（任务可通过 subtasks/ 形成任意层级树）。 */
+const SUBTASKS_DIR = 'subtasks';
+/** 按目录名稳定排序，避免文件系统返回顺序影响扫描结果。 */
+function compareEntries(left, right) {
+    if (left.name < right.name)
+        return -1;
+    if (left.name > right.name)
+        return 1;
+    return 0;
+}
+/** 扫描一个任务目录，并在存在 subtasks/ 时继续向下遍历。 */
+function scanTaskDirectory(taskDir, taskRelPath, results) {
+    let raw;
+    try {
+        raw = readFileSync(join(taskDir, TASK_JSON), 'utf8');
+    }
+    catch {
+        raw = '';
+    }
+    if (raw !== '') {
+        try {
+            const task = JSON.parse(raw);
+            const dispatches = task?.dispatches;
+            if (Array.isArray(dispatches)) {
+                for (const dispatch of dispatches) {
+                    if (dispatch === null || typeof dispatch !== 'object')
+                        continue;
+                    results.push({ taskRelPath, dispatch: dispatch });
+                }
+            }
+        }
+        catch {
+            // 单条坏 JSON 不阻塞其他任务，保持既有隔离语义。
+        }
+    }
+    scanChildDirectories(join(taskDir, SUBTASKS_DIR), join(taskRelPath, SUBTASKS_DIR), results);
+}
+/** 扫描一层任务目录；归档目录在任意层级都排除。 */
+function scanChildDirectories(parentDir, parentRelPath, results) {
+    let entries;
+    try {
+        entries = readdirSync(parentDir, { withFileTypes: true });
+    }
+    catch {
+        return;
+    }
+    entries.sort(compareEntries);
+    for (const entry of entries) {
+        if (!entry.isDirectory() || entry.name === ARCHIVE_DIR)
+            continue;
+        scanTaskDirectory(join(parentDir, entry.name), join(parentRelPath, entry.name), results);
+    }
+}
 /**
  * 扫描项目全部非归档任务的派发记录（纯函数，可单测）。
  * @param root 项目根
@@ -28,41 +81,7 @@ const TASK_JSON = 'task.json';
  */
 export function scanDispatchRecords(root) {
     const results = [];
-    const tasksDir = join(root, WORKLOOM_DIR, TASKS_DIR);
-    let entries;
-    try {
-        entries = readdirSync(tasksDir, { withFileTypes: true });
-    }
-    catch {
-        return results;
-    }
-    for (const entry of entries) {
-        if (!entry.isDirectory() || entry.name === ARCHIVE_DIR)
-            continue;
-        let raw;
-        try {
-            raw = readFileSync(join(tasksDir, entry.name, TASK_JSON), 'utf8');
-        }
-        catch {
-            continue;
-        }
-        let task;
-        try {
-            task = JSON.parse(raw);
-        }
-        catch {
-            continue;
-        }
-        const dispatches = task?.dispatches;
-        if (!Array.isArray(dispatches))
-            continue;
-        const taskRelPath = join(TASKS_DIR, entry.name);
-        for (const dispatch of dispatches) {
-            if (dispatch === null || typeof dispatch !== 'object')
-                continue;
-            results.push({ taskRelPath, dispatch: dispatch });
-        }
-    }
+    scanChildDirectories(join(root, WORKLOOM_DIR, TASKS_DIR), TASKS_DIR, results);
     return results;
 }
 //# sourceMappingURL=dispatch-scan.js.map

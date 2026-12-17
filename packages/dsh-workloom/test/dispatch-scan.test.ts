@@ -50,6 +50,36 @@ test('scanDispatchRecords：多任务聚合，记录带任务归属', () => {
   }
 })
 
+test('scanDispatchRecords：递归发现嵌套子任务并排除嵌套归档', () => {
+  const root = makeRoot()
+  try {
+    writeTask(root, 'parent', {
+      dispatches: [{ kind: 'researcher', childId: 'res-parent' }],
+    })
+    writeTask(root, join('parent', 'subtasks', 'child'), {
+      dispatches: [{ kind: 'ui-designer', childId: 'ui-child' }],
+    })
+    writeTask(root, join('parent', 'subtasks', 'child', 'subtasks', 'grandchild'), {
+      dispatches: [{ kind: 'developer', childId: 'dev-grandchild' }],
+    })
+    writeTask(root, join('parent', 'subtasks', 'archive', 'old-child'), {
+      dispatches: [{ kind: 'checker', childId: 'check-archived' }],
+    })
+
+    const scanned = scanDispatchRecords(root)
+    const byChild = new Map(scanned.map((item) => [item.dispatch.childId, item.taskRelPath]))
+    assert.equal(byChild.get('res-parent'), join('tasks', 'parent'))
+    assert.equal(byChild.get('ui-child'), join('tasks', 'parent', 'subtasks', 'child'))
+    assert.equal(
+      byChild.get('dev-grandchild'),
+      join('tasks', 'parent', 'subtasks', 'child', 'subtasks', 'grandchild'),
+    )
+    assert.equal(byChild.has('check-archived'), false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('scanDispatchRecords：archive 目录排除（归档任务不入扫描）', () => {
   const root = makeRoot()
   try {

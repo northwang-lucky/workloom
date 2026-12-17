@@ -153,6 +153,32 @@ test('冷恢复（同步夹具）：注入扫描结果后反查身份', () => {
   assert.equal(resolved.childId, 'child-cold')
 })
 
+test('冷恢复：真实扫描解析嵌套子任务 UI Designer', () => {
+  const root = mkdtempSync(join(tmpdir(), 'workloom-design-nested-'))
+  const taskRelPath = join('tasks', 'parent', 'subtasks', 'child')
+  try {
+    const taskDir = join(root, '.workloom', taskRelPath)
+    mkdirSync(taskDir, { recursive: true })
+    writeFileSync(join(taskDir, 'task.json'), JSON.stringify({
+      stage: 'aligning',
+      dispatches: [{ kind: 'ui-designer', childId: 'child-ui' }],
+    }))
+
+    const resolved = resolveDesignCaller({
+      root,
+      agentId: 'child-ui',
+      delegationDepth: 1,
+    })
+    assert.ok(resolved)
+    assert.equal(resolved.role, 'ui-designer')
+    assert.equal(resolved.taskRelPath, taskRelPath)
+    assert.equal(resolved.stage, 'aligning')
+    assert.equal(resolved.childId, 'child-ui')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('冷恢复：无匹配 childId 的 executor fail closed', () => {
   const resolved = resolveDesignCaller({
     root: '/proj',
