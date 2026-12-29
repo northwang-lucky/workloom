@@ -21,9 +21,9 @@ import type { Context } from '@deepseek-ai/cordis';
 export declare function registerCommands(ctx: Context): void;
 /**
  * workloom 命令转述消息的来源 kind（0.1.7 起 MessageSourceMap 为可合并扩展类型，
- * 各生产者在自己的模块声明 kind，官方已移除共享 plugin 兜底；消费方对未知 kind 透传）。
+ * 0.4 起统一声明到 /types；消费方对未知 kind 透传）。
  */
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
     interface MessageSourceMap {
         workloom: {
             kind: 'workloom';
