@@ -24,7 +24,6 @@ import {
   readFileSync,
   readdirSync,
   realpathSync,
-  rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
@@ -35,6 +34,7 @@ import { join } from 'node:path'
 import * as workloom from '../src/index.ts'
 
 import { markTaskLegacy } from './fixtures/task-artifacts.js'
+import { removeTestPath } from './fixtures/temp-cleanup.ts'
 
 // 测试隔离：core 三层配置的全局层读 $HOME/.workloom/config（调用链无 homeDir 注入
 // 缝时吃 os.homedir 实时值）；本机真实全局配置会泄漏进单测。重定向 HOME 到临时目录
@@ -336,7 +336,7 @@ test('design §9 导出面：worktree 生命周期 4 个 + git 新原语 16 个'
 
 test('① start 成功：worktree 目录 + 模板分支 + task.json 三字段回填', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeGitProject(base)
   const contextKey = 'dsh_wtl_ok'
   const { taskRelPath, dirName } = await createGated(root, contextKey, 'Lifecycle Ok')
@@ -367,7 +367,7 @@ test('① start 成功：worktree 目录 + 模板分支 + task.json 三字段回
 // 项目根经 symlink 访问时，Git 注册项仍指向真实路径；复用与清理都应识别同一目录。
 test('symlink 项目根：worktree 复用与清理按真实路径比较', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const realRoot = makeGitProject(base, 'actual')
   const linkedRoot = join(base, 'linked')
   symlinkSync(realRoot, linkedRoot, 'dir')
@@ -400,7 +400,7 @@ test('symlink 项目根：worktree 复用与清理按真实路径比较', gitSki
 
 test('② 非 git 仓库：enabled 拒绝 start（零部分状态）；disabled 回归成功', async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makePlainProject(base)
   const contextKey = 'dsh_wtl_nongit'
   const { taskRelPath } = await createGated(root, contextKey, 'Non Git Task')
@@ -432,7 +432,7 @@ test('② 非 git 仓库：enabled 拒绝 start（零部分状态）；disabled 
 
 test('③ detached HEAD 与无提交仓拒绝 start', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
 
   // detached：checkout --detach 后 start 拒绝（§A8：不能只用 branch --show-current）。
   const root = makeGitProject(base)
@@ -459,7 +459,7 @@ test('③ detached HEAD 与无提交仓拒绝 start', gitSkip, async (t) => {
 
 test('④a 分支已存在且未被占用：start 复用（不新建分支）', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeGitProject(base)
   const contextKey = 'dsh_wtl_reuse'
   const { dirName } = await createGated(root, contextKey, 'Reuse Branch Task')
@@ -480,7 +480,7 @@ test('④a 分支已存在且未被占用：start 复用（不新建分支）', 
 
 test('④b 分支被另一 worktree 占用：start 拒绝（git 文案透传）', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeGitProject(base)
   const contextKey = 'dsh_wtl_occupied'
   const { dirName } = await createGated(root, contextKey, 'Occupied Branch Task')
@@ -502,7 +502,7 @@ test('④b 分支被另一 worktree 占用：start 拒绝（git 文案透传）'
 
 test('④c add 失败回滚（占用路径 + -b）：游离分支被删、err 附回滚说明', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeGitProject(base)
   const contextKey = 'dsh_wtl_rollback'
   const { taskRelPath, dirName } = await createGated(root, contextKey, 'Rollback Task')
@@ -524,7 +524,7 @@ test('④c add 失败回滚（占用路径 + -b）：游离分支被删、err �
 
 test('⑤ archive merge-keep-branch：合并回 base + 删 worktree + 保留分支', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeGitProject(base, 'project', {
     packages: { repo: { path: '.' } },
     worktree: { cleanup: 'merge-keep-branch' },
@@ -573,7 +573,7 @@ test('⑤ archive merge-keep-branch：合并回 base + 删 worktree + 保留分�
 
 test('⑥ archive 冲突：abort + 冲突通知 + 不落档；手工合并后续做清理', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeGitProject(base, 'project', {
     packages: { repo: { path: '.' } },
     worktree: { cleanup: 'merge-keep-branch' },
@@ -636,7 +636,7 @@ test('⑥ archive 冲突：abort + 冲突通知 + 不落档；手工合并后续
 
 test('⑦ archive：主检出 HEAD ≠ base_branch 拒绝清理', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeGitProject(base, 'project', {
     packages: { repo: { path: '.' } },
     worktree: { cleanup: 'merge-keep-branch' },
@@ -668,7 +668,7 @@ test('⑦ archive：主检出 HEAD ≠ base_branch 拒绝清理', gitSkip, async
 
 test('⑧a cleanup=manual：archive 归档但不动 worktree 与分支', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeGitProject(base, 'project', {
     packages: { repo: { path: '.' } },
     worktree: { cleanup: 'manual' },
@@ -700,7 +700,7 @@ test('⑧a cleanup=manual：archive 归档但不动 worktree 与分支', gitSkip
 
 test('⑧b 无 worktree 任务清理 no-op（worktree_path 空）', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeGitProject(base, 'project', {
     packages: { repo: { path: '.' } },
     worktree: { enabled: false },
@@ -780,7 +780,7 @@ function makeNestedProject(base) {
 
 test('⑨a submodule：start 在 submodule 建 worktree；archive 合并后 gitlink 窄提交', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeSubmoduleProject(base, 'merge-keep-branch')
   const subAbs = join(root, 'libs', 'mymod')
   const contextKey = 'dsh_wtl_sub'
@@ -836,7 +836,7 @@ test('⑨a submodule：start 在 submodule 建 worktree；archive 合并后 gitl
 
 test('⑨b 中段失败容忍：清理成功 + 归档移动失败 → 重跑幂等（无 diff 跳提交）', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeSubmoduleProject(base, 'merge-keep-branch')
   const subAbs = join(root, 'libs', 'mymod')
   const contextKey = 'dsh_wtl_mid'
@@ -873,7 +873,7 @@ test('⑨b 中段失败容忍：清理成功 + 归档移动失败 → 重跑幂�
   assert.equal(readTaskJson(root, taskRelPath).status, 'in_progress')
 
   // 移除阻塞 → 重跑 archive 幂等续做（已 merged 跳 merge、无 diff 跳提交）。
-  rmSync(join(root, '.workloom', 'tasks', 'archive'))
+  removeTestPath(join(root, '.workloom', 'tasks', 'archive'))
   const [archErr, archived] = await executeArchiveTask(root, {
     taskPath: taskRelPath,
     autoCommit: false,
@@ -893,7 +893,7 @@ test('⑨b 中段失败容忍：清理成功 + 归档移动失败 → 重跑幂�
 
 test('⑨c nested repo 对照：未注册 submodule 无 gitlink 联动', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeNestedProject(base)
   const contextKey = 'dsh_wtl_nested'
   const { taskRelPath, dirName } = await createGated(root, contextKey, 'Nested Task', 'nested')
@@ -951,7 +951,7 @@ async function makeRebaseTask(base, contextKey, title, config = null) {
 
 test('⑫a 默认即 rebase-keep-branch：归档线性合入 + 删 worktree + 保留分支', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   // 无 cleanup 配置 → 新默认 rebase-keep-branch 生效（AC3）。
   const { root, wtAbs, branch, taskRelPath } = await makeRebaseTask(base, 'dsh_wtl_rb_a', 'Rebase Default Task')
 
@@ -985,7 +985,7 @@ test('⑫a 默认即 rebase-keep-branch：归档线性合入 + 删 worktree + �
 
 test('⑫b rebase 真实生效：base 推进后归档把任务提交重写到新 tip 之上', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const { root, wtAbs, branch, taskRelPath } = await makeRebaseTask(base, 'dsh_wtl_rb_b', 'Rebase Effect Task')
 
   const baseTipBefore = runGit(root, ['rev-parse', 'HEAD'])
@@ -1020,7 +1020,7 @@ test('⑫b rebase 真实生效：base 推进后归档把任务提交重写到新
 
 test('⑫c rebase 冲突：abort 恢复 + 手工指引 + 重跑跳 rebase 续做', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const { root, wtAbs, taskRelPath } = await makeRebaseTask(base, 'dsh_wtl_rb_c', 'Rebase Conflict Task')
 
   // 双侧改 c.txt 同一行 → rebase 真冲突。
@@ -1075,7 +1075,7 @@ test('⑫c rebase 冲突：abort 恢复 + 手工指引 + 重跑跳 rebase 续做
 
 test('⑫d rebase-delete-branch：归档后任务分支被删（remove 之后）', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const { root, wtAbs, branch, taskRelPath } = await makeRebaseTask(base, 'dsh_wtl_rb_d', 'Rebase Delete Task', {
     packages: { repo: { path: '.' } },
     worktree: { cleanup: 'rebase-delete-branch' },
@@ -1105,7 +1105,7 @@ test('⑫d rebase-delete-branch：归档后任务分支被删（remove 之后）
 
 test('⑫e rebase 模式：主检出 HEAD ≠ base_branch 拒绝清理', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const { root, wtAbs, taskRelPath } = await makeRebaseTask(base, 'dsh_wtl_rb_e', 'Rebase Head Task')
 
   // 主检出切走（base_branch=main，HEAD=dev）。
@@ -1125,7 +1125,7 @@ test('⑫e rebase 模式：主检出 HEAD ≠ base_branch 拒绝清理', gitSkip
 
 test('⑫f submodule：rebase 模式归档线性合入 + 根仓 gitlink 窄提交', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   // 默认 cleanup（rebase-keep-branch）走 submodule rebase 路径。
   const root = makeSubmoduleProject(base)
   const subAbs = join(root, 'libs', 'mymod')
@@ -1173,7 +1173,7 @@ test('⑫f submodule：rebase 模式归档线性合入 + 根仓 gitlink 窄提�
 
 test('补a 脏 worktree archive 无条件拒绝（force 不豁免）', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeGitProject(base)
   const contextKey = 'dsh_wtl_dirty'
   const { taskRelPath, dirName } = await createGated(root, contextKey, 'Dirty Task')
@@ -1216,7 +1216,7 @@ async function archiveExpectingDirty(root, taskRelPath, extra) {
 
 test('补b 残留非法目录（含空目录）start 拒绝，不自动删除', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeGitProject(base)
   const contextKey = 'dsh_wtl_residual'
   const { taskRelPath, dirName } = await createGated(root, contextKey, 'Residual Task')
@@ -1234,7 +1234,7 @@ test('补b 残留非法目录（含空目录）start 拒绝，不自动删除', 
 
 test('补c 渲染后非法 ref 拒绝 start（模板 bad..<task-id>）', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeGitProject(base, 'project', {
     packages: { repo: { path: '.' } },
     worktree: { branch_template: 'bad..<task-id>' },
@@ -1252,7 +1252,7 @@ test('补c 渲染后非法 ref 拒绝 start（模板 bad..<task-id>）', gitSkip
 
 test('⑩ 存量 package=null 任务 start fail loud（提示手工编辑 task.json）', async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makePlainProject(base) // 非 git 也可：package 门禁先于仓解析
   const contextKey = 'dsh_wtl_nopkg'
   // 直调 createTask（存量语义：不经 execute 层 package 必填）→ package=null。
@@ -1295,7 +1295,7 @@ async function createSetupProject(base, setup, contextKey, title, extraConfig = 
 
 test('⑪a setup 串行执行且 cwd=worktree 根（$PWD 验证）', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const { root, wtAbs } = await createSetupProject(
     base,
     ['echo step1 > order.log', 'echo "$PWD" > pwd.log', 'echo step2 >> order.log'],
@@ -1316,7 +1316,7 @@ test('⑪a setup 串行执行且 cwd=worktree 根（$PWD 验证）', gitSkip, as
 
 test('⑪b 占位符渲染：<worktree>/<source-checkout> 渲染为解析后的绝对路径', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const { root, wtAbs } = await createSetupProject(
     base,
     ['echo <worktree> > wt-path.txt', 'echo <source-checkout> > src-path.txt'],
@@ -1332,7 +1332,7 @@ test('⑪b 占位符渲染：<worktree>/<source-checkout> 渲染为解析后的�
 
 test('⑪b2 子仓布局：<source-checkout>=package 检出、cwd=嵌套 worktree 根', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makeSubmoduleProject(base)
   const subAbs = join(root, 'libs', 'mymod')
   writeFileSync(
@@ -1363,7 +1363,7 @@ test('⑪b2 子仓布局：<source-checkout>=package 检出、cwd=嵌套 worktre
 
 test('⑪c 任一命令失败：start 报错、保持 planning、后续命令未执行、现场保留', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const { root, taskRelPath, wtAbs } = await createSetupProject(
     base,
     ['touch marker-1', 'exit 3', 'touch marker-2'],
@@ -1383,7 +1383,7 @@ test('⑪c 任一命令失败：start 报错、保持 planning、后续命令未
 
 test('⑪d 重跑 start（幂等复用路径）：setup 再次执行（配置修复后自愈）', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const { root, taskRelPath, wtAbs } = await createSetupProject(
     base,
     ['printf a >> setup-trace.txt', 'exit 1'],
@@ -1408,7 +1408,7 @@ test('⑪d 重跑 start（幂等复用路径）：setup 再次执行（配置修
 
 test('⑪e 未配置 setup：start 零行为变化', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const { root, wtAbs } = await createSetupProject(base, undefined, 'dsh_setup_none', 'Setup None')
   const [startErr, started] = await executeStartTask(root, 'dsh_setup_none', {})
   assert.equal(startErr, null, startErr?.message)
@@ -1418,7 +1418,7 @@ test('⑪e 未配置 setup：start 零行为变化', gitSkip, async (t) => {
 
 test('⑪f worktree.enabled=false：setup 不执行', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const { root } = await createSetupProject(
     base,
     ['touch setup-should-not-run'],
@@ -1435,7 +1435,7 @@ test('⑪f worktree.enabled=false：setup 不执行', gitSkip, async (t) => {
 
 test('⑪g 非 git 项目：start 拒绝且 setup 不执行', async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const root = makePlainProject(base)
   writeFileSync(
     join(root, '.workloom', 'config.json'),
@@ -1470,7 +1470,7 @@ test('gitBranchContentMerged：squash 合入判 true，未合入判 false', { ..
     assert.equal(err, null, err?.message)
     assert.equal(merged, true)
   } finally {
-    rmSync(base, { recursive: true, force: true })
+    removeTestPath(base)
   }
 })
 
@@ -1505,7 +1505,7 @@ test('executeMergeTask：rebase 模式（缺省 cleanup）合入任务分支并�
     const after = readTaskJson(root, taskRelPath)
     assert.equal(after.commit, runGit(root, ['rev-parse', 'HEAD']))
   } finally {
-    rmSync(base, { recursive: true, force: true })
+    removeTestPath(base)
   }
 })
 
@@ -1532,7 +1532,7 @@ test('executeMergeTask：keep-branch 模式拒绝自动合入', { ...gitSkip }, 
     assert.ok(mergeErr !== null)
     assert.ok(mergeErr.message.includes('keep-branch'), mergeErr?.message)
   } finally {
-    rmSync(base, { recursive: true, force: true })
+    removeTestPath(base)
   }
 })
 
@@ -1571,7 +1571,7 @@ test('archive：任务分支未合入基线时拦截，合入后放行', { ...gi
     const [arcErr2] = await workloom.executeArchiveTask(root, { taskPath: rel })
     assert.equal(arcErr2, null, arcErr2?.message)
   } finally {
-    rmSync(base, { recursive: true, force: true })
+    removeTestPath(base)
   }
 })
 
@@ -1596,7 +1596,7 @@ test('executeStartTask：parent 模式不配发 worktree 与任务分支', { ...
     assert.equal(rec.branch, '')
     assert.equal(rec.stage, 'orchestrating')
   } finally {
-    rmSync(base, { recursive: true, force: true })
+    removeTestPath(base)
   }
 })
 
@@ -1646,6 +1646,6 @@ test('archive：基线分支不存在时给修复指引（不吐 git 原始错�
       'force 豁免须留痕 branch-merged',
     )
   } finally {
-    rmSync(base, { recursive: true, force: true })
+    removeTestPath(base)
   }
 })

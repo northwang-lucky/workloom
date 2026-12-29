@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -17,6 +17,7 @@ import {
   gitStatusSync,
 } from '../src/workspace/git-query.ts'
 import { gitAddCommit, gitMergeFfOnly, gitRebase, gitRebaseAbort } from '../src/workspace/git-ops.ts'
+import { removeTestPath } from './fixtures/temp-cleanup.ts'
 
 /** git 提交所需的最小身份环境变量（不依赖全局 git config）。 */
 const GIT_IDENTITY_ENV = {
@@ -45,7 +46,7 @@ test('gitAddCommit 空 paths 直接报错（fail loud，防误提交空集）', 
     const [err] = await gitAddCommit(root, 'chore: nothing', [])
     assert.match(err.message, /at least one path/)
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    removeTestPath(root)
   }
 })
 
@@ -71,7 +72,7 @@ test('gitAddCommit 剔除从未入库的已删除路径：不阻塞其余路径�
     assert.match(show, /chore\(task\): archive new-task/)
     assert.match(show, /archive\/new-task\/task\.json/)
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    removeTestPath(root)
   }
 })
 
@@ -86,7 +87,7 @@ test('gitCurrentBranchSync 返回当前分支名', () => {
     assert.equal(err, null)
     assert.equal(branch, 'main')
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    removeTestPath(root)
   }
 })
 
@@ -98,7 +99,7 @@ test('gitStatusSync 报告未提交的脏文件', () => {
     assert.equal(err, null)
     assert.match(status, /a\.txt/)
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    removeTestPath(root)
   }
 })
 
@@ -112,7 +113,7 @@ test('非 git 目录两个同步函数都返回 err', () => {
     assert.ok(branchErr)
     assert.equal(branch, null)
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    removeTestPath(root)
   }
 })
 
@@ -136,7 +137,7 @@ test('非 git 目录：同步查询静默失败且无 stderr 泄漏', () => {
     assert.deepEqual(chunks, [])
   } finally {
     process.stderr.write = originalWrite
-    rmSync(root, { recursive: true, force: true })
+    removeTestPath(root)
   }
 })
 
@@ -148,7 +149,7 @@ test('干净仓库 gitStatusSync 返回空串', () => {
     assert.equal(err, null)
     assert.equal(status, '')
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    removeTestPath(root)
   }
 })
 
@@ -166,7 +167,7 @@ test('detached HEAD 时分支查询返回空串', () => {
     assert.equal(err, null)
     assert.equal(branch, '')
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    removeTestPath(root)
   }
 })
 
@@ -239,7 +240,7 @@ test('gitHasRebaseHead 三态：无中断 false / 冲突中断 true / abort 后 
     assert.equal(afterErr, null)
     assert.equal(after, false)
   } finally {
-    rmSync(rig.root, { recursive: true, force: true })
+    removeTestPath(rig.root)
   }
 })
 
@@ -258,7 +259,7 @@ test('gitRebase 成功路径：任务提交落在新 base tip 之上且哈希改
     // 任务提交哈希被改写（线性历史的外在表现）。
     assert.notEqual(headSha(rig.wt), taskTipBefore)
   } finally {
-    rmSync(rig.root, { recursive: true, force: true })
+    removeTestPath(rig.root)
   }
 })
 
@@ -274,7 +275,7 @@ test('gitRebase 冲突路径：exit 1 透出、文案携带 CONFLICT', async () 
     // merge 冲突链路 errText 的回退通道一致。
     assert.match(String(err.message), /CONFLICT|could not apply/)
   } finally {
-    rmSync(rig.root, { recursive: true, force: true })
+    removeTestPath(rig.root)
   }
 })
 
@@ -298,7 +299,7 @@ test('gitRebaseAbort 恢复现场：HEAD 复原、无冲突标记残留', async 
     assert.doesNotMatch(text, /<<<<<<<|>>>>>>>/)
     assert.match(text, /TASK-side/)
   } finally {
-    rmSync(rig.root, { recursive: true, force: true })
+    removeTestPath(rig.root)
   }
 })
 
@@ -316,7 +317,7 @@ test('gitMergeFfOnly 快进成功：主检出推进到任务分支 tip', async (
       'ff merge must not create a merge commit',
     )
   } finally {
-    rmSync(rig.root, { recursive: true, force: true })
+    removeTestPath(rig.root)
   }
 })
 
@@ -335,7 +336,7 @@ test('gitMergeFfOnly 非快进拒绝：err 透出 stderr 且无合并态', async
     // ff-only 拒绝不建合并态：MERGE_HEAD 探测 exit 1。
     assert.equal(gitStatusOf(rig.root, ['rev-parse', '-q', '--verify', 'MERGE_HEAD']), 1)
   } finally {
-    rmSync(rig.root, { recursive: true, force: true })
+    removeTestPath(rig.root)
   }
 })
 
@@ -355,7 +356,7 @@ test('gitDiffChangedLines 三点口径：新增/修改/删除/单行 hunk（删�
 
     writeFileSync(join(root, 'app.ts'), 'a\nB2\nc\nD4\nE5\nNEW6\n')
     writeFileSync(join(root, 'new.ts'), 'n1\nn2\n')
-    rmSync(join(root, 'old.ts'))
+    removeTestPath(join(root, 'old.ts'))
     commitAll(root, 'change')
 
     const [err, changed] = await gitDiffChangedLines(root, 'base')
@@ -367,7 +368,7 @@ test('gitDiffChangedLines 三点口径：新增/修改/删除/单行 hunk（删�
     assert.deepEqual(changed.get('new.ts'), [{ start: 1, end: 2 }])
     assert.equal(changed.has('old.ts'), false, '删除行已不存在，不进分母')
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    removeTestPath(root)
   }
 })
 
@@ -391,7 +392,7 @@ test('gitDiffChangedLines 重命名：纯 rename 不入分母，内容修改归�
     assert.deepEqual([...changed.keys()], ['new-name.ts'])
     assert.deepEqual(changed.get('new-name.ts'), [{ start: 2, end: 2 }])
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    removeTestPath(root)
   }
 })
 
@@ -411,7 +412,7 @@ test('gitDiffChangedLines 无分支工作区：两点 diff + 未跟踪文件读�
     assert.deepEqual(changed.get('untracked.ts'), [{ start: 1, end: 3 }])
     assert.equal(changed.has('binary.dat'), false, '二进制未跟踪文件跳过')
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    removeTestPath(root)
   }
 })
 
@@ -425,7 +426,7 @@ test('gitDiffChangedLines 无效 ref 与非 git 目录都返回 err（fail loud�
     assert.equal(changed, null)
     assert.match(String(err.message), /no-such-branch/)
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    removeTestPath(root)
   }
 
   const outside = mkdtempSync(join(tmpdir(), 'workloom-git-'))
@@ -434,6 +435,6 @@ test('gitDiffChangedLines 无效 ref 与非 git 目录都返回 err（fail loud�
     assert.ok(err)
     assert.equal(changed, null)
   } finally {
-    rmSync(outside, { recursive: true, force: true })
+    removeTestPath(outside)
   }
 })

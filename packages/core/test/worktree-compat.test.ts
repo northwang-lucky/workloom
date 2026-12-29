@@ -19,7 +19,6 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
-  rmSync,
   writeFileSync,
 } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -40,6 +39,7 @@ import {
   resolveActiveTask,
   setActiveTask,
 } from '../src/index.ts'
+import { removeTestPath } from './fixtures/temp-cleanup.ts'
 
 // 测试隔离：core 三层配置的全局层读 $HOME/.workloom/config（调用链无 homeDir 注入
 // 缝时吃 os.homedir 实时值）；本机真实全局配置会泄漏进单测。重定向 HOME 到临时目录
@@ -158,7 +158,7 @@ function alignTask(root, taskRelPath) {
  */
 test('worktree 深层子目录 cwd 解析活跃任务（回归）', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const repo = makeGitRepo(base)
   const wt = addWorktree(repo, 'wt-deep', 'feature/deep-cwd')
   const contextKey = 'dsh_deep_cwd'
@@ -188,7 +188,7 @@ test('worktree 深层子目录 cwd 解析活跃任务（回归）', gitSkip, asy
  */
 test('linked worktree 根 cwd 下 create→start 全链路', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const repo = makeGitRepo(base)
   const wt = addWorktree(repo, 'wt-chain', 'feature/chain')
   const contextKey = 'dsh_wt_chain'
@@ -221,7 +221,7 @@ test('linked worktree 根 cwd 下 create→start 全链路', gitSkip, async (t) 
  */
 test('worktree 脏工作区 git 状态读取正确', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const repo = makeGitRepo(base)
   const wt = addWorktree(repo, 'wt-dirty', 'feature/dirty')
   writeFileSync(join(wt, 'untracked-a.txt'), 'a')
@@ -241,7 +241,7 @@ test('worktree 脏工作区 git 状态读取正确', gitSkip, async (t) => {
  */
 test('.runtime 会话指针在两个 worktree 间互不可见', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const repo = makeGitRepo(base)
   // 主仓先建任务并落会话指针（executeCreateTask 内部 setActiveTask）。
   const mainKey = 'dsh_main_rt'
@@ -270,7 +270,7 @@ test('.runtime 会话指针在两个 worktree 间互不可见', gitSkip, async (
  */
 test('task 数据随分支隔离（worktree 不含其他分支的任务）', gitSkip, async (t) => {
   const base = makeBase()
-  t.after(() => rmSync(base, { recursive: true, force: true }))
+  t.after(() => removeTestPath(base))
   const repo = makeGitRepo(base)
   const initHead = runGit(repo, ['rev-parse', 'HEAD'])
   // 主分支建任务并提交（.workloom/tasks 随分支前进）。

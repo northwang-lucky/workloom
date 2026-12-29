@@ -237,8 +237,12 @@ test('错误分类：缺字体族、JSX 未支持属性与空导出目标都不�
   assertNoNetwork()
 })
 
-test('AC10 无 CLI：PATH 中不存在 openpencil', () => {
-  const probe = spawnSync('sh', ['-c', 'command -v openpencil'], { encoding: 'utf8' })
+test('AC10 无 CLI：隔离 PATH 后不可解析 openpencil', () => {
+  // 使用空 PATH 模拟无 CLI 环境，避免依赖开发机是否安装 openpencil。
+  const probe = spawnSync('/bin/sh', ['-c', 'command -v openpencil'], {
+    encoding: 'utf8',
+    env: { ...process.env, PATH: '' },
+  })
   assert.notEqual(probe.status, 0, 'openpencil CLI must not be on PATH')
   assertNoNetwork()
 })
