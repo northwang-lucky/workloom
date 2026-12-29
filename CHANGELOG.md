@@ -2,6 +2,16 @@
 
 本文件记录 workloom 各版本的主要变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
 
+## [1.3.2] - 2026-12-29
+
+### Changed
+
+- DSH 开发验证基线升级至 v0.4.0-rc.1，Cordis 升级至 4.3.0，Schemastery 升级至 3.21.0；`engines.dsh` 与相关 peer 依赖覆盖 DSH 0.4 系列。
+
+### Fixed
+
+- `MessageSourceMap` 声明迁移至 `@deepseek-ai/dsh-llm/types`，避免 DSH 0.4 中模块声明合并受加载顺序影响；`createUserMessage` 的运行时行为不变。
+
 ## [1.3.1] - 2026-12-17
 
 ### Fixed
