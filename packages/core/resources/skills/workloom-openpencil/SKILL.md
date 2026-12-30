@@ -18,6 +18,16 @@ Your write/edit reach is confined to `design/authoring/` of the dispatched task.
 3. Submit the inputs through `workloom_design` with action `create` (baseRevision 0) or `revise` (the current positive revision), passing the Design JSX, `designNotes`, and assets as action inputs. Continue the same UI Designer session for visible revisions.
 4. Read the returned revision. The service stages the full snapshot, renames it to `design/versions/<revision>/`, atomically replaces the single `versions/manifest.json` pointer, then materializes the stable views (`ui.fig`, `design.md`, `previews/`, `tokens/`, `assets/`) from that snapshot. `inspect` always reads the snapshot behind the pointer, never a half-written stable view.
 
+## Canvas organization and interaction wiring
+
+These rules are mandatory for every design:
+
+- Partition root-level frames by functional stage or flow part, and give every partition a clear `Part` title. Within each partition, group frames by `Case`, state, and branch. Lay out the primary flow from left to right, wrapping branches and subsequent states downward, so the reading order runs from left to right and from top to bottom. Never arrange all root frames in one ungrouped horizontal row.
+- Keep related frames close together. Make the distance between partitions visibly larger than the spacing between frames inside a partition. Keep root-level frames clearly separated and nonoverlapping, without excessively wide empty areas that carry no information.
+- Connect every interaction source frame to its target frame with a visible arrow. Label every connector with its trigger and result, such as click, release, automatic transition, or return. At branches, use a visible condition node or condition text to distinguish every path. Give each connector explicit endpoints and route it around unrelated frames.
+- Render connectors, condition nodes, and action labels as visible nodes in the design itself, not only in `designNotes` or other documentation. For every standalone frame, show its entry point, precondition, or static state so that no frame is isolated without a clear reason.
+- Before exporting, inspect the full preview for partitions, reading order, spacing, connector completeness, and label readability. Export the preview only after all five checks pass.
+
 ## Guardrails
 
 - Only `required` tasks produce new designs. `existing` and `none` are adopted or handled by the main session, not dispatched to you.

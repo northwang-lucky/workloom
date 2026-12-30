@@ -125,9 +125,10 @@ const JUDGER_REQUIRED_READING =
 const RESEARCHER_REQUIRED_READING =
   'Role exception to the layered loading protocol: before acting, read the prd Goal, Scope, Requirements and Acceptance Criteria sections (the research frame).'
 
-/** UI Designer 的设计纪律：只提交 authoring 输入，工具独占物化稳定视图。 */
+/** UI Designer 的设计纪律：强制加载设计技能，并限定 authoring 输入与工具物化边界。 */
 const UI_DESIGNER_DISCIPLINE =
   'Role exception to the layered loading protocol: before acting, read the prd UI Design section and design.jsonl. ' +
+  'Before authoring, load workloom-openpencil and follow its mandatory canvas organization and interaction wiring rules. ' +
   'Your write/edit reach is confined to design/authoring/ of the dispatched task; paths outside it are denied. ' +
   'Submit Design JSX, designNotes and local assets as workloom_design action inputs; the service materializes stable views ' +
   '(ui.fig, design.md, previews/, tokens/, assets/) and immutable design/versions/<revision>/ snapshots behind the single versions/manifest.json pointer. ' +

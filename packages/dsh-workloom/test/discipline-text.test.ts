@@ -238,10 +238,20 @@ test('developer 版纪律段词数 ≤ 300（空白分隔的英文词元口径�
   assert.ok(words.length <= 300, `developer discipline section is ${words.length} words, must be <= 300`)
 })
 
-test('ui-designer 纪律段：write/edit 仅 authoring，Design JSX/notes/assets 经 action 提交，stable views 由工具物化', () => {
+test('ui-designer 纪律段：加载设计技能，write/edit 仅 authoring，设计输入经 action 提交', () => {
   const section = buildExecutorContractSection('ui-designer', undefined, 'Do the thing')
   assert.ok(section.includes('### UI Designer executor directives'))
-  for (const phrase of ['design/authoring/', 'Design JSX', 'designNotes', 'assets', 'workloom_design', 'stable views', 'versions/manifest']) {
+  for (const phrase of [
+    'workloom-openpencil',
+    'canvas organization and interaction wiring',
+    'design/authoring/',
+    'Design JSX',
+    'designNotes',
+    'assets',
+    'workloom_design',
+    'stable views',
+    'versions/manifest',
+  ]) {
     assert.ok(section.includes(phrase), `ui-designer discipline must mention ${phrase}`)
   }
 })

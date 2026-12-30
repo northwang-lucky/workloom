@@ -347,7 +347,7 @@ test('workloom-alignment evals 可解析且含 review blocker 场景（先修复
   }
 })
 
-test('workloom-openpencil skill 资产存在、可解析且写明 authoring 输入与工具物化边界', () => {
+test('workloom-openpencil skill 资产存在、可解析且包含设计边界与画布连线规则', () => {
   const rel = 'skills/workloom-openpencil/SKILL.md'
   const text = readResourceText(rel)
   assert.ok(text !== null, `${rel} must be a committed resource`)
@@ -356,6 +356,20 @@ test('workloom-openpencil skill 资产存在、可解析且写明 authoring 输�
   assert.equal(parsed.name, 'workloom-openpencil')
   for (const phrase of ['design/authoring/', 'Design JSX', 'designNotes', 'assets', 'workloom_design', 'stable views', 'versions/manifest']) {
     assert.ok(parsed.body.includes(phrase), `skill must state ${phrase}`)
+  }
+  for (const phrase of [
+    'Canvas organization and interaction wiring',
+    'functional stage or flow part',
+    'Case`, state, and branch',
+    'left to right and from top to bottom',
+    'visible arrow',
+    'trigger and result',
+    'condition node or condition text',
+    'visible nodes in the design itself',
+    'entry point, precondition, or static state',
+    'partitions, reading order, spacing, connector completeness, and label readability',
+  ]) {
+    assert.ok(parsed.body.includes(phrase), `skill must require ${phrase}`)
   }
   assert.ok(!/[\u3400-\u9fff]/.test(text), 'skill asset must be English')
 })
