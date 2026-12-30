@@ -2,6 +2,12 @@
 
 本文件记录 workloom 各版本的主要变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
 
+## [1.3.3] - 2026-12-30
+
+### Changed
+
+- 强化 UI Designer 的画布组织与交互连线要求：按功能阶段分区，按 Case、状态和分支分组；交互源与目标必须使用可见箭头连接，条件节点和动作标注必须呈现在设计稿中；独立画面须标明入口、前置条件或静态状态，导出前检查阅读顺序、间距、连线完整性和标注可读性。
+
 ## [1.3.2] - 2026-12-29
 
 ### Changed
